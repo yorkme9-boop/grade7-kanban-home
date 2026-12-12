@@ -275,7 +275,7 @@ function openSetPin(o={}){
 const m=!!o.mandatory;
 openModal({
 title:o.title||'设置 4 位家长 PIN 码',mandatory:m,
-bodyHtml:`<div class="${m?'warn-msg':'info-msg'}">${esc(o.desc||'孩子日常打卡无需密码；新建任务、调整限额、阶段验收与恢复备份需验证此 PIN 码。')}</div>
+bodyHtml:`<div class="${m?'warn-msg':'info-msg'}">${esc(o.desc||'日常打卡与自主新建/管理任务无需密码；仅阶段达标验收、超额顺延、限额/暂停设置与恢复备份需验证此 PIN 码。')}</div>
 ${fld('请输入 4 位数字 PIN 码','pin-new-1',inp('pin-new-1','password','','inputmode="numeric" maxlength="4" placeholder="例如 4 位纯数字"'))}
 ${fld('再次确认 4 位数字 PIN 码','pin-new-2',inp('pin-new-2','password','','inputmode="numeric" maxlength="4" placeholder="请再输一次"'))}
 <div id="pin-set-err" class="error-msg hide"></div>`,
@@ -296,7 +296,7 @@ setTimeout(()=>$('pin-new-1')?.focus(),40);
 }
 
 function auth(lbl,onAuth){
-if(!state.settings.parentPinHash)return openSetPin({title:'首次使用管理功能 · 请设置 4 位家长 PIN 码',desc:`当前尚未设置家长密码。设置后即可继续「${lbl}」，并保护任务标准不被孩子误改。`,onDone:onAuth});
+if(!state.settings.parentPinHash)return openSetPin({title:'首次使用管理功能 · 请设置 4 位家长 PIN 码',desc:`当前尚未设置家长密码。设置后即可继续「${lbl}」，用于阶段达标验收与全局规则管理。`,onDone:onAuth});
 if(isUnlocked())return onAuth();
 openModal({
 title:'🔒 家长权限验证',
@@ -579,7 +579,7 @@ $('hdr-print').onclick=()=>{renderPrint();window.print()};
 $('hdr-backup').onclick=openBackup;
 $('hdr-set').onclick=()=>auth('修改每日限额与 PIN 设置',openSettings);
 $('hdr-auth').onclick=()=>{if(isUnlocked()){unlockedUntil=0;renderAll();toast('🔒 已锁定家长管理权限')}else auth('解锁家长管理态',()=>renderAll())};
-$('hdr-new').onclick=()=>auth('新建攻坚任务',()=>openForm());
+$('hdr-new').onclick=()=>openForm();
 }
 
 function renderSunday(){
@@ -621,7 +621,7 @@ return`<article class="task-card" data-task-id="${esc(t.id)}"><div class="card-t
 }).join('')}</div></section>`;
 }
 html+=`<section class="section-block"><div class="section-header"><h2 class="section-title">🎯 今日作战清单</h2><span class="skip-hint num">本周免密顺延剩余：<strong>${freeSkips} / 2</strong> 次（超限需家长 PIN）</span></div>`;
-if(!todayAct.length)html+='<div class="empty-state">今天没有排期中的日常攻坚任务。家长可点击右上角「＋ 新建任务」或去「🗺️ 学科战役全景」从排队池调入任务。</div>';
+if(!todayAct.length)html+='<div class="empty-state">今天没有排期中的日常攻坚任务。可点击右上角「＋ 新建任务」或去「🗺️ 学科战役全景」从排队池调入任务。</div>';
 else html+=`<div class="cards-grid">${todayAct.map(t=>{
 const ci=t.checkins.filter(c=>c.date===t0).pop(),sk=t.skippedDates.includes(t0);let st='',act='';
 if(ci){const md=ci.stars!=null?`自评 ${ci.stars}★`:(ci.accuracy!=null?`正确率 ${ci.accuracy}%`:'已完成');st=`<div class="status-banner-inline ${ci.isMinVersion?'min-done':'done'}"><span>${ci.isMinVersion?'⚡ 今日已完成保底版':'✅ 今日已完成'} · ${md}（用时 ${ci.actualMinutes} 分钟）</span></div>`;act=`<div class="card-actions">${btn('btn-soft js-undo','','↩️ 撤销重填',`data-id="${esc(t.id)}"`)}</div>`}
@@ -652,11 +652,11 @@ return`<div class="kanban-mini-card">${badges(t)}<div style="font-weight:700;fon
 }).join('')}</div>`;
 $$('.js-fs',main).forEach(b=>b.onclick=()=>{filterSubj=b.dataset.v;renderBoard()});
 $$('.js-fc',main).forEach(b=>b.onclick=()=>{filterCat=b.dataset.v;renderBoard()});
-$$('.js-edt',main).forEach(b=>b.onclick=()=>auth('编辑任务',()=>openForm({taskId:b.dataset.id})));
-$$('.js-act',main).forEach(b=>b.onclick=()=>auth('将排队任务投入攻坚',()=>{const t=byId(b.dataset.id);if(!t)return;t.status=t.checkins.length>=t.targetCount?'review':'active';commit(0);const l=calcToday(null),q=getQuota();toast(l>q?`⚠️ 已投入攻坚，注意今日负荷已达 ${l}/${q} 分钟`:'🔥 已移入「今日作战台」开始攻坚')}));
-$$('.js-que',main).forEach(b=>b.onclick=()=>auth('将任务移回排队待办池',()=>{const t=byId(b.dataset.id);if(!t)return;t.status='queued';commit(0);toast('📥 已移回排队待办池，释放今日额度')}));
+$$('.js-edt',main).forEach(b=>b.onclick=()=>openForm({taskId:b.dataset.id}));
+$$('.js-act',main).forEach(b=>b.onclick=()=>{const t=byId(b.dataset.id);if(!t)return;t.status=t.checkins.length>=t.targetCount?'review':'active';commit(0);const l=calcToday(null),q=getQuota();toast(l>q?`⚠️ 已投入攻坚，注意今日负荷已达 ${l}/${q} 分钟`:'🔥 已移入「今日作战台」开始攻坚')});
+$$('.js-que',main).forEach(b=>b.onclick=()=>{const t=byId(b.dataset.id);if(!t)return;t.status='queued';commit(0);toast('📥 已移回排队待办池，释放今日额度')});
 $$('.js-brev',main).forEach(b=>b.onclick=()=>auth('进行阶段汇总验收判定',()=>openReview(b.dataset.id)));
-$$('.js-nxt',main).forEach(b=>b.onclick=()=>{const t=byId(b.dataset.id);if(t)auth('开启下一阶段任务',()=>openForm({chainFrom:t}))});
+$$('.js-nxt',main).forEach(b=>b.onclick=()=>{const t=byId(b.dataset.id);if(t)openForm({chainFrom:t})});
 }
 
 function renderMedals(){
