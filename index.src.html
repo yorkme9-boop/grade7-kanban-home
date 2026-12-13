@@ -79,6 +79,7 @@ input:focus,textarea:focus{background:#fff;border-color:var(--p);box-shadow:0 0 
 .kc{background:var(--recs);border-radius:var(--r);padding:12px;gap:10px;min-height:170px}.kch{font-size:14px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
 .cs{display:inline-flex;align-items:center;gap:6px}.ci{font-size:11px;color:var(--p);background:var(--ps);padding:2px 6px;border-radius:6px}
 .kanban-mini-card{background:var(--c);border-radius:14px;padding:12px;gap:8px;box-shadow:var(--sh)}
+.kanban-mini-card button{min-height:34px;padding:0 10px;font-size:13px;border-radius:10px}
 .ab{margin-top:12px;width:100%;justify-content:space-between;background:var(--c);border-radius:14px;padding:0 16px;color:var(--s)}
 .board-done-wrap{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .stats-grid{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
@@ -694,7 +695,6 @@ const row=(id,ic,t,sub,tag='')=>btn('pr0'+(tag==='on'?' on':''),id,`<span class=
 oMd({
 t:'更多工具与家长管理',
 b:`<div class="pl0">
-${row('tl-print','print','本周 A4 计划打勾单','预览、生成高清图片或系统打印')}
 ${row('tl-backup',syK?'cloud':'save','云同步与数据备份',syK?'专属同步链接 · 14天云端时光机 · JSON':'开启微信收藏自动云备份或本地导出',sp?sp.txt:'')}
 ${row('tl-set','gear','家长设置','每日限额 · 孩子免密权限 · 修改 PIN',hP&&!unl?'需PIN':'')}
 ${row('tl-pause',ps?'play':'pause',ps?'恢复日常打卡':'暂停冻结模式',ps?`当前已冻结：${esc(SS().pauseReason||'休整中')}`:'考试周或假期一键冻结日常卡片',ps?'已暂停':'')}
@@ -703,7 +703,6 @@ ${row('tl-auth',unl?'unlock':'lock',unl?'退出管理态（立即锁定）':(hP?
 f:btn('bs','tl-close','关闭'),
 om:()=>{
 $('tl-close').onclick=cMd;
-$('tl-print').onclick=()=>{cMd();oPr()};
 $('tl-backup').onclick=()=>{cMd();oBk()};
 $('tl-set').onclick=()=>{cMd();auth('限额与孩子权限',oSt)};
 $('tl-pause').onclick=()=>{cMd();auth(ps?'恢复打卡':'开启暂停',oPs)};
@@ -718,10 +717,11 @@ function rHd(){
 const now=new Date(),dow=now.getDay(),wkd=dow===0||dow===6,q=gQt(now),ld=cTd(null),pct=Math.min(100,Math.round((ld/Math.max(1,q))*100)),over=!SS().isGlobalPaused&&ld>q,unl=isU(),hNR=!!window.AndroidBridge?.toggleOrientation,sp=syPillInfo();
 $('top-header').innerHTML=`<div class="row"><h1 class="bt">七年级学科攻坚看台</h1><span class="dc num">${now.getMonth()+1}月${now.getDate()}日 ${WDAYS.find(w=>w.dow===dow).f} · ${wkd?'周末档':'上学日档'}</span>${sp?btn(`sy-pill${sp.cls?' '+sp.cls:''}`,'hdr-sync',`<span class="sy-dot"></span><span>${sp.txt}</span>`,'aria-label="云同步状态"'):''}</div>
 <div class="qb"><div class="qm num${over?' over':''}"><span>${SS().isGlobalPaused?'已冻结负荷':(over?'今日超限额':'今日负荷')}</span><span>${ld} / ${q} 分</span></div><div class="qt"><div class="qf${SS().isGlobalPaused?' paused':(over?' over':'')}" style="width:${pct}%"></div></div></div>
-<div class="ha">${btn(ldM?'bk':'bs','hdr-land',ico('rotate')+(ldM?' 竖屏':' 横屏'))}${ldM&&!hNR?btn('bs','hdr-flip',ico('flip')+' 翻转'):''}${btn('bp','hdr-new',ico('plus')+' 新建任务')}${btn(unl||SS().isGlobalPaused?'bk':'bs','hdr-tools',ico(unl?'unlock':'more')+(unl?' 管理态':(SS().isGlobalPaused?' 已暂停':' 更多')))}</div>`;
+<div class="ha">${btn(ldM?'bk':'bs','hdr-land',ico('rotate')+(ldM?' 竖屏':' 横屏'))}${ldM&&!hNR?btn('bs','hdr-flip',ico('flip')+' 翻转'):''}${btn('bs','hdr-print',ico('print')+' 周计划单')}${btn('bp','hdr-new',ico('plus')+' 新建任务')}${btn(unl||SS().isGlobalPaused?'bk':'bs','hdr-tools',ico(unl?'unlock':'more')+(unl?' 管理态':(SS().isGlobalPaused?' 已暂停':' 更多')))}</div>`;
 if($('hdr-sync'))$('hdr-sync').onclick=()=>{if(syK)sySync(true);else oBk()};
 $('hdr-land').onclick=()=>{if(hNR)window.AndroidBridge.toggleOrientation();else{ldM=ldM?0:1;apLd();rAl()}};
 if($('hdr-flip'))$('hdr-flip').onclick=()=>{ldM=ldM===1?-1:1;apLd();if(tab==='board')rBd()};
+$('hdr-print').onclick=oPr;
 $('hdr-new').onclick=()=>gp('create','新建攻坚任务',()=>oFm());
 $('hdr-tools').onclick=oTools;
 }
@@ -776,7 +776,7 @@ const all=st.tasks.filter(t=>(fS==='全部'||t.subject===fS)&&(fC==='全部'||t.
 const cols=[['queued','01','排队待办池'],['active','02','正在攻坚中'],['review','03','待汇总验收']],done=all.filter(t=>t.status==='completed').sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||''));
 
 main.innerHTML=`<div class="filter-bar"><div class="fgp"><span class="fl">学科点亮：</span>${['全部'].concat(SUBJECTS).map(s=>mkP('js-fs',s,sC[s],fS===s)).join('')}</div><div class="fgp"><span class="fl">维度点亮：</span>${['全部'].concat(CATS).map(c=>mkP('js-fc',c,cC[c],fC===c)).join('')}</div></div>
-<div class="kanban-pipeline">${cols.map(([s,n,tit])=>{const items=all.filter(t=>t.status===s);return`<div class="kc"><div class="kch"><span class="cs"><span class="ci num">${n}</span><span>${tit}</span></span><span class="num">${items.length}</span></div>${!items.length?'<div class="mn" style="padding:12px 4px;text-align:center">暂无任务</div>':items.map(t=>{const btns=s==='queued'?`${bId('bp f1 js-act','投入攻坚',t.id)}${bId('bs js-edt','编辑',t.id)}`:(s==='active'?`${bId('bs js-que','移回排队',t.id)}${bId('bs f1 js-edt','编辑',t.id)}`:bId('bp f1 js-brev','汇总验收',t.id));return`<div class="kanban-mini-card">${badges(t)}<div class="b7 f14">${esc(t.action)}</div><div class="mn num">${t.checkins.length}/${t.targetCount}次 · ${t.duration}分 · ${fmtD(t.days)} ${dB(t)}</div><div class="rw">${btns}</div></div>`}).join('')}</div>`}).join('')}</div>
+<div class="kanban-pipeline">${cols.map(([s,n,tit])=>{const items=all.filter(t=>t.status===s);return`<div class="kc"><div class="kch"><span class="cs"><span class="ci num">${n}</span><span>${tit}</span></span><span class="num">${items.length}</span></div>${!items.length?'<div class="mn" style="padding:12px 4px;text-align:center">暂无任务</div>':items.map(t=>{const btns=s==='queued'?`${bId('bp f1 js-act','投入攻坚',t.id)}${bId('bs js-edt','编辑',t.id)}`:(s==='active'?`${bId('bs f1 js-que','移回排队',t.id)}${bId('bs f1 js-edt','编辑',t.id)}`:bId('bp f1 js-brev','汇总验收',t.id));return`<div class="kanban-mini-card">${badges(t)}<div class="b7 f14">${esc(t.action)}</div><div class="mn num">${t.checkins.length}/${t.targetCount}次 · ${t.duration}分 · ${fmtD(t.days)} ${dB(t)}</div><div class="rw">${btns}</div></div>`}).join('')}</div>`}).join('')}</div>
 ${btn('ab','toggle-done-bar',`<span>最近已攻克归档 · <strong class="num">${done.length}</strong> 项</span><span>${sBD?'收起 ▲':'展开查看 ▼'}</span>`)}
 ${sBD?`<div class="board-done-wrap">${!done.length?'<div class="mn">暂无已攻克任务</div>':done.map(t=>`<div class="kanban-mini-card">${badges(t,`<span class="bdu num" style="margin-left:auto">${esc(t.completedAt||'')}</span>`)}<div class="b7 f14">${esc(t.action)}</div><div class="mn num">完成 ${t.checkins.length} 次</div>${bId('bs js-nxt','开启下一阶段',t.id)}</div>`).join('')}</div>`:''}`;
 
