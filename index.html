@@ -2,689 +2,549 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>七年级学科攻坚看台 · V2.0</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>七年级学科攻坚看台 · V2.2</title>
 <link rel="icon" href="data:,">
 <style>
-:root{--bg:#F5F5F7;--rec:rgba(118,118,128,.11);--recs:#EFEFF4;--card:#fff;--bd:rgba(60,60,67,.10);--bds:rgba(60,60,67,.18);--txt:#1D1D1F;--sub:#6E6E73;--mut:#86868B;--pri:#0071E3;--prih:#0077ED;--pris:rgba(0,113,227,.10);--ok:#30B050;--oks:#E8F8ED;--amb:#FF9500;--ambt:#B45309;--ambs:#FFF4E5;--ambb:rgba(255,149,0,.28);--dng:#FF3B30;--dngt:#D70015;--dngs:#FFEBEA;--dngb:rgba(255,59,48,.25);--rad:20px;--rads:12px}
+:root{--bg:#F5F5F7;--rec:rgba(118,118,128,.09);--recs:#EFEFF4;--c:#fff;--bd:rgba(60,60,67,.10);--bds:rgba(60,60,67,.18);--t:#1D1D1F;--s:#6E6E73;--m:#86868B;--p:#0071E3;--ph:#0077ED;--ps:rgba(0,113,227,.09);--ok:#248A3D;--oks:#EBF7EE;--dg:#FFF2F1;--dgt:#C92A2A;--dgb:rgba(255,59,48,.22);--r:18px;--rs:12px;--sh:0 2px 12px rgba(0,0,0,.04)}
 *,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:"SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-tap-highlight-color:transparent}
-.num,.timer-digits{font-variant-numeric:tabular-nums}
-.hide,.modal-backdrop.hidden,.focus-overlay.hidden,.toast.hidden{display:none}
-button,input,select,textarea{font-family:inherit;font-size:15px;color:var(--txt)}
-button{min-height:44px;min-width:44px;padding:0 14px;border-radius:var(--rads);border:none;background:var(--card);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;transition:background-color .15s,transform .12s cubic-bezier(.25,1,.5,1),box-shadow .15s;user-select:none}
-button:active{transform:scale(.97)}
-button.btn-primary{background:var(--pri);color:#fff;box-shadow:0 2px 8px rgba(0,113,227,.22)}
-button.btn-primary:hover{background:var(--prih)}
-button.btn-amber{background:rgba(255,149,0,.15);color:var(--ambt)}
-button.btn-danger{background:rgba(255,59,48,.12);color:var(--dngt)}
-button.btn-ghost{background:transparent;color:var(--pri)}
-button.btn-ghost:hover{background:rgba(0,113,227,.08)}
-button.btn-soft{background:var(--rec);color:var(--txt)}
-button.btn-soft:hover{background:rgba(118,118,128,.18)}
-button.btn-icon{padding:0 10px}
-#modal-close-x{border-radius:999px;background:rgba(118,118,128,.12);color:var(--sub)}
-input[type="text"],input[type="number"],input[type="password"],input[type="file"],select{min-height:44px;padding:8px 12px;border-radius:var(--rads);border:1px solid var(--bd);background:var(--bg);width:100%;outline:none;transition:background-color .15s,border-color .15s,box-shadow .15s}
-input:focus,select:focus,textarea:focus{background:#fff;border-color:var(--pri);box-shadow:0 0 0 4px rgba(0,113,227,.15)}
-textarea{padding:10px 12px;border-radius:var(--rads);border:1px solid var(--bd);background:var(--bg);width:100%;min-height:92px;resize:vertical;outline:none}
-.app-shell{max-width:1280px;margin:0 auto;padding:16px 20px 48px}
-.task-card,.filter-bar,.stat-card,.subject-dist-card,.pause-panel{background:var(--card);border:1px solid rgba(0,0,0,.04);border-radius:var(--rad);box-shadow:0 4px 20px rgba(0,0,0,.035),0 1px 2px rgba(0,0,0,.02)}
-.top-header{position:sticky;top:12px;z-index:90;background:rgba(255,255,255,.78);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border:1px solid rgba(255,255,255,.7);border-radius:var(--rad);box-shadow:0 4px 24px rgba(0,0,0,.04),0 1px 2px rgba(0,0,0,.03);padding:14px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
-.brand-area{display:flex;flex-direction:column;gap:2px}
-.brand-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.brand-title{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
-.date-chip{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;background:var(--rec);color:var(--sub);font-size:13px;font-weight:600}
-.quota-box{display:flex;flex-direction:column;gap:6px;min-width:230px;flex:1;max-width:340px}
-.quota-meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);font-weight:600}
-.quota-meta.over{color:var(--dngt)}
-.quota-track{height:8px;border-radius:999px;background:rgba(118,118,128,.14);overflow:hidden}
-.quota-fill{height:100%;background:var(--ok);border-radius:999px;transition:width .25s,background-color .2s}
-.quota-fill.over{background:var(--dng)}.quota-fill.paused{background:var(--amb)}
-.header-actions,.sunday-banner-actions,.days-picker,.star-picker,.focus-controls,.row-wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.focus-controls{justify-content:center}
-.sunday-banner{margin-top:14px;background:rgba(255,255,255,.88);border:1px solid var(--ambb);border-radius:var(--rad);padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;color:var(--ambt);box-shadow:0 2px 12px rgba(255,149,0,.08)}
-.nav-tabs{margin-top:16px;background:rgba(118,118,128,.12);padding:4px;border-radius:14px;display:inline-flex;max-width:100%;gap:4px;overflow-x:auto}
-.tab-btn{background:transparent;border-radius:10px;color:var(--sub);white-space:nowrap;padding:0 18px;transition:background-color .18s,box-shadow .18s,color .18s}
-.tab-btn.active{background:#fff;color:var(--txt);box-shadow:0 2px 8px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04)}
-.tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;font-size:12px;background:rgba(60,60,67,.08);color:var(--sub)}
-.tab-btn.active .tab-count{background:var(--pris);color:var(--pri);font-weight:700}
-.section-block{margin-top:16px}
-.section-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
-.section-title{margin:0;font-size:17px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
-.review-zone{background:var(--ambs);border:1px solid var(--ambb);border-radius:var(--rad);padding:14px 16px;margin-top:16px}
-.pause-panel{margin-top:20px;border-color:var(--ambb);padding:32px 24px;text-align:center}
-.pause-panel h2{margin:0 0 8px;font-size:22px;color:var(--ambt);letter-spacing:-.02em}
-.pause-reason-pill{display:inline-block;margin:8px 0 14px;padding:6px 14px;border-radius:999px;background:var(--ambs);color:var(--ambt);font-weight:600}
-.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
-.task-card{padding:18px;display:flex;flex-direction:column;gap:10px}
-.task-card.is-done-today{background:rgba(255,255,255,.82);border-color:rgba(48,176,80,.25)}
-.task-card.is-skipped-today{background:rgba(255,255,255,.68)}
-.card-top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.badge-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
-.badge-cat{background:var(--rec);color:var(--sub)}.badge-phase{background:var(--pris);color:var(--pri)}.badge-amber{background:var(--ambs);color:var(--ambt)}.badge-duration{font-size:13px;font-weight:600;color:var(--sub)}
-.subj-语文{background:#FFEAE8;color:#C9342B}.subj-数学{background:#E5F1FF;color:#0066CC}.subj-英语{background:#EFEAFF;color:#5856D6}.subj-道法{background:#FFF3E0;color:#C96A00}.subj-历史{background:#F3ECE4;color:#7D5736}.subj-地理{background:#E3F7F5;color:#007A78}.subj-生物{background:#E6F8EB;color:#1E7E34}
-.task-problem{font-size:13px;color:var(--sub);margin:0}
-.task-action{font-size:16px;font-weight:700;color:var(--txt);margin:0;line-height:1.45;letter-spacing:-.01em}
-.task-min-action{font-size:13px;color:var(--sub);background:var(--bg);padding:9px 12px;border-radius:var(--rads);margin:0}
-.progress-row{display:flex;flex-direction:column;gap:6px}
-.progress-label-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);font-weight:600}
-.cells-strip{display:flex;flex-wrap:wrap;gap:4px}
-.cell-dot{width:18px;height:8px;border-radius:999px;background:rgba(118,118,128,.15)}
-.cell-dot.normal{background:var(--ok)}.cell-dot.min{background:var(--amb)}
-.mini-chart-wrap{background:var(--bg);border-radius:14px;padding:10px 12px 6px}
-.mini-chart-caption{font-size:12px;color:var(--sub);display:flex;justify-content:space-between;margin-bottom:2px}
-.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}.card-actions button{flex:1 1 auto}
-.skip-hint,.muted-note{font-size:13px;color:var(--mut)}
-.status-banner-inline{padding:9px 12px;border-radius:var(--rads);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.status-banner-inline.done{background:var(--oks);color:#1E7E34}.status-banner-inline.min-done{background:var(--ambs);color:var(--ambt)}.status-banner-inline.skipped{background:var(--rec);color:var(--sub)}
-.filter-bar{padding:14px 16px;display:flex;flex-direction:column;gap:10px;margin-top:14px}
-.filter-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.filter-label,.form-label{font-size:13px;font-weight:700;color:var(--sub)}
-.filter-pill{min-height:44px;padding:0 14px;font-size:14px;border-radius:999px;background:var(--rec);color:var(--sub)}
-.filter-pill.active{background:var(--pri);color:#fff;box-shadow:0 2px 8px rgba(0,113,227,.22)}
-.kanban-columns{margin-top:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
-.kanban-col{background:var(--recs);border:1px solid var(--bd);border-radius:var(--rad);padding:12px;display:flex;flex-direction:column;gap:10px;min-height:200px}
-.kanban-col-head{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:15px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
-.kanban-mini-card{background:var(--card);border:1px solid rgba(0,0,0,.04);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 10px rgba(0,0,0,.03)}
-.stats-grid{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-.stat-card,.subject-dist-card{padding:16px 18px}.subject-dist-card{margin-top:12px}
-.stat-value{font-size:30px;font-weight:700;color:var(--pri);line-height:1.15;letter-spacing:-.02em}.stat-label{font-size:13px;color:var(--sub);margin-top:4px}
-.dist-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
-.dist-item{display:flex;flex-direction:column;gap:4px;font-size:13px}
-.dist-track{height:8px;background:rgba(118,118,128,.14);border-radius:999px;overflow:hidden}.dist-fill{height:100%;background:var(--pri);border-radius:999px}
-.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.30);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:1000;overflow-y:auto}
-.modal-dialog{background:rgba(255,255,255,.94);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border:1px solid rgba(255,255,255,.75);border-radius:24px;width:100%;max-width:600px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.18);overflow:hidden}
-.modal-dialog.wide{max-width:760px}
-.modal-header{padding:16px 20px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:10px}
-.modal-title{margin:0;font-size:18px;font-weight:700;letter-spacing:-.02em}
-.modal-body{padding:18px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
-.modal-footer{padding:14px 20px;border-top:1px solid var(--bd);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;background:rgba(245,245,247,.8)}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.form-field{display:flex;flex-direction:column;gap:6px}.form-field.full{grid-column:1/-1}
-.inline-number-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px;font-weight:600}
-.inline-number-row input{width:92px;text-align:center;font-size:18px;font-weight:700}
-.day-chip{min-width:48px;min-height:44px;padding:0 10px;background:var(--rec);color:var(--sub)}.day-chip.selected{background:var(--pri);color:#fff;box-shadow:0 2px 8px rgba(0,113,227,.22)}
-.star-btn{min-width:52px;min-height:48px;font-size:20px;background:var(--rec);color:var(--mut)}.star-btn.lit{background:var(--ambs);color:var(--amb)}
-.template-bar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:var(--bg);border-radius:var(--rads)}
-.error-msg,.info-msg,.warn-msg{padding:10px 14px;border-radius:var(--rads);font-size:14px;font-weight:600}
-.error-msg{background:var(--dngs);border:1px solid var(--dngb);color:var(--dngt)}.info-msg{background:var(--pris);color:var(--pri)}.warn-msg{background:var(--ambs);border:1px solid var(--ambb);color:var(--ambt)}
-.focus-overlay{position:fixed;inset:0;background:radial-gradient(circle at 50% 18%,rgba(0,113,227,.08),transparent 58%),var(--bg);z-index:1200;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
-.focus-card{width:100%;max-width:640px;background:var(--card);border:1px solid rgba(0,0,0,.04);border-radius:28px;padding:32px 26px;box-shadow:0 20px 50px rgba(0,0,0,.08);text-align:center;display:flex;flex-direction:column;gap:18px}
-.timer-digits{font-size:76px;font-weight:700;letter-spacing:-.03em;color:var(--txt);line-height:1.05;margin:6px 0}.timer-digits.overtime{color:var(--amb)}
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(29,29,31,.86);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);color:#fff;padding:12px 22px;border-radius:999px;font-size:14px;font-weight:600;z-index:1500;box-shadow:0 10px 30px rgba(0,0,0,.18);max-width:90vw;text-align:center}
-.empty-state{background:var(--card);border:1px dashed var(--bds);border-radius:var(--rad);padding:28px 20px;text-align:center;color:var(--sub)}
-.review-history-item{background:var(--bg);border-radius:10px;padding:9px 12px;font-size:13px}
-#print-weekly-sheet{display:none}
-@media(max-width:1020px){.kanban-columns{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.app-shell{padding:12px 12px 36px}.nav-tabs{display:flex;width:100%}.cards-grid,.kanban-columns,.form-grid{grid-template-columns:1fr}.timer-digits{font-size:58px}}
-@media print{
-@page{size:A4 landscape;margin:10mm}
-html,body{background:#fff!important;color:#111!important;font-size:12px!important}
-.app-shell,.modal-backdrop,.focus-overlay,.toast{display:none!important}
-#print-weekly-sheet{display:block!important;width:100%;color:#111}
-.print-header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #222;padding-bottom:6px;margin-bottom:10px}
-.print-title{font-size:18px;font-weight:700;margin:0}.print-meta{font-size:11px;text-align:right}
-.print-table{width:100%;border-collapse:collapse;table-layout:fixed}
-.print-table th,.print-table td{border:1px solid #333;padding:6px 5px;vertical-align:top;word-break:break-word}
-.print-table th{background:#EFEFEF!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;text-align:center;font-weight:700}
-.print-day-off{background:repeating-linear-gradient(-45deg,#EDEDED,#EDEDED 4px,#fff 4px,#fff 8px)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.print-day-box{display:flex;flex-direction:column;gap:4px;font-size:11px}
-.print-sq{display:inline-block;width:11px;height:11px;border:1.5px solid #222;vertical-align:middle;margin-right:4px}
-.print-footer{margin-top:12px;border:1px solid #333;padding:8px 10px}.print-blank-line{border-bottom:1px dashed #666;height:22px}
-}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--t);font:15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.num,.timer-digits{font-variant-numeric:tabular-nums}.hide,.modal-backdrop.hidden,.focus-overlay.hidden,.toast.hidden{display:none}
+button,input,textarea{font:inherit;font-size:14px;color:var(--t)}
+button,.filter-pill,.sp,.day-chip{min-height:44px;min-width:44px}
+button{padding:0 12px;border-radius:var(--rs);border:0;background:var(--c);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background-color .15s,transform .12s;user-select:none}
+button,.qm,.dc,.b,.pl,.mc,.fl,.filter-pill.is-lit,.filter-pill.active,.kch,.ci,.pr0,.inr,.em,.im,.wm,.toast,.ptb th{font-weight:600}
+.bt,.st,.ta,.bsj,.bph,.sv,.mt,.pt0,.order-num,.b7{font-weight:700}
+button:active{transform:scale(.97)}button:disabled{opacity:.35;cursor:default;transform:none}
+.bp{background:var(--p);color:#fff;box-shadow:0 2px 8px rgba(0,113,227,.2)}.bp:hover{background:var(--ph)}
+.bk{background:var(--t);color:#fff}.bdn{background:var(--dg);color:var(--dgt)}
+.bg0{background:transparent;color:var(--s)}.bg0:hover,.mvb:hover:not(:disabled){background:var(--rec);color:var(--t)}
+.bs{background:var(--rec);color:var(--t)}.bs:hover{background:rgba(118,118,128,.16)}
+.bi{padding:0 10px}#modal-close-x{border-radius:999px;background:var(--rec);color:var(--s)}.ico{width:15px;height:15px;flex:none}
+input,textarea{padding:8px 12px;border-radius:var(--rs);border:1px solid var(--bd);background:var(--bg);width:100%;outline:none}
+input{min-height:44px}textarea{min-height:78px;resize:vertical}
+input:focus,textarea:focus{background:#fff;border-color:var(--p);box-shadow:0 0 0 3px rgba(0,113,227,.14)}
+#vp-rot.is-land{position:fixed;top:0;overflow:hidden;background:var(--bg);z-index:1;transform-origin:0 0}
+#vp-rot.land-cw{left:var(--lh);width:var(--lw);height:var(--lh);transform:rotate(90deg)}
+#vp-rot.land-ccw{left:0;top:var(--lw);width:var(--lw);height:var(--lh);transform:rotate(-90deg)}
+#vp-rot.is-land #vp-scroll{width:100%;height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+#vp-rot.is-land .modal-backdrop,#vp-rot.is-land .focus-overlay{position:absolute;inset:0}
+#vp-rot.is-land .toast{position:absolute;bottom:16px;max-width:88%}
+#vp-rot.is-land .app-shell{padding:12px 16px 30px}#vp-rot.is-land .top-header{position:static;padding:10px 14px;gap:10px}
+#vp-rot.is-land .modal-dialog{max-height:92%;max-width:min(760px,94%)}#vp-rot.is-land .focus-card{max-height:94%;overflow-y:auto;padding:20px 22px}
+.app-shell{max-width:1280px;margin:0 auto;padding:16px 20px 42px}
+.task-card,.filter-bar,.stat-card,.sdc,.pause-panel,.top-header,.sunday-banner,.review-zone,.kc,.kanban-mini-card,.ab,.pr0,.ppw,.empty-state,.focus-card,.modal-dialog,.primg{border:1px solid var(--bd)}
+.task-card,.filter-bar,.stat-card,.sdc,.pause-panel{background:var(--c);border-radius:var(--r);box-shadow:var(--sh)}
+.top-header{position:sticky;top:10px;z-index:90;background:rgba(255,255,255,.88);backdrop-filter:blur(16px);border-radius:var(--r);box-shadow:0 4px 20px rgba(0,0,0,.04);padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.row,.ctr,.sh,.sb,.mh,.qm,.pl,.mc,.kch{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.row,.ctr,.sh,.sb{flex-wrap:wrap}.row{justify-content:flex-start}
+.bt{margin:0;font-size:19px;letter-spacing:-.02em}
+.dc{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:var(--rec);color:var(--s);font-size:12px}
+.qb{display:flex;flex-direction:column;gap:5px;min-width:190px;flex:1;max-width:280px}.qm{font-size:12px;color:var(--s)}.qm.over{color:var(--dgt)}
+.qt,.dt{height:6px;border-radius:999px;background:rgba(118,118,128,.14);overflow:hidden}.qf,.df{height:100%;background:var(--p);border-radius:999px}.qf.over{background:#FF3B30}.qf.paused{background:var(--m)}
+.ha,.days-picker,.star-picker,.fc,.rw,.ss,.cas,.mb,.mf,.tb,.fgp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fc{justify-content:center}.mf{justify-content:flex-end}
+.sunday-banner{margin-top:12px;background:var(--c);border-color:rgba(0,113,227,.24);border-radius:var(--r);padding:10px 14px}
+.nav-tabs{margin-top:14px;background:rgba(118,118,128,.11);padding:4px;border-radius:14px;display:inline-flex;max-width:100%;gap:4px;overflow-x:auto}
+.tab-btn{background:transparent;border-radius:10px;color:var(--s);white-space:nowrap;padding:0 15px}.tab-btn.active{background:#fff;color:var(--t);box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.tc{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;font-size:12px;background:rgba(60,60,67,.08);color:var(--s)}.tab-btn.active .tc{background:var(--ps);color:var(--p);font-weight:700}
+.section-block{margin-top:14px}.sh{margin-bottom:10px}.st{margin:0;font-size:17px;letter-spacing:-.02em}
+.review-zone{background:var(--c);border-color:rgba(0,113,227,.24);border-radius:var(--r);padding:14px 16px;margin-top:14px;box-shadow:0 4px 18px rgba(0,113,227,.05)}
+.pause-panel{margin-top:18px;padding:28px 20px;text-align:center}.pause-panel h2{margin:0 0 8px;font-size:21px}
+.prp{display:inline-block;margin:8px 0 14px;padding:6px 14px;border-radius:999px;background:var(--rec)}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.task-card,.kc,.kanban-mini-card,.mby,.ff,.pl0,.filter-bar,.prw,.more-tray,.di{display:flex;flex-direction:column}
+.task-card{padding:16px;gap:9px}.task-card.is-done-today{background:rgba(255,255,255,.84);border-color:rgba(36,138,61,.22)}.task-card.is-skipped-today{background:rgba(255,255,255,.7);opacity:.86}
+.order-num{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;border-radius:6px;background:var(--t);color:#fff;font-size:11px}
+.b{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px}
+.bsj{background:rgba(29,29,31,.07);color:var(--t)}.bct{background:transparent;border:1px solid var(--bd);color:var(--s)}.bct.gap{border-color:rgba(0,113,227,.28);color:var(--p)}.bph{background:var(--ps);color:var(--p)}
+.bdu{font-size:12px;color:var(--s)}.mvb{padding:0;background:var(--rec);color:var(--s);border-radius:10px}
+.tp{font-size:13px;color:var(--s);margin:0}.ta{font-size:16px;margin:0;line-height:1.4}.tma{font-size:13px;color:var(--s);background:var(--bg);padding:9px 12px;border-radius:var(--rs);margin:0}
+.prw{gap:5px}.pl{font-size:12px;color:var(--s)}.cells-strip{display:flex;flex-wrap:wrap;gap:4px}
+.cell-dot{width:15px;height:7px;border-radius:999px;background:rgba(118,118,128,.16)}.cell-dot.normal{background:var(--p)}.cell-dot.min{background:#AEAEB2}
+.mcw{background:var(--bg);border-radius:12px;padding:8px 10px 4px}.mc{font-size:11px;color:var(--s);margin-bottom:2px}
+.cas{margin-top:auto;padding-top:2px;gap:8px}.cas .am,.mb button,.f1{flex:1 1 auto}
+.more-tray{border-top:1px solid var(--bd);padding-top:10px;gap:8px}.more-tray.hide{display:none}.mmn{font-size:12px;color:var(--s);margin:0}.mb button{font-size:13px;padding:0 10px}
+.skip-hint,.mn{font-size:13px;color:var(--m)}.sbi{padding:8px 12px;border-radius:var(--rs);font-size:13px;font-weight:600}.sbi.ok{background:var(--oks);color:var(--ok)}.sbi.no{background:var(--rec);color:var(--s)}
+.filter-bar{padding:12px 14px;gap:8px;margin-top:12px}.fl{font-size:13px;color:var(--s)}
+.filter-pill{padding:0 12px;font-size:13px;border-radius:999px;background:transparent;color:#AEAEB2;border:1px dashed var(--bds);font-weight:500}
+.filter-pill.is-lit{background:#fff;color:var(--t);border:1px solid rgba(0,113,227,.30);box-shadow:0 2px 8px rgba(0,113,227,.08)}
+.filter-pill.active{background:var(--t);color:#fff;border:1px solid var(--t);box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.ld{width:7px;height:7px;border-radius:50%;background:var(--p);box-shadow:0 0 0 3px rgba(0,113,227,.16);flex:none}.bct.gap .ld{width:5px;height:5px;box-shadow:none}.filter-pill.active .ld{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.22)}
+.lc{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--ps);color:var(--p);font-size:11px}.filter-pill.active .lc{background:rgba(255,255,255,.2);color:#fff}
+.kanban-pipeline{margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.kc{background:var(--recs);border-radius:var(--r);padding:12px;gap:10px;min-height:170px}.kch{font-size:14px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+.cs{display:inline-flex;align-items:center;gap:6px}.ci{font-size:11px;color:var(--p);background:var(--ps);padding:2px 6px;border-radius:6px}
+.kanban-mini-card{background:var(--c);border-radius:14px;padding:12px;gap:8px;box-shadow:var(--sh)}
+.ab{margin-top:12px;width:100%;justify-content:space-between;background:var(--c);border-radius:14px;padding:0 16px;color:var(--s)}
+.board-done-wrap{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.stats-grid{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.stat-card,.sdc{padding:16px 18px}.sdc{margin-top:12px}.sv{font-size:30px;color:var(--p);line-height:1.15}.sl{font-size:13px;color:var(--s);margin-top:4px}
+.db{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}.di{gap:4px;font-size:13px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.28);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:14px;z-index:1000;overflow-y:auto}
+.modal-dialog{background:rgba(255,255,255,.97);border-radius:22px;width:100%;max-width:580px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.18);overflow:hidden}.modal-dialog.wide{max-width:760px}
+.mh{padding:14px 18px;border-bottom:1px solid var(--bd)}.mt{margin:0;font-size:17px}.mby{padding:16px 18px;overflow-y:auto;gap:12px}.mf{padding:12px 18px;border-top:1px solid var(--bd);background:rgba(245,245,247,.85)}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ff{gap:5px}.ff.full{grid-column:1/-1}
+.sp{padding:0 12px;border-radius:10px;background:var(--rec);color:var(--s);font-size:13px}.sp.on{background:var(--t);color:#fff}.sp.pri.on{background:var(--p);color:#fff}
+.tc0{min-height:44px;padding:0 12px;border-radius:10px;background:#fff;border:1px solid var(--bd);font-size:13px}
+.pl0{gap:8px}.pr0{width:100%;justify-content:space-between;padding:8px 12px;border-radius:12px;background:var(--bg);text-align:left}.pr0.on{border-color:rgba(0,113,227,.30);background:#fff}
+.pp{padding:3px 10px;border-radius:999px;font-size:12px;background:var(--rec);color:var(--s)}.pr0.on .pp{background:var(--ps);color:var(--p)}
+.inr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px}.inr input{width:90px;text-align:center;font-size:18px;font-weight:700}
+.day-chip{padding:0 10px;background:var(--rec);color:var(--s)}.day-chip.selected{background:var(--p);color:#fff}
+.star-btn{min-width:48px;min-height:46px;font-size:20px;background:var(--rec);color:var(--m)}.star-btn.lit{background:var(--t);color:#fff}
+.tb{padding:8px;background:var(--bg);border-radius:var(--rs)}.em,.im,.wm{padding:10px 14px;border-radius:var(--rs);font-size:13px}
+.em{background:var(--dg);border:1px solid var(--dgb);color:var(--dgt)}.im{background:var(--ps);color:var(--p)}.wm{background:var(--rec);border:1px solid var(--bds)}
+.focus-overlay{position:fixed;inset:0;background:var(--bg);z-index:1200;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.focus-card{width:100%;max-width:600px;background:var(--c);border-radius:24px;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,.07);text-align:center;display:flex;flex-direction:column;gap:14px}
+.timer-digits{font-size:74px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:4px 0}.timer-digits.overtime{color:var(--p)}
+.fml{background:transparent;color:var(--m);font-size:13px;align-self:center}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:rgba(29,29,31,.9);color:#fff;padding:11px 20px;border-radius:999px;font-size:14px;z-index:1500;max-width:90vw;text-align:center}
+.empty-state{background:var(--c);border-style:dashed;border-color:var(--bds);border-radius:var(--r);padding:24px 18px;text-align:center;color:var(--s)}
+.rhi{background:var(--bg);border-radius:10px;padding:8px 12px;font-size:13px}.ppw{overflow-x:auto;border-radius:12px;padding:10px;background:#fff}.primg{width:100%;height:auto;border-radius:10px;display:block}
+.ph0{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #222;padding-bottom:6px;margin-bottom:8px;gap:10px;flex-wrap:wrap}.pt0{font-size:16px;margin:0}.pm0{font-size:11px;text-align:right}
+.ptb{width:100%;border-collapse:collapse;table-layout:fixed;min-width:660px;font-size:11px}.ptb th,.ptb td{border:1px solid #444;padding:5px 4px;vertical-align:top;word-break:break-word}.ptb th{background:#F2F2F7;text-align:center}
+.pdo{background:repeating-linear-gradient(-45deg,#EFEFF4,#EFEFF4 4px,#fff 4px,#fff 8px)}.pdb{display:flex;flex-direction:column;gap:3px;font-size:10px}.psq{display:inline-block;width:10px;height:10px;border:1.5px solid #222;vertical-align:middle;margin-right:3px}
+.pf0{margin-top:8px;border:1px solid #444;padding:6px 8px;font-size:11px}.pbl{border-bottom:1px dashed #666;height:18px}#print-weekly-sheet{display:none}
+.bt1{border-top:1px solid var(--bd);padding-top:10px}.mt8{margin-top:8px}.mb6{margin-bottom:6px}.mono{font-family:monospace;font-size:12px}.f12{font-size:12px}.f14{font-size:14px}
+#vp-rot.is-land .kanban-pipeline{grid-template-columns:repeat(3,minmax(0,1fr))}#vp-rot.is-land .cards-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+@media(max-width:900px){.kanban-pipeline{grid-template-columns:1fr}}
+@media(max-width:640px){.app-shell{padding:12px 12px 36px}.nav-tabs{display:flex;width:100%}.cards-grid,.fg{grid-template-columns:1fr}.timer-digits{font-size:56px}}
+@media print{@page{size:A4 landscape;margin:10mm}html,body{background:#fff!important;color:#111!important;font-size:12px!important}#vp-rot,.app-shell,.modal-backdrop,.focus-overlay,.toast{display:none!important}#print-weekly-sheet{display:block!important;width:100%;color:#111}.ptb{min-width:0}.ptb th,.pdo{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
-<div class="app-shell">
+<div id="vp-rot"><div id="vp-scroll"><div class="app-shell">
 <header class="top-header" id="top-header"></header>
 <div id="sunday-banner-slot"></div>
 <nav class="nav-tabs" id="nav-tabs" aria-label="主视图切换"></nav>
 <main id="main-content"></main>
-</div>
+</div></div>
 <div class="focus-overlay hidden" id="focus-overlay" role="dialog" aria-modal="true" aria-label="专注倒计时舱"></div>
 <div class="modal-backdrop hidden" id="modal-backdrop" role="dialog" aria-modal="true"><div class="modal-dialog" id="modal-dialog"></div></div>
-<section id="print-weekly-sheet" aria-label="本周A4纸质计划打勾表"></section>
 <div class="toast hidden" id="toast"></div>
+</div>
+<section id="print-weekly-sheet" aria-label="本周A4纸质计划打勾表"></section>
 <script>
 (()=>{
 'use strict';
-/* 家长部署前必改：64位超级恢复码哈希值（绝不存放明文）
- * 改法：浏览器打开本页按 F12 打开 Console 运行 generateRecoveryHash('你的8位以上恢复码')
- * 将输出字符串替换下方 MASTER_RECOVERY_HASH 常量。 */
-const MASTER_RECOVERY_HASH='16ef4f802452bb3c';
-const DB_NAME='Grade7StudyKanbanDB',STORE_NAME='app_store',DB_KEY='main_state',LS_KEY='grade7_study_kanban_v2_snapshot',SESSION_MS=300000;
-const SUBJECTS=['语文','数学','英语','道法','历史','地理','生物'],CATEGORIES=['补缺漏','复习','预习','提高'];
+const MASTER_RECOVERY_HASH='16ef4f802452bb3c',DB_N='Grade7StudyKanbanDB',ST_N='app_store',DB_K='main_state',LS_K='grade7_study_kanban_v2_snapshot',SR='star_rating';
+const SUBJECTS=['语文','数学','英语','道法','历史','地理','生物'],CATS=['补缺漏','复习','预习','提高'],MODES=['wrong_count','right_count',SR];
+const CR={'补缺漏':0,'提高':1,'复习':2,'预习':3},SRK={'数学':0,'英语':1,'语文':2,'生物':3,'地理':4,'历史':5,'道法':6};
 const WDAYS=[{dow:1,s:'一',f:'周一'},{dow:2,s:'二',f:'周二'},{dow:3,s:'三',f:'周三'},{dow:4,s:'四',f:'周四'},{dow:5,s:'五',f:'周五'},{dow:6,s:'六',f:'周六'},{dow:0,s:'日',f:'周日'}];
-const TEMPLATES=[
-{label:'数学·计算专项',subject:'数学',category:'补缺漏',problem:'计算题符号、移项或去分母偶发粗心失分',action:'限时 20 分钟完成 15 道计算专项练习 + 红笔订正错因',minAction:'5 分钟保底：专注做完 5 道计算题并逐行验算符号',duration:20,days:[1,2,3,4,5,6,0],targetCount:14,metricMode:'wrong_count',defaultTotal:15,passThreshold:95,criteria:'2周后做 30 题汇总限时计算测，准确率 ≥ 95% 即关闭'},
-{label:'英语·单词听写',subject:'英语',category:'补缺漏',problem:'核心单元单词拼写与词义反应偏慢，听写易混',action:'每天 15 分钟遮盖中文自测拼写 + 听写 30 个核心词',minAction:'5 分钟保底：过一遍昨日错词并听写 10 个词',duration:15,days:[1,2,3,4,5,6,0],targetCount:10,metricMode:'right_count',defaultTotal:30,passThreshold:90,criteria:'周期末整单元抽测 50 词，拼写正确率 ≥ 90% 即关闭'},
-{label:'数学·纸质错题重做',subject:'数学',category:'复习',problem:'试卷与练习册错题当场听懂但隔周自己仍会卡壳',action:'每周二四六 15 分钟遮住答案重做 5 道纸质错题',minAction:'5 分钟保底：完整重做 1 道本周最典型错题',duration:15,days:[2,4,6],targetCount:8,metricMode:'right_count',defaultTotal:5,passThreshold:100,criteria:'家长周末抽 3 道旧错题当面重做全对即可关闭'},
-{label:'语文·古诗文预习',subject:'语文',category:'预习',problem:'新课文生字词与古诗文断句理解不扎实',action:'10 分钟放声朗读课文 2 遍 + 标注生字词与疑问句',minAction:'5 分钟保底：高声朗读重点段或背诵片段 1 遍',duration:10,days:[1,3,5,0],targetCount:8,metricMode:'star_rating',defaultTotal:5,passThreshold:4,criteria:'课堂抽背与基础字词过关，自评稳定 ≥ 4 星即关闭'},
-{label:'小四门·识图概念',subject:'地理',category:'复习',problem:'地理识图与史政生核心概念平时不看容易考前堆砌',action:'周末 15 分钟对照课本图册默写 10 个核心要点',minAction:'5 分钟保底：看图复述 3 个核心知识点',duration:15,days:[6,0],targetCount:6,metricMode:'right_count',defaultTotal:10,passThreshold:90,criteria:'章节小测或家长抽问 10 个考点正确率 ≥ 90% 即关闭'}
-];
+const IC={
+play:'<polygon points="7 4 20 12 7 20" fill="currentColor" stroke="none"/>',check:'<polyline points="20 6 9 17 4 12"/>',
+more:'<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></g>',
+rotate:'<rect x="2" y="6" width="14" height="11" rx="2"/><path d="M19 8a5 5 0 0 1 0 7"/>',flip:'<path d="M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/>',
+print:'<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+save:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',unlock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.3-2.3"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',pause:'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
+up:'<polyline points="18 15 12 9 6 15"/>',down:'<polyline points="6 9 12 15 18 9"/>',reset:'<polyline points="1 4 1 10 7 10"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/>',
+award:'<circle cx="12" cy="8" r="6"/><path d="M15.5 13.9L17 22l-5-3-5 3 1.5-8.1"/>'
+};
+const ico=n=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+const RM={
+'数学':[['计算运算|道|0|15|20|95|限时测≥95%|做5道并验算','方程代数|道|0|10|20|95|抽测≥95%|做3道解方程','几何推理|道|0|4|20|90|规范≥90%|理1道辅助线','错题重做|道|1|5|15|100|抽3题全对|重做1道错题'],['0|0|有理数计算 15道|符号粗心|1234560|14','3|1|方程专练 10道|移项不熟|1350|10','3|2|几何推理 4道|辅助线弱|246|8','1|3|错题重做 5道|旧题易忘|246|8']],
+'英语':[['单词听写|词|1|30|15|90|抽测≥90%|听写10个词','短语句型|个|1|15|15|90|默写≥90%|默5个短语','阅读完形|题|0|10|20|85|限时≥85%|精读1篇','朗读背诵|★|2|5|10|4|背诵≥4星|跟读1遍'],['0|0|核心词听写 30词|拼写慢|1234560|10','1|1|短语默写 15个|搭配易混|135|8','3|2|阅读限时 2篇|定位慢|246|8','2|3|课文熟读背诵|句型生疏|1350|8']],
+'语文':[['古诗文默写|句|0|8|15|95|默写≥95%|默3句易错','文言实词|个|1|10|15|90|实词≥90%|过5个实词','字音字形|词|0|20|10|95|听写≥95%|改5个错字','阅读朗读|★|2|5|15|4|批注≥4星|朗读1遍'],['0|0|古诗文默写 8句|易写错字|1234560|10','1|1|文言实词 10个|一词多义|246|8','0|2|字词听写 20词|基础字词|135|8','2|3|名著阅读批注|梳理偏弱|60|6']],
+'地理':[['识图填图|空|1|10|15|90|填图≥90%|看图3要点','读图专练|题|0|10|15|90|读图≥90%|做3道题','图册预习|★|2|5|10|4|图例≥4星|看本周图'],['0|0|地形气候填图|图位易混|60|6','3|1|读图专练 10题|等高线|246|6','2|2|章节图册预习|提前看图|14|6']],
+'生物':[['结构识图|空|1|8|15|90|填图≥90%|背3结构','实验刷题|题|0|10|15|90|实验≥90%|过1题','概念预习|★|2|5|10|4|概念≥4星|看2概念'],['0|0|结构图默写 8空|名称易忘|60|6','3|1|实验考点专练|表述不准|36|6','2|2|生物概念预习|提前看|25|6']],
+'历史':[['时间轴|点|1|10|15|90|时间≥90%|背3年代','材料选择|题|0|10|15|90|材料≥90%|做4题','脉络预习|★|2|5|10|4|脉络≥4星|读标题'],['1|0|时间轴默写 10点|朝代易串|60|6','3|1|历史材料题 10题|关键词弱|30|6','2|2|历史课前预习|理清背景|14|6']],
+'道法':[['观点背诵|条|1|5|15|90|默写≥90%|背2观点','选择辨析|题|0|10|15|90|辨析≥90%|改3题','大题框架|★|2|5|15|4|思路≥4星|看1大题'],['1|0|核心观点 5条|缺术语|60|6','0|1|易错辨析 10题|陷阱题|30|6','3|2|大题框架梳理|角度窄|6|6']]
+};
+const SM=Object.fromEntries(Object.entries(RM).map(([k,[ts,ps]])=>[k,{ts:ts.map(s=>{const x=s.split('|');return{n:x[0],u:x[1],m:MODES[+x[2]],dt:+x[3],dr:+x[4],th:+x[5],cr:x[6],mn:'5分钟保底：'+x[7]}}),ps:ps.map(s=>{const x=s.split('|');return{c:CATS[+x[0]],ti:+x[1],t:x[2],p:x[3],ds:[...x[4]].map(Number),tg:+x[5]}})}]));
+const DP={create:true,edit:false,delete:false,status:true,skip:true,freeSkips:2};
 
-let state=null,activeTab='today',filterSubj='全部',filterCat='全部',unlockedUntil=0,focus=null,cleanupModal=null,toastTm=null;
-const $=id=>document.getElementById(id),$$=(s,r=document)=>r.querySelectorAll(s);
-const byId=id=>state.tasks.find(t=>t.id===id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pad2=n=>n<10?'0'+n:String(n);
-const posInt=(v,fb)=>{const n=Number(v);return Number.isInteger(n)&&n>=1?n:fb};
-const showErr=(el,m)=>{if(el){el.textContent=m||'';el.style.display=m?'block':'none'}};
+let st=null,tab='today',fS='全部',fC='全部',unT=0,foc=null,clMd=null,tmT=null,ldM=0,sBD=false;
+try{ldM=Number(sessionStorage.getItem('g7k_land'))||0}catch(e){}
+const $=id=>document.getElementById(id),$$=(s,r=document)=>r.querySelectorAll(s),on=(s,fn,r=document)=>$$(s,r).forEach(b=>b.onclick=()=>fn(b));
+const V=(i,v)=>v===undefined?$(i).value.trim():($(i).value=v),S=(v,f='')=>String(v??f),SS=()=>st.settings;
+const byId=id=>st.tasks.find(t=>t.id===id),esc=s=>S(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>n<10?'0'+n:String(n),pI=(v,f)=>{const n=Number(v);return Number.isInteger(n)&&n>=1?n:f};
+const isI=(s,lo,hi=1e9)=>/^\d+$/.test(s)&&+s>=lo&&+s<=hi,cI=(v,lo,hi)=>v!=null&&Number.isFinite(+v)?Math.max(lo,Math.min(hi,Math.round(+v))):null;
+const SE=(el,m)=>{if(el){el.textContent=m||'';el.style.display=m?'block':'none'}};
 const btn=(c,id,l,ex='')=>`<button type="button" class="${c}"${id?` id="${id}"`:''}${ex?` ${ex}`:''}>${l}</button>`;
-const fld=(l,fid,ctrl,full=0,lid='')=>`<div class="form-field${full?' full':''}"${fid==='tf-def-tot'?' id="tf-tot-wrap"':''}><label class="form-label"${lid?` id="${lid}"`:''} for="${fid}">${l}</label>${ctrl}</div>`;
-const inp=(id,t,v='',ex='')=>`<input id="${id}" type="${t}" value="${esc(v)}"${ex?` ${ex}`:''}>`;
-const nInp=(id,v='',ex='')=>inp(id,'number',v,`inputmode="numeric" ${ex}`);
-const sel=(id,opts,val)=>`<select id="${id}">${opts.map(o=>{const v=o.v??o,l=o.l??o;return`<option value="${esc(v)}"${v===val?' selected':''}>${esc(l)}</option>`}).join('')}</select>`;
-const commit=(close=1)=>{saveState();if(close)closeModal();renderAll()};
+const bId=(c,l,id,ex='')=>btn(c,'',l,`data-id="${esc(id)}" ${ex}`),ff=(l,b,ex='')=>`<div class="ff"${ex}><span class="fl">${l}</span>${b}</div>`;
+const fld=(l,id,c,f=0,lid='')=>`<div class="ff${f?' full':''}"${id==='tf-def-tot'?' id="tf-tot-wrap"':''}><label class="fl"${lid?` id="${lid}"`:''} for="${id}">${l}</label>${c}</div>`;
+const inp=(id,t,v='',ex='')=>`<input id="${id}" type="${t}" value="${esc(v)}"${ex?` ${ex}`:''}>`,nInp=(id,v='',ex='')=>inp(id,'number',v,`inputmode="numeric" ${ex}`);
+const sg=(c,a,cur,ak)=>a.map(x=>{const v=x.v??x,l=x.l??x;return btn(`sp ${c}${v===cur?' on':''}`,'',l,`data-${ak}="${esc(v)}"`)}).join('');
+const tog=(s,ak,v)=>$$(s).forEach(x=>x.classList.toggle('on',x.dataset[ak]===String(v)));
+const cm=(c=1)=>{svSt();if(c)cMd();rAl()};
 
-function cyrb64Hex(str,seed=0){
-let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;
-for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
-h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
-h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
-return(h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');
-}
-const hashPin=p=>cyrb64Hex('G7K_PIN_V2:'+String(p).trim(),0x7a3b91);
-const hashRec=c=>cyrb64Hex('G7K_REC_V2:'+String(c).trim(),0x5c1d83);
-window.generateRecoveryHash=hashRec;
+function apLd(){const vr=$('vp-rot');if(!vr)return;const vw=document.documentElement.clientWidth||window.innerWidth,vh=document.documentElement.clientHeight||window.innerHeight;vr.style.setProperty('--lw',vh+'px');vr.style.setProperty('--lh',vw+'px');vr.className=ldM===1?'is-land land-cw':(ldM===-1?'is-land land-ccw':'');document.body.style.overflow=ldM?'hidden':'';try{sessionStorage.setItem('g7k_land',String(ldM))}catch(e){}}
+window.addEventListener('resize',()=>{if(ldM)apLd()});
 
-const todayStr=(d=new Date())=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
-const parseYmd=y=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(y||''));return m?new Date(+m[1],+m[2]-1,+m[3]):new Date()};
-const addDays=(y,d)=>{const x=parseYmd(y);x.setDate(x.getDate()+d);return todayStr(x)};
-function getWeekBounds(ref=new Date()){
-const dt=new Date(ref.getFullYear(),ref.getMonth(),ref.getDate()),dow=dt.getDay();
-const mon=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+(dow===0?-6:1-dow));
-const dates=WDAYS.map((w,i)=>{const c=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i);return{dateStr:todayStr(c),dow:c.getDay(),label:w.f,short:w.s,md:`${c.getMonth()+1}/${c.getDate()}`}});
-return{mondayStr:dates[0].dateStr,sundayStr:dates[6].dateStr,dates};
-}
+function cyrb64(s,sd=0){let a=0xdeadbeef^sd,b=0x41c6ce57^sd;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(b>>>0).toString(16).padStart(8,'0')+(a>>>0).toString(16).padStart(8,'0')}
+const hPin=p=>cyrb64('G7K_PIN_V2:'+S(p).trim(),0x7a3b91),hRec=c=>cyrb64('G7K_REC_V2:'+S(c).trim(),0x5c1d83);
+window.generateRecoveryHash=hRec;
 
-const isUnlocked=()=>!!(state?.settings?.parentPinHash&&Date.now()<unlockedUntil);
-const getQuota=(d=new Date())=>(d.getDay()===0||d.getDay()===6)?state.settings.weekendQuotaMinutes:state.settings.weekdayQuotaMinutes;
-const getWeekSkips=()=>{const{mondayStr,sundayStr}=getWeekBounds();return(state.settings.weeklySkips||[]).filter(s=>s&&s.date>=mondayStr&&s.date<=sundayStr)};
-const fmtDays=days=>(!Array.isArray(days)||days.length===7)?'每天':WDAYS.filter(w=>days.includes(w.dow)).map(w=>w.s).join('/');
-const badges=(t,ex='')=>`<div class="badge-group"><span class="badge subj-${esc(t.subject)}">${esc(t.subject)}</span><span class="badge badge-cat">${esc(t.category)}</span>${t.phaseNo>1?`<span class="badge badge-phase">第${t.phaseNo}阶段</span>`:''}${ex}</div>`;
+const tdStr=(d=new Date())=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const pYmd=y=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(S(y));return m?new Date(+m[1],+m[2]-1,+m[3]):new Date()},addD=(y,d)=>{const x=pYmd(y);x.setDate(x.getDate()+d);return tdStr(x)};
+function wkBnd(r=new Date()){const dt=new Date(r.getFullYear(),r.getMonth(),r.getDate()),dow=dt.getDay(),m=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+(dow===0?-6:1-dow));const ds=WDAYS.map((w,i)=>{const c=new Date(m.getFullYear(),m.getMonth(),m.getDate()+i);return{dateStr:tdStr(c),dow:c.getDay(),label:w.f,short:w.s,md:`${c.getMonth()+1}/${c.getDate()}`}});return{mondayStr:ds[0].dateStr,sundayStr:ds[6].dateStr,dates:ds}}
 
-function idbOp(mode,fn){
-return new Promise((res,rej)=>{
-if(!window.indexedDB)return rej(new Error('No IDB'));
-const req=indexedDB.open(DB_NAME,1);
-req.onupgradeneeded=e=>{if(!e.target.result.objectStoreNames.contains(STORE_NAME))e.target.result.createObjectStore(STORE_NAME)};
-req.onerror=()=>rej(req.error);
-req.onsuccess=e=>{const r=fn(e.target.result.transaction(STORE_NAME,mode).objectStore(STORE_NAME));r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)};
-});
-}
-function saveState(){if(!state)return;try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){}idbOp('readwrite',s=>s.put(state,DB_KEY)).catch(()=>{})}
+const isU=()=>!!(SS()?.parentPinHash&&Date.now()<unT),gQt=(d=new Date())=>(d.getDay()===0||d.getDay()===6)?SS().weekendQuotaMinutes:SS().weekdayQuotaMinutes;
+const wkSkp=()=>{const{mondayStr,sundayStr}=wkBnd();return(SS().weeklySkips||[]).filter(s=>s&&s.date>=mondayStr&&s.date<=sundayStr)};
+const fmtD=ds=>(!Array.isArray(ds)||ds.length===7)?'每天':WDAYS.filter(w=>ds.includes(w.dow)).map(w=>w.s).join('/');
+const badges=(t,ex='')=>`<div class="row"><span class="b bsj">${esc(t.subject)}</span><span class="b bct${t.category==='补缺漏'?' gap':''}">${t.category==='补缺漏'?'<span class="ld"></span>':''}${esc(t.category)}</span>${t.phaseNo>1?`<span class="b bph">第${t.phaseNo}阶段</span>`:''}${ex}</div>`;
+const gp=(k,l,fn)=>{if(isU()||SS().childPerms?.[k])return fn();auth(l,fn)};
 
-function createDemo(){
-const t0=todayStr(),d1=addDays(t0,-3),d2=addDays(t0,-2),d3=addDays(t0,-1);
-return{schemaVersion:2,settings:{weekdayQuotaMinutes:45,weekendQuotaMinutes:75,isGlobalPaused:false,pauseReason:'期中考试周冲刺中',parentPinHash:'',lastBackupDate:'',dismissedSundayBackupFor:'',weeklySkips:[]},tasks:[
-{id:'task_demo_math_active',subject:'数学',category:'补缺漏',problem:'周测有理数与一元一次方程计算频繁出现符号与移项错误',action:'限时 20 分钟完成 15 道计算专项练习 + 红笔订正错因',minAction:'5 分钟保底：专注做完 5 道计算题并逐行检查符号',duration:20,days:[1,2,3,4,5,6,0],targetCount:14,metricMode:'wrong_count',defaultTotal:15,passThreshold:95,criteria:'2周后做 30 题汇总限时计算测，准确率 ≥ 95% 即关闭',status:'active',phaseOf:null,phaseNo:1,createdAt:d1,completedAt:null,skippedDates:[],checkins:[{date:d1,actualMinutes:21,isMinVersion:false,total:15,value:4,accuracy:73,stars:null},{date:d2,actualMinutes:19,isMinVersion:false,total:15,value:3,accuracy:80,stars:null},{date:d3,actualMinutes:18,isMinVersion:false,total:15,value:2,accuracy:87,stars:null}],reviews:[]},
-{id:'task_demo_eng_active',subject:'英语',category:'补缺漏',problem:'核心单元单词拼写与词义反应偏慢，听写易混',action:'每天 15 分钟复习 + 自测听写 30 个核心单词',minAction:'5 分钟保底：过一遍错词并快速听写 10 个核心词',duration:15,days:[1,2,3,4,5,6,0],targetCount:10,metricMode:'right_count',defaultTotal:30,passThreshold:90,criteria:'周期末汇总听写 50 词，正确率 ≥ 90% 即进入下一单元预习',status:'active',phaseOf:null,phaseNo:1,createdAt:d2,completedAt:null,skippedDates:[],checkins:[{date:d2,actualMinutes:16,isMinVersion:false,total:30,value:23,accuracy:77,stars:null},{date:d3,actualMinutes:14,isMinVersion:false,total:30,value:26,accuracy:87,stars:null}],reviews:[]},
-{id:'task_demo_chi_queued',subject:'语文',category:'预习',problem:'文言文实词与断句预习不充分，课堂抓不住重点',action:'10 分钟朗读下周文言文 2 遍 + 圈画注释疑难字词',minAction:'5 分钟保底：大声朗读目标文言文 1 遍并标出生字音',duration:10,days:[1,3,5,0],targetCount:8,metricMode:'star_rating',defaultTotal:5,passThreshold:4,criteria:'课堂朗读与基础实词抽查过关，自评稳定 ≥ 4 星',status:'queued',phaseOf:null,phaseNo:1,createdAt:d1,completedAt:null,skippedDates:[],checkins:[],reviews:[]}
+function idbOp(m,fn){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('No IDB'));const req=indexedDB.open(DB_N,1);req.onupgradeneeded=e=>{if(!e.target.result.objectStoreNames.contains(ST_N))e.target.result.createObjectStore(ST_N)};req.onerror=()=>rej(req.error);req.onsuccess=e=>{const r=fn(e.target.result.transaction(ST_N,m).objectStore(ST_N));r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}})}
+function svSt(){if(!st)return;try{localStorage.setItem(LS_K,JSON.stringify(st))}catch(e){}idbOp('readwrite',s=>s.put(st,DB_K)).catch(()=>{})}
+
+function mkDemo(){
+const t0=tdStr(),d1=addD(t0,-3),d2=addD(t0,-2),d3=addD(t0,-1),mkC=(d,m,t,v,a)=>({date:d,actualMinutes:m,isMinVersion:false,total:t,value:v,accuracy:a,stars:null});
+return{schemaVersion:2,settings:{weekdayQuotaMinutes:45,weekendQuotaMinutes:75,isGlobalPaused:false,pauseReason:'期中考试周冲刺中',parentPinHash:'',lastBackupDate:'',dismissedSundayBackupFor:'',weeklySkips:[],weeklyGoal:'',customOrder:[],childPerms:{...DP}},tasks:[
+{id:'task_demo_math_active',subject:'数学',category:'补缺漏',taskType:'计算运算',unit:'道',problem:'符号与移项偶发粗心',action:'有理数计算 15道',minAction:'5分钟保底：做5道并验算',duration:20,days:[1,2,3,4,5,6,0],targetCount:14,metricMode:'wrong_count',defaultTotal:15,passThreshold:95,criteria:'限时测≥95%',status:'active',phaseOf:null,phaseNo:1,createdAt:d1,completedAt:null,skippedDates:[],checkins:[mkC(d1,21,15,4,73),mkC(d2,19,15,3,80),mkC(d3,18,15,2,87)],reviews:[]},
+{id:'task_demo_eng_active',subject:'英语',category:'补缺漏',taskType:'单词听写',unit:'词',problem:'核心词拼写反应慢',action:'核心词听写 30词',minAction:'5分钟保底：听写10个词',duration:15,days:[1,2,3,4,5,6,0],targetCount:10,metricMode:'right_count',defaultTotal:30,passThreshold:90,criteria:'抽测≥90%',status:'active',phaseOf:null,phaseNo:1,createdAt:d2,completedAt:null,skippedDates:[],checkins:[mkC(d2,16,30,23,77),mkC(d3,14,30,26,87)],reviews:[]},
+{id:'task_demo_chi_queued',subject:'语文',category:'预习',taskType:'阅读朗读',unit:'★',problem:'文言断句课前预习',action:'文言文朗读 2遍',minAction:'5分钟保底：高声朗读1遍',duration:10,days:[1,3,5,0],targetCount:8,metricMode:SR,defaultTotal:5,passThreshold:4,criteria:'抽查≥4星',status:'queued',phaseOf:null,phaseNo:1,createdAt:d1,completedAt:null,skippedDates:[],checkins:[],reviews:[]}
 ]};
 }
 
 function migrate(raw){
-if(!raw||typeof raw!=='object'||!Array.isArray(raw.tasks))throw new Error('JSON 缺少 tasks 数组，无法识别为有效的学习看板数据');
-const t0=todayStr(),rs=(raw.settings&&typeof raw.settings==='object')?raw.settings:{},isV1=!raw.schemaVersion;
-let wdQ=posInt(rs.weekdayQuotaMinutes,0),weQ=posInt(rs.weekendQuotaMinutes,0);
-if(!wdQ){const lm=posInt(rs.maxDailyMinutes,45);wdQ=lm;weQ=weQ||(lm+20)}if(!weQ)weQ=wdQ+20;
+if(!raw||typeof raw!=='object'||!Array.isArray(raw.tasks))throw new Error('JSON 缺少 tasks');
+const t0=tdStr(),rs=(raw.settings&&typeof raw.settings==='object')?raw.settings:{},isV1=!raw.schemaVersion;
+let wd=pI(rs.weekdayQuotaMinutes,0),we=pI(rs.weekendQuotaMinutes,0);if(!wd){const lm=pI(rs.maxDailyMinutes,45);wd=lm;we=we||(lm+20)}if(!we)we=wd+20;
 const tasks=raw.tasks.map((t,i)=>{
-const dur=posInt(t.duration,15),tgt=posInt(t.targetCount,10),mode=['wrong_count','right_count','star_rating'].includes(t.metricMode)?t.metricMode:'wrong_count';
-const defTot=mode==='star_rating'?5:posInt(t.defaultTotal,10),th=mode==='star_rating'?Math.min(5,Math.max(1,posInt(t.passThreshold,4))):Math.min(100,Math.max(1,posInt(t.passThreshold,90)));
-let days=Array.isArray(t.days)?Array.from(new Set(t.days.map(Number).filter(d=>Number.isInteger(d)&&d>=0&&d<=6))):[1,2,3,4,5,6,0];
-if(!days.length)days=[1,2,3,4,5,6,0];
-let checkins=[];
-if(Array.isArray(t.checkins)){
-checkins=t.checkins.filter(Boolean).map(c=>({date:String(c.date||t0),actualMinutes:posInt(c.actualMinutes,dur),isMinVersion:!!c.isMinVersion,total:c.total!=null&&Number.isFinite(+c.total)&&+c.total>=1?+c.total:null,value:c.value!=null&&Number.isFinite(+c.value)?+c.value:null,accuracy:c.accuracy!=null&&Number.isFinite(+c.accuracy)?Math.max(0,Math.min(100,Math.round(+c.accuracy))):null,stars:c.stars!=null&&Number.isFinite(+c.stars)?Math.max(1,Math.min(5,Math.round(+c.stars))):null}));
-}else if(Array.isArray(t.completedDates)){
-checkins=t.completedDates.filter(Boolean).map(dt=>({date:String(dt),actualMinutes:dur,isMinVersion:false,total:null,value:null,accuracy:null,stars:null}));
-}
-const reviews=Array.isArray(t.reviews)?t.reviews.filter(Boolean).map(r=>({date:String(r.date||t0),passed:!!r.passed,score:r.score!=null&&Number.isFinite(+r.score)?+r.score:null,addedCount:Number.isFinite(+r.addedCount)?+r.addedCount:0,note:String(r.note||'')})):[];
-if(!reviews.length&&t.reviewNote&&String(t.reviewNote).trim())reviews.push({date:String(t.completedAt||t.createdAt||t0),passed:true,score:null,addedCount:0,note:String(t.reviewNote).trim()});
-return{id:String(t.id||`task_${Date.now()}_${i}`),subject:SUBJECTS.includes(t.subject)?t.subject:'数学',category:CATEGORIES.includes(t.category)?t.category:'补缺漏',problem:String(t.problem||'待补充薄弱点描述'),action:String(t.action||'完成每日定量训练'),minAction:String(t.minAction||'5分钟保底：完成核心精简版练习'),duration:dur,days,targetCount:tgt,metricMode:mode,defaultTotal:defTot,passThreshold:th,criteria:String(t.criteria||'阶段测达标即可关闭'),status:['queued','active','review','completed'].includes(t.status)?t.status:'active',phaseOf:t.phaseOf?String(t.phaseOf):null,phaseNo:posInt(t.phaseNo,1),createdAt:String(t.createdAt||t0),completedAt:t.completedAt?String(t.completedAt):null,skippedDates:Array.isArray(t.skippedDates)?Array.from(new Set(t.skippedDates.map(String))):[],checkins,reviews};
+const dr=pI(t.duration,15),tg=pI(t.targetCount,10),md=MODES.includes(t.metricMode)?t.metricMode:'wrong_count';
+const dt=md===SR?5:pI(t.defaultTotal,10),th=md===SR?cI(pI(t.passThreshold,4),1,5):cI(pI(t.passThreshold,90),1,100);
+let ds=Array.isArray(t.days)?[...new Set(t.days.map(Number).filter(d=>Number.isInteger(d)&&d>=0&&d<=6))]:[1,2,3,4,5,6,0];if(!ds.length)ds=[1,2,3,4,5,6,0];
+const cis=Array.isArray(t.checkins)?t.checkins.filter(Boolean).map(c=>({date:S(c.date,t0),actualMinutes:pI(c.actualMinutes,dr),isMinVersion:!!c.isMinVersion,total:c.total>=1?+c.total:null,value:Number.isFinite(+c.value)?+c.value:null,accuracy:cI(c.accuracy,0,100),stars:cI(c.stars,1,5)})):(Array.isArray(t.completedDates)?t.completedDates.filter(Boolean).map(x=>({date:S(x),actualMinutes:dr,isMinVersion:false,total:null,value:null,accuracy:null,stars:null})):[]);
+const rvs=Array.isArray(t.reviews)?t.reviews.filter(Boolean).map(r=>({date:S(r.date,t0),passed:!!r.passed,score:Number.isFinite(+r.score)?+r.score:null,addedCount:+r.addedCount||0,note:S(r.note)})):[];
+if(!rvs.length&&t.reviewNote&&S(t.reviewNote).trim())rvs.push({date:S(t.completedAt||t.createdAt,t0),passed:true,score:null,addedCount:0,note:S(t.reviewNote).trim()});
+return{id:S(t.id,`task_${Date.now()}_${i}`),subject:SUBJECTS.includes(t.subject)?t.subject:'数学',category:CATS.includes(t.category)?t.category:'补缺漏',taskType:S(t.taskType),unit:S(t.unit,md===SR?'★':(md==='right_count'?'词':'题')),problem:S(t.problem),action:S(t.action,'每日训练'),minAction:S(t.minAction,'5分钟保底：完成核心练习'),duration:dr,days:ds,targetCount:tg,metricMode:md,defaultTotal:dt,passThreshold:th,criteria:S(t.criteria,'阶段测达标即关闭'),status:['queued','active','review','completed'].includes(t.status)?t.status:'active',phaseOf:t.phaseOf?S(t.phaseOf):null,phaseNo:pI(t.phaseNo,1),createdAt:S(t.createdAt,t0),completedAt:t.completedAt?S(t.completedAt):null,skippedDates:Array.isArray(t.skippedDates)?[...new Set(t.skippedDates.map(S))]:[],checkins:cis,reviews:rvs};
 });
-const{mondayStr,sundayStr}=getWeekBounds();let weeklySkips=[];
-if(Array.isArray(rs.weeklySkips))weeklySkips=rs.weeklySkips.filter(s=>s?.date&&s?.taskId&&s.date>=mondayStr&&s.date<=sundayStr).map(s=>({date:String(s.date),taskId:String(s.taskId)}));
-else if(isV1)tasks.forEach(t=>t.skippedDates.forEach(d=>{if(d>=mondayStr&&d<=sundayStr)weeklySkips.push({date:d,taskId:t.id})}));
-return{schemaVersion:2,settings:{weekdayQuotaMinutes:wdQ,weekendQuotaMinutes:weQ,isGlobalPaused:!!rs.isGlobalPaused,pauseReason:String(rs.pauseReason||'期中考试周冲刺中'),parentPinHash:typeof rs.parentPinHash==='string'?rs.parentPinHash:'',lastBackupDate:typeof rs.lastBackupDate==='string'?rs.lastBackupDate:'',dismissedSundayBackupFor:typeof rs.dismissedSundayBackupFor==='string'?rs.dismissedSundayBackupFor:'',weeklySkips},tasks};
+const{mondayStr,sundayStr}=wkBnd(),rc=(rs.childPerms&&typeof rs.childPerms==='object')?rs.childPerms:{};
+let ws=Array.isArray(rs.weeklySkips)?rs.weeklySkips.filter(s=>s?.date&&s?.taskId&&s.date>=mondayStr&&s.date<=sundayStr).map(s=>({date:S(s.date),taskId:S(s.taskId)})):[];
+if(!ws.length&&isV1)tasks.forEach(t=>t.skippedDates.forEach(d=>{if(d>=mondayStr&&d<=sundayStr)ws.push({date:d,taskId:t.id})}));
+const cp={create:rc.create!==undefined?!!rc.create:true,edit:!!rc.edit,delete:!!rc.delete,status:rc.status!==undefined?!!rc.status:true,skip:rc.skip!==undefined?!!rc.skip:true,freeSkips:[1,2,3,99].includes(+rc.freeSkips)?+rc.freeSkips:2};
+return{schemaVersion:2,settings:{weekdayQuotaMinutes:wd,weekendQuotaMinutes:we,isGlobalPaused:!!rs.isGlobalPaused,pauseReason:S(rs.pauseReason,'期中考试周冲刺中'),parentPinHash:S(rs.parentPinHash),lastBackupDate:S(rs.lastBackupDate),dismissedSundayBackupFor:S(rs.dismissedSundayBackupFor),weeklyGoal:S(rs.weeklyGoal),customOrder:Array.isArray(rs.customOrder)?rs.customOrder.map(S):[],childPerms:cp,weeklySkips:ws},tasks};
 }
 
-function loadInitial(){
-navigator.storage?.persist?.().catch(()=>{});
-return idbOp('readonly',s=>s.get(DB_KEY)).catch(()=>null).then(d=>{
-if(d&&typeof d==='object')return migrate(d);
-try{const ls=localStorage.getItem(LS_KEY);if(ls)return migrate(JSON.parse(ls))}catch(e){}
-return createDemo();
-});
-}
+function loadInit(){navigator.storage?.persist?.().catch(()=>{});return idbOp('readonly',s=>s.get(DB_K)).catch(()=>null).then(d=>{if(d&&typeof d==='object')return migrate(d);try{const ls=localStorage.getItem(LS_K);if(ls)return migrate(JSON.parse(ls))}catch(e){}return mkDemo()})}
+function tt(m){const el=$('toast');el.textContent=m;el.classList.remove('hidden');clearTimeout(tmT);tmT=setTimeout(()=>el.classList.add('hidden'),2600)}
+function oMd(o){const bd=$('modal-backdrop'),dlg=$('modal-dialog'),m=!!o.m;dlg.className='modal-dialog'+(o.w?' wide':'');dlg.innerHTML=`<div class="mh"><h3 class="mt">${esc(o.t)}</h3>${m?'':btn('bg0 bi','modal-close-x','✕','aria-label="关闭"')}</div><div class="mby" id="modal-body">${o.b}</div>${o.f?`<div class="mf">${o.f}</div>`:''}`;bd.classList.remove('hidden');clMd=o.oc||null;if(!m){if($('modal-close-x'))$('modal-close-x').onclick=cMd;bd.onclick=e=>{if(e.target===bd)cMd()}}else bd.onclick=null;o.om?.()}
+function cMd(){$('modal-backdrop').classList.add('hidden');$('modal-dialog').innerHTML='';if(clMd){clMd();clMd=null}}
 
-function toast(m){const el=$('toast');el.textContent=m;el.classList.remove('hidden');clearTimeout(toastTm);toastTm=setTimeout(()=>el.classList.add('hidden'),2600)}
-function openModal(o){
-const bd=$('modal-backdrop'),dlg=$('modal-dialog'),m=!!o.mandatory;
-dlg.className='modal-dialog'+(o.wide?' wide':'');
-dlg.innerHTML=`<div class="modal-header"><h3 class="modal-title">${esc(o.title)}</h3>${m?'':btn('btn-ghost btn-icon','modal-close-x','✕','aria-label="关闭弹窗"')}</div><div class="modal-body" id="modal-body">${o.bodyHtml}</div>${o.footerHtml?`<div class="modal-footer">${o.footerHtml}</div>`:''}`;
-bd.classList.remove('hidden');cleanupModal=o.onCleanup||null;
-if(!m){if($('modal-close-x'))$('modal-close-x').onclick=closeModal;bd.onclick=e=>{if(e.target===bd)closeModal()}}else bd.onclick=null;
-o.onMount?.();
-}
-function closeModal(){$('modal-backdrop').classList.add('hidden');$('modal-dialog').innerHTML='';if(cleanupModal){cleanupModal();cleanupModal=null}}
-
-function openSetPin(o={}){
-const m=!!o.mandatory;
-openModal({
-title:o.title||'设置 4 位家长 PIN 码',mandatory:m,
-bodyHtml:`<div class="${m?'warn-msg':'info-msg'}">${esc(o.desc||'日常打卡与自主新建/管理任务无需密码；仅阶段达标验收、超额顺延、限额/暂停设置与恢复备份需验证此 PIN 码。')}</div>
-${fld('请输入 4 位数字 PIN 码','pin-new-1',inp('pin-new-1','password','','inputmode="numeric" maxlength="4" placeholder="例如 4 位纯数字"'))}
-${fld('再次确认 4 位数字 PIN 码','pin-new-2',inp('pin-new-2','password','','inputmode="numeric" maxlength="4" placeholder="请再输一次"'))}
-<div id="pin-set-err" class="error-msg hide"></div>`,
-footerHtml:`${m?'':btn('btn-soft','pin-set-cancel','取消')}${btn('btn-primary','pin-set-submit','保存并开启管理态')}`,
-onMount:()=>{
-if($('pin-set-cancel'))$('pin-set-cancel').onclick=closeModal;
-const sub=()=>{
-const p1=$('pin-new-1').value.trim(),p2=$('pin-new-2').value.trim(),err=$('pin-set-err');
-if(!/^\d{4}$/.test(p1))return showErr(err,'PIN 码必须是 4 位纯数字（0-9）');
-if(p1!==p2)return showErr(err,'两次输入的 PIN 码不一致，请检查');
-state.settings.parentPinHash=hashPin(p1);unlockedUntil=Date.now()+SESSION_MS;
-commit();toast('家长 PIN 码已生效（已解锁管理态 5 分钟）');o.onDone?.();
-};
-$('pin-set-submit').onclick=sub;$('pin-new-2').addEventListener('keydown',e=>{if(e.key==='Enter')sub()});
-setTimeout(()=>$('pin-new-1')?.focus(),40);
-}
+function oPin(o={}){
+const m=!!o.m;
+oMd({
+t:o.t||'设置 4 位家长 PIN 码',m,
+b:`<div class="${m?'wm':'im'}">${esc(o.d||'设 4 位密码后可独立勾选孩子的各项权限。')}</div>${fld('4 位数字 PIN 码','pin-new-1',inp('pin-new-1','password','','inputmode="numeric" maxlength="4" placeholder="4 位数字"'))}${fld('确认 PIN 码','pin-new-2',inp('pin-new-2','password','','inputmode="numeric" maxlength="4" placeholder="再输一次"'))}<div id="pin-set-err" class="em hide"></div>`,
+f:`${m?'':btn('bs','pin-set-cancel','取消')}${btn('bp','pin-set-submit','保存并开启管理态')}`,
+om:()=>{if($('pin-set-cancel'))$('pin-set-cancel').onclick=cMd;const sub=()=>{const p1=V('pin-new-1'),p2=V('pin-new-2'),err=$('pin-set-err');if(!/^\d{4}$/.test(p1))return SE(err,'必须是 4 位纯数字');if(p1!==p2)return SE(err,'两次输入不一致');SS().parentPinHash=hPin(p1);unT=Date.now()+300000;cm();tt('家长 PIN 已生效');o.ok?.()};$('pin-set-submit').onclick=sub;$('pin-new-2').addEventListener('keydown',e=>{if(e.key==='Enter')sub()});setTimeout(()=>$('pin-new-1')?.focus(),40)}
 });
 }
 
-function auth(lbl,onAuth){
-if(!state.settings.parentPinHash)return openSetPin({title:'首次使用管理功能 · 请设置 4 位家长 PIN 码',desc:`当前尚未设置家长密码。设置后即可继续「${lbl}」，用于阶段达标验收与全局规则管理。`,onDone:onAuth});
-if(isUnlocked())return onAuth();
-openModal({
-title:'🔒 家长权限验证',
-bodyHtml:`<p class="task-problem" style="font-size:14px">当前操作：<strong>${esc(lbl)}</strong></p>
-<div id="pin-v-sec">${fld('请输入 4 位家长 PIN 码','pin-v-in',inp('pin-v-in','password','','inputmode="numeric" maxlength="4" placeholder="输入 4 位数字"'))}<div id="pin-v-err" class="error-msg hide" style="margin-top:8px"></div><div style="margin-top:10px">${btn('btn-ghost','btn-forgot-pin','忘记密码？使用超级恢复码重置')}</div></div>
-<div id="rec-sec" class="hide"><div class="warn-msg" style="margin-bottom:10px">输入部署前设定的 8 位以上超级恢复码，验证通过后可重设 4 位 PIN 码。</div>${fld('超级恢复码','rec-in',inp('rec-in','password','','placeholder="请输入超级恢复码"'))}<div id="rec-err" class="error-msg hide" style="margin-top:8px"></div><div class="row-wrap" style="margin-top:10px">${btn('btn-primary','btn-ver-rec','验证恢复码')}${btn('btn-soft','btn-back-pin','返回输入 PIN 码')}</div></div>`,
-footerHtml:`${btn('btn-soft','pin-cancel','取消')}${btn('btn-primary','pin-ok','验证并继续')}`,
-onMount:()=>{
-$('pin-cancel').onclick=closeModal;
-const ver=()=>{
-const v=$('pin-v-in').value.trim(),e=$('pin-v-err');
-if(!/^\d{4}$/.test(v))return showErr(e,'请输入 4 位纯数字 PIN 码');
-if(hashPin(v)!==state.settings.parentPinHash)return showErr(e,'PIN 码错误，请重试或点击下方使用超级恢复码');
-unlockedUntil=Date.now()+SESSION_MS;closeModal();renderAll();toast('已进入家长管理态（5分钟内免重复输密码）');onAuth();
-};
+function auth(lbl,fn){
+if(!SS().parentPinHash)return oPin({t:'首次管理 · 请设 4 位家长 PIN',d:`设置后继续「${lbl}」。`,ok:fn});
+if(isU())return fn();
+oMd({
+t:'家长权限验证',
+b:`<p class="tp">操作：<strong>${esc(lbl)}</strong></p><div id="pin-v-sec">${fld('4 位家长 PIN 码','pin-v-in',inp('pin-v-in','password','','inputmode="numeric" maxlength="4" placeholder="4 位数字"'))}<div id="pin-v-err" class="em hide mt8"></div><div class="mt8">${btn('bg0','btn-forgot-pin','忘记密码？使用超级恢复码')}</div></div><div id="rec-sec" class="hide"><div class="wm mb6">输入超级恢复码验证后重设 PIN。</div>${fld('超级恢复码','rec-in',inp('rec-in','password','','placeholder="输入恢复码"'))}<div id="rec-err" class="em hide mt8"></div><div class="rw mt8">${btn('bp','btn-ver-rec','验证恢复码')}${btn('bs','btn-back-pin','返回输 PIN')}</div></div>`,
+f:`${btn('bs','pin-cancel','取消')}${btn('bp','pin-ok','验证并继续')}`,
+om:()=>{
+$('pin-cancel').onclick=cMd;
+const ver=()=>{const v=V('pin-v-in');if(!/^\d{4}$/.test(v))return SE($('pin-v-err'),'请输入 4 位数字');if(hPin(v)!==SS().parentPinHash)return SE($('pin-v-err'),'PIN 码错误，请重试');unT=Date.now()+300000;cMd();rAl();tt('已解锁管理态 5 分钟');fn()};
 $('pin-ok').onclick=ver;$('pin-v-in').addEventListener('keydown',e=>{if(e.key==='Enter')ver()});
 $('btn-forgot-pin').onclick=()=>{$('pin-v-sec').style.display='none';$('rec-sec').style.display='block';$('pin-ok').style.display='none';setTimeout(()=>$('rec-in')?.focus(),40)};
 $('btn-back-pin').onclick=()=>{$('rec-sec').style.display='none';$('pin-v-sec').style.display='block';$('pin-ok').style.display='inline-flex';setTimeout(()=>$('pin-v-in')?.focus(),40)};
-$('btn-ver-rec').onclick=()=>{
-const c=$('rec-in').value.trim();
-if(!c||hashRec(c)!==MASTER_RECOVERY_HASH)return showErr($('rec-err'),'超级恢复码不正确，请检查大小写与拼写');
-closeModal();openSetPin({title:'恢复码验证成功 · 重设 4 位 PIN 码',desc:'请设置新的 4 位数字家长 PIN 码。',onDone:onAuth});
-};
+$('btn-ver-rec').onclick=()=>{const c=V('rec-in');if(!c||hRec(c)!==MASTER_RECOVERY_HASH)return SE($('rec-err'),'超级恢复码不正确');cMd();oPin({t:'验证通过 · 重设 PIN',d:'请设新的 4 位家长 PIN。',ok:fn})};
 setTimeout(()=>$('pin-v-in')?.focus(),40);
 }
 });
 }
 
-function buildTrendSvg(t,o={}){
-const w=o.width||320,h=o.height||86,isS=t.metricMode==='star_rating',pts=[];let leg=0;
+function svgTr(t,o={}){
+const w=o.w||320,h=o.h||74,isS=t.metricMode===SR,pts=[];let leg=0;
 (t.checkins||[]).forEach(c=>{const r=isS?c.stars:c.accuracy;if(typeof r==='number'&&Number.isFinite(r))pts.push({v:Math.max(isS?1:0,Math.min(isS?5:100,r)),min:!!c.isMinVersion});else leg++});
-if(!pts.length)return`<div class="muted-note" style="padding:6px 0">${isS?'完成首次自评打卡后生成星级记录':(leg?`V1 历史打卡共 ${leg} 次，下次填数打卡后自动绘制正确率折线`:'完成首次填数打卡后自动生成正确率趋势')}</div>`;
-const minV=isS?1:0,maxV=isS?5:100,unit=isS?'★':'%',padL=isS?30:36,padR=18,padT=18,padB=18,pw=w-padL-padR,ph=h-padT-padB;
-const th=Math.max(minV,Math.min(maxV,t.passThreshold||(isS?4:90))),thY=(padT+((maxV-th)/(maxV-minV))*ph).toFixed(1),poly=[],dots=[];
-pts.forEach((p,i)=>{
-const x=pts.length===1?(padL+pw/2):(padL+(i/(pts.length-1))*pw),y=padT+((maxV-p.v)/(maxV-minV))*ph,xf=x.toFixed(1),yf=y.toFixed(1);
-poly.push(`${xf},${yf}`);dots.push(`<circle cx="${xf}" cy="${yf}" r="4.5" fill="${p.min?'#FF9500':'#0071E3'}" stroke="#fff" stroke-width="1.5"></circle>`);
-if(pts.length<=8||i===0||i===pts.length-1)dots.push(`<text x="${xf}" y="${(y<padT+14?y+15:y-7).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#1D1D1F">${p.v}${unit}</text>`);
-});
-const baseY=(padT+ph).toFixed(1),areaPts=poly.length>=2?`${poly[0].split(',')[0]},${baseY} ${poly.join(' ')} ${poly[poly.length-1].split(',')[0]},${baseY}`:'';
-return`<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:${h}px;display:block"><line x1="${padL}" y1="${baseY}" x2="${w-padR}" y2="${baseY}" stroke="rgba(60,60,67,0.12)" stroke-width="1"></line><line x1="${padL}" y1="${thY}" x2="${w-padR}" y2="${thY}" stroke="#30B050" stroke-dasharray="4 3" stroke-width="1.2"></line><text x="2" y="${(Number(thY)+4).toFixed(1)}" font-size="12" fill="#1E7E34">${th}${unit}</text>${areaPts?`<polygon fill="rgba(0,113,227,0.09)" points="${areaPts}"></polygon>`:''}${poly.length>=2?`<polyline fill="none" stroke="#0071E3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${poly.join(' ')}"></polyline>`:''}${dots.join('')}</svg>`;
+if(!pts.length)return`<div class="mn f12" style="padding:6px 0">${isS?'自评打卡后生成星级':(leg?`历史 ${leg} 次，下次填数绘折线`:'首次填数打卡生成趋势')}</div>`;
+const minV=isS?1:0,maxV=isS?5:100,u=isS?'★':'%',pL=isS?34:40,pR=16,pT=18,pB=16,pw=w-pL-pR,ph=h-pT-pB;
+const th=Math.max(minV,Math.min(maxV,t.passThreshold||(isS?4:90))),thY=(pT+((maxV-th)/(maxV-minV))*ph).toFixed(1),poly=[],dots=[];
+pts.forEach((p,i)=>{const x=pts.length===1?(pL+pw/2):(pL+(i/(pts.length-1))*pw),y=pT+((maxV-p.v)/(maxV-minV))*ph,xf=x.toFixed(1),yf=y.toFixed(1);poly.push(`${xf},${yf}`);dots.push(`<circle cx="${xf}" cy="${yf}" r="4.2" fill="${p.min?'#AEAEB2':'#0071E3'}" stroke="#fff" stroke-width="1.5"/>`);if(pts.length<=8||i===0||i===pts.length-1)dots.push(`<text x="${xf}" y="${(y<12?y+14:y-7).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#1D1D1F">${p.v}${u}</text>`)});
+const bY=(pT+ph).toFixed(1),ap=poly.length>=2?`${poly[0].split(',')[0]},${bY} ${poly.join(' ')} ${poly[poly.length-1].split(',')[0]},${bY}`:'';
+return`<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:${h}px;display:block"><line x1="${pL}" y1="${bY}" x2="${w-pR}" y2="${bY}" stroke="rgba(60,60,67,0.12)"/><line x1="${pL}" y1="${thY}" x2="${w-pR}" y2="${thY}" stroke="rgba(36,138,61,0.65)" stroke-dasharray="4 3" stroke-width="1.2"/><text x="2" y="${(Number(thY)+4).toFixed(1)}" font-size="11" fill="#248A3D">${th}${u}</text>${ap?`<polygon fill="rgba(0,113,227,0.08)" points="${ap}"/>`:''}${poly.length>=2?`<polyline fill="none" stroke="#0071E3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" points="${poly.join(' ')}"/>`:''}${dots.join('')}</svg>`;
 }
 
-const getElapsed=()=>!focus?0:Math.floor((focus.pausedAt?focus.eb:focus.eb+(Date.now()-focus.at))/1000);
-const fmtClk=s=>`${s<0?'+':''}${pad2(Math.floor(Math.abs(s)/60))}:${pad2(Math.abs(s)%60)}`;
-function stopFocus(){if(focus?.tm)clearInterval(focus.tm);focus=null;const e=$('focus-overlay');if(e){e.classList.add('hidden');e.innerHTML=''}}
-function updFocus(){
-if(!focus||!$('focus-digits'))return;
-const el=getElapsed(),rem=focus.tot-el,d=$('focus-digits'),l=$('focus-lbl');
-d.textContent=fmtClk(rem);d.classList.toggle('overtime',rem<0);
-if(l)l.textContent=rem<0?`已超时 ${fmtClk(-rem)}（已专注 ${Math.max(1,Math.round(el/60))} 分钟）`:`已累计专注 ${Math.floor(el/60)} 分 ${el%60} 秒`;
+const gElp=()=>!foc?0:Math.floor((foc.pa?foc.eb:foc.eb+(Date.now()-foc.at))/1000),fClk=s=>`${s<0?'+':''}${p2(Math.floor(Math.abs(s)/60))}:${p2(Math.abs(s)%60)}`;
+function stFoc(){if(foc?.tm)clearInterval(foc.tm);foc=null;const e=$('focus-overlay');if(e){e.classList.add('hidden');e.innerHTML=''}}
+function upFoc(){if(!foc||!$('focus-digits'))return;const el=gElp(),rem=foc.tot-el,d=$('focus-digits'),l=$('focus-lbl');d.textContent=fClk(rem);d.classList.toggle('overtime',rem<0);if(l)l.textContent=rem<0?`超时 ${fClk(-rem)}（专注 ${Math.max(1,Math.round(el/60))} 分）`:`已专注 ${Math.floor(el/60)} 分 ${el%60} 秒`}
+function rFoc(){
+const t=byId(foc.id);if(!t)return stFoc();const el=$('focus-overlay');
+el.innerHTML=`<div class="focus-card">${badges(t,foc.min?'<span class="b bph">5分钟保底</span>':'')}<h2 style="margin:0;font-size:21px">${esc(foc.min?t.minAction:t.action)}</h2>${t.problem?`<p class="tp">${esc(t.problem)}</p>`:''}<div id="focus-digits" class="timer-digits">${fClk(foc.tot-gElp())}</div><div id="focus-lbl" class="mn num">已专注 0 分 0 秒</div><div class="fc">${btn('bs','f-pause',ico(foc.pa?'play':'pause')+(foc.pa?' 继续':' 暂停'))}${btn('bp','f-fin',ico('check')+' 做完了，去打卡')}${btn('bg0','f-exit','返回看台')}</div>${btn('fml','f-sw',foc.min?`切回正常（${t.duration} 分）`:'作业太多？改按 5 分钟保底完成')}</div>`;
+el.classList.remove('hidden');upFoc();
+$('f-pause').onclick=()=>{if(foc.pa){foc.at=Date.now();foc.pa=null}else{foc.eb+=Date.now()-foc.at;foc.pa=Date.now()}rFoc()};
+$('f-sw').onclick=()=>{foc.min=!foc.min;foc.tot=(foc.min?5:t.duration)*60;rFoc()};
+$('f-fin').onclick=()=>{const m=Math.max(1,Math.round(gElp()/60)),mv=foc.min;stFoc();oCi(t.id,mv,m)};
+$('f-exit').onclick=stFoc;
 }
-function renderFocus(){
-const t=byId(focus.id);if(!t)return stopFocus();
-const el=$('focus-overlay');
-el.innerHTML=`<div class="focus-card">${badges(t,focus.min?'<span class="badge badge-amber">⚡ 5分钟保底版</span>':'')}<h2 style="margin:0;font-size:21px;line-height:1.4">${esc(focus.min?t.minAction:t.action)}</h2><p class="task-problem">原因：${esc(t.problem)}</p><div id="focus-digits" class="timer-digits">${fmtClk(focus.tot-getElapsed())}</div><div id="focus-lbl" class="muted-note num">已累计专注 0 分 0 秒</div><div class="focus-controls">${btn('btn-soft','f-pause',focus.pausedAt?'▶ 继续计时':'⏸️ 暂停一下')}${btn('btn-amber','f-sw',focus.min?`切回正常版 (${t.duration}分钟)`:'⚡ 切换为 5 分钟保底版')}${btn('btn-primary','f-fin','✅ 做完了，去填数打卡')}${btn('btn-ghost','f-exit','返回看台')}</div></div>`;
-el.classList.remove('hidden');updFocus();
-$('f-pause').onclick=()=>{if(focus.pausedAt){focus.at=Date.now();focus.pausedAt=null}else{focus.eb+=Date.now()-focus.at;focus.pausedAt=Date.now()}renderFocus()};
-$('f-sw').onclick=()=>{focus.min=!focus.min;focus.tot=(focus.min?5:t.duration)*60;renderFocus()};
-$('f-fin').onclick=()=>{const m=Math.max(1,Math.round(getElapsed()/60)),mv=focus.min;stopFocus();openCheckin(t.id,mv,m)};
-$('f-exit').onclick=stopFocus;
-}
-function openFocus(id,min){const t=byId(id);if(!t)return;stopFocus();focus={id,min:!!min,tot:(min?5:t.duration)*60,at:Date.now(),pausedAt:null,eb:0,tm:null};renderFocus();focus.tm=setInterval(updFocus,250)}
+function oFc(id,min){const t=byId(id);if(!t)return;stFoc();foc={id,min:!!min,tot:(min?5:t.duration)*60,at:Date.now(),pa:null,eb:0,tm:null};rFoc();foc.tm=setInterval(upFoc,250)}
 
-function openCheckin(id,isMin,mins){
+function oCi(id,isMin,mins){
 const t=byId(id);if(!t)return;
-const mv=!!isMin,mode=t.metricMode,defM=mins||(mv?5:t.duration);let stars=0;
-const mHtml=mode==='star_rating'
-?`<div><div class="form-label" style="margin-bottom:8px">今日完成质量自评（1~5 星必选）</div><div class="star-picker" id="ci-stars">${[1,2,3,4,5].map(s=>btn('star-btn','','★',`data-star="${s}"`)).join('')}</div><div id="ci-slbl" class="muted-note" style="margin-top:6px">请点击星星评价本次完成质量</div></div>`
-:`<div class="inline-number-row"><span>本次共</span>${nInp('ci-tot',t.defaultTotal,'min="1" step="1"')}<span>${mode==='wrong_count'?'题，错了':'词/题，对了'}</span>${nInp('ci-val','','min="0" step="1" placeholder="?"')}<span>${mode==='wrong_count'?'题':'词/题'}</span></div><div id="ci-prev" class="muted-note" style="margin-top:4px">填写后自动计算本次正确率${mv?'（保底版若做5题可直接改总题数）':''}</div>`;
-openModal({
-title:mv?'⚡ 5分钟保底打卡':'✅ 完成打卡 · 记录本次结果',
-bodyHtml:`${badges(t,mv?'<span class="badge badge-amber">计入1次 · 标灰保底</span>':'')}<div class="task-action" style="font-size:15px">${esc(mv?t.minAction:t.action)}</div>${mHtml}${fld('本次实际用时（分钟）','ci-min',nInp('ci-min',defM,'min="1" step="1" style="max-width:160px"'))}<div id="ci-err" class="error-msg hide"></div>`,
-footerHtml:`${btn('btn-soft','ci-cancel','取消')}${btn('btn-primary','ci-sub','确认打卡')}`,
-onMount:()=>{
-$('ci-cancel').onclick=closeModal;
-const tEl=$('ci-tot'),vEl=$('ci-val'),pEl=$('ci-prev'),err=$('ci-err');
-const upd=()=>{
-if(!tEl||!vEl||!pEl)return;
-const tr=tEl.value.trim(),vr=vEl.value.trim();
-if(!/^\d+$/.test(tr)||!/^\d+$/.test(vr)){pEl.textContent='填写整数后自动换算正确率（0% ~ 100%）';return}
-const tot=+tr,v=+vr;
-if(tot<1||v<0||v>tot){pEl.textContent='数值范围需满足：总题数 ≥ 1，且 0 ≤ 错/对数 ≤ 总题数';return}
-pEl.textContent=`预计本次正确率：${mode==='wrong_count'?Math.round(((tot-v)/tot)*100):Math.round((v/tot)*100)}%`;
-};
+const mv=!!isMin,md=t.metricMode,u=t.unit||(md==='right_count'?'词':'题'),defM=mins||(mv?5:t.duration);let stars=0;
+const mH=md===SR?`<div><div class="fl mb6">完成质量自评（1~5 星）</div><div class="star-picker" id="ci-stars">${[1,2,3,4,5].map(s=>btn('star-btn','','★',`data-star="${s}"`)).join('')}</div><div id="ci-slbl" class="mn mt8">请点击星星评分</div></div>`:`<div class="inr"><span>本次共</span>${nInp('ci-tot',t.defaultTotal,'min="1" step="1"')}<span>${esc(u)}，${md==='wrong_count'?'错了':'对了'}</span>${nInp('ci-val','','min="0" step="1" placeholder="?"')}<span>${esc(u)}</span></div><div id="ci-prev" class="mn mt8">填写整数自动算正确率${mv?'（保底可改总数）':''}</div>`;
+oMd({
+t:mv?'5分钟保底打卡':'完成打卡 · 记录结果',
+b:`${badges(t,mv?'<span class="b bph">计入1次 · 保底</span>':'')}<div class="ta" style="font-size:15px">${esc(mv?t.minAction:t.action)}</div>${mH}${fld('实际用时（分钟）','ci-min',nInp('ci-min',defM,'min="1" step="1" style="max-width:150px"'))}<div id="ci-err" class="em hide"></div>`,
+f:`${btn('bs','ci-cancel','取消')}${btn('bp','ci-sub','确认打卡')}`,
+om:()=>{
+$('ci-cancel').onclick=cMd;const tEl=$('ci-tot'),vEl=$('ci-val'),pEl=$('ci-prev'),err=$('ci-err');
+const upd=()=>{if(!tEl||!vEl||!pEl)return;const tr=V('ci-tot'),vr=V('ci-val');if(!isI(tr,1)||!isI(vr,0)){pEl.textContent='填写整数自动换算正确率';return}const tot=+tr,v=+vr;pEl.textContent=v>tot?'不能超过总题数':`预计正确率：${md==='wrong_count'?Math.round(((tot-v)/tot)*100):Math.round((v/tot)*100)}%`};
 if(tEl&&vEl){tEl.oninput=upd;vEl.oninput=upd;setTimeout(()=>vEl.focus(),40)}
-if(mode==='star_rating')$$('#ci-stars .star-btn').forEach(b=>b.onclick=()=>{stars=+b.dataset.star;$$('#ci-stars .star-btn').forEach(x=>x.classList.toggle('lit',+x.dataset.star<=stars));$('ci-slbl').textContent=`已选择：${stars} 星`});
+if(md===SR)on('#ci-stars .star-btn',b=>{stars=+b.dataset.star;$$('#ci-stars .star-btn').forEach(x=>x.classList.toggle('lit',+x.dataset.star<=stars));$('ci-slbl').textContent=`已选：${stars} 星`});
 $('ci-sub').onclick=()=>{
-showErr(err,'');const mr=$('ci-min').value.trim();
-if(!/^\d+$/.test(mr)||+mr<1)return showErr(err,'实际用时必须是 ≥ 1 的整数分钟');
-const today=todayStr();let rec;
-if(mode==='star_rating'){
-if(stars<1||stars>5)return showErr(err,'请先点击 1~5 星评价本次完成质量');
-rec={date:today,actualMinutes:+mr,isMinVersion:mv,total:null,value:null,accuracy:null,stars};
-}else{
-const tr=tEl.value.trim(),vr=vEl.value.trim();
-if(!/^\d+$/.test(tr)||+tr<1)return showErr(err,'总题数 / 总词数必须是 ≥ 1 的正整数');
-if(!/^\d+$/.test(vr))return showErr(err,mode==='wrong_count'?'请填写本次错了几题（0 或正整数）':'请填写本次做对了几个（0 或正整数）');
-const tot=+tr,v=+vr;
-if(v<0||v>tot)return showErr(err,`${mode==='wrong_count'?'错题数':'做对数'}必须在 0 到 ${tot} 之间，不能超过总题数`);
-rec={date:today,actualMinutes:+mr,isMinVersion:mv,total:tot,value:v,accuracy:mode==='wrong_count'?Math.round(((tot-v)/tot)*100):Math.round((v/tot)*100),stars:null};
-}
-t.skippedDates=t.skippedDates.filter(d=>d!==today);
-state.settings.weeklySkips=state.settings.weeklySkips.filter(s=>!(s.date===today&&s.taskId===t.id));
-t.checkins=t.checkins.filter(c=>c.date!==today);
-t.checkins.push(rec);
-if(t.checkins.length>=t.targetCount)t.status='review';
-commit();
-toast(t.status==='review'?'🎉 目标次数已满，任务已进入「待汇总验收」！':(mv?'⚡ 保底打卡已记录，保持了学习节奏！':'✅ 打卡成功！'));
+SE(err,'');const mr=V('ci-min');if(!isI(mr,1))return SE(err,'用时必须是 ≥ 1 整数');
+const td=tdStr();let rec;
+if(md===SR){if(stars<1||stars>5)return SE(err,'请点 1~5 星');rec={date:td,actualMinutes:+mr,isMinVersion:mv,total:null,value:null,accuracy:null,stars}}
+else{const tr=V('ci-tot'),vr=V('ci-val');if(!isI(tr,1))return SE(err,'总数量必须是正整数');if(!isI(vr,0))return SE(err,'请填数量（≥0 整数）');const tot=+tr,v=+vr;if(v>tot)return SE(err,`不能超过总数 ${tot}`);rec={date:td,actualMinutes:+mr,isMinVersion:mv,total:tot,value:v,accuracy:md==='wrong_count'?Math.round(((tot-v)/tot)*100):Math.round((v/tot)*100),stars:null}}
+t.skippedDates=t.skippedDates.filter(d=>d!==td);SS().weeklySkips=SS().weeklySkips.filter(s=>!(s.date===td&&s.taskId===t.id));
+t.checkins=t.checkins.filter(c=>c.date!==td);t.checkins.push(rec);if(t.checkins.length>=t.targetCount)t.status='review';
+cm();tt(t.status==='review'?'已达目标次数，进入待验收':(mv?'保底打卡已记录':'打卡成功'));
 };
 }
 });
 }
 
-function skipToday(id){
-const t=byId(id),today=todayStr();if(!t||t.skippedDates.includes(today))return;
-const run=()=>{t.skippedDates.push(today);state.settings.weeklySkips.push({date:today,taskId:t.id});commit(0);toast('⏭️ 已顺延至下次排期，不扣目标总次数')};
-if(getWeekSkips().length>=2)auth('本周顺延已满 2 次免密额度，超额顺延需家长确认',run);else run();
-}
-function undoToday(id){
-const t=byId(id),today=todayStr();if(!t)return;
-const prev=t.checkins.length;
-t.checkins=t.checkins.filter(c=>c.date!==today);
-if(t.checkins.length!==prev&&t.status==='review'&&t.checkins.length<t.targetCount)t.status='active';
-t.skippedDates=t.skippedDates.filter(d=>d!==today);
-state.settings.weeklySkips=state.settings.weeklySkips.filter(s=>!(s.date===today&&s.taskId===t.id));
-commit(0);toast('↩️ 已撤销今日状态，可重新打卡或选择顺延');
-}
+function skpTd(id){const t=byId(id),td=tdStr();if(!t||t.skippedDates.includes(td))return;const cp=SS().childPerms||DP,lm=cp.skip?(cp.freeSkips||2):0,run=()=>{t.skippedDates.push(td);SS().weeklySkips.push({date:td,taskId:t.id});cm(0);tt('已顺延至下次排期')};if(!isU()&&wkSkp().length>=lm)auth(lm===0?'顺延需家长授权':`本周免密顺延已满 ${lm} 次`,run);else run()}
+function undTd(id){const t=byId(id),td=tdStr();if(!t)return;const p=t.checkins.length;t.checkins=t.checkins.filter(c=>c.date!==td);if(t.checkins.length!==p&&t.status==='review'&&t.checkins.length<t.targetCount)t.status='active';t.skippedDates=t.skippedDates.filter(d=>d!==td);SS().weeklySkips=SS().weeklySkips.filter(s=>!(s.date===td&&s.taskId===t.id));cm(0);tt('已撤销今日状态')}
 
-function openForm(o={}){
-const ex=o.taskId?byId(o.taskId):null,ch=o.chainFrom||null,today=todayStr(),dow=new Date().getDay();
-const d=ex?JSON.parse(JSON.stringify(ex)):{subject:ch?ch.subject:'数学',category:ch?(ch.category==='补缺漏'?'预习':ch.category):'补缺漏',problem:ch?`衔接「${ch.subject}」第${ch.phaseNo||1}阶段，进入下一阶段巩固/预习`:'',action:'',minAction:'5 分钟保底：完成核心精简版练习',duration:ch?ch.duration:15,days:ch?ch.days.slice():[1,2,3,4,5,6,0],targetCount:10,metricMode:ch?ch.metricMode:'wrong_count',defaultTotal:ch?ch.defaultTotal:15,passThreshold:ch?ch.passThreshold:90,criteria:'',status:'active',phaseOf:ch?ch.id:null,phaseNo:ch?((ch.phaseNo||1)+1):1};
-const modes=[{v:'wrong_count',l:'量化算正确率：填错了几题'},{v:'right_count',l:'量化算正确率：填做对了几个'},{v:'star_rating',l:'非量化：1~5 星完成质量自评'}];
-const stats=[{v:'active',l:'🔥 立即投入攻坚（今日作战台）'},{v:'queued',l:'📥 先放入排队待办池'}];
-openModal({
-title:ex?'✏️ 编辑攻坚任务':(ch?'🚀 开启下一阶段任务':'➕ 新建攻坚任务'),wide:true,
-bodyHtml:`${ch?`<div class="info-msg">🔗 已自动关联上一阶段任务，当前设为 <strong>第 ${d.phaseNo} 阶段</strong></div>`:''}
-${(!ex&&!ch)?`<div><div class="form-label" style="margin-bottom:6px">初一高频模板（点一下自动填充，可再微调）</div><div class="template-bar" id="tf-tpls">${TEMPLATES.map((t,i)=>btn('btn-soft','',esc(t.label),`data-tpl="${i}" style="font-size:13px;padding:0 10px"`)).join('')}</div></div>`:''}
-<div class="form-grid">
-${fld('学科','tf-subj',sel('tf-subj',SUBJECTS,d.subject))}${fld('目标维度','tf-cat',sel('tf-cat',CATEGORIES,d.category))}
-${fld('1. 发现的薄弱点 / 起因','tf-prob',inp('tf-prob','text',d.problem,'placeholder="例如：计算频繁符号出错 / Unit 3 单词听写不过关"'),1)}
-${fld('2. 每日无脑执行动作（具体可量化）','tf-act',inp('tf-act','text',d.action,'placeholder="例如：限时 20 分钟完成 15 道计算题 + 红笔订正"'),1)}
-${fld('3. 5 分钟保底微习惯（作业多时执行）','tf-min',inp('tf-min','text',d.minAction),1)}
-${fld('单次预计用时（分钟）','tf-dur',nInp('tf-dur',d.duration,'min="1"'))}${fld('阶段目标总次数','tf-tgt',nInp('tf-tgt',d.targetCount,'min="1"'))}
-<div class="form-field full"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><span class="form-label">4. 排期频次（每天固定 或 按星期选天）</span>${btn('btn-soft','tf-all-days','一键设每天','style="font-size:13px"')}</div><div class="days-picker" id="tf-days">${WDAYS.map(w=>btn(`day-chip${d.days.includes(w.dow)?' selected':''}`,'',w.f,`data-dow="${w.dow}"`)).join('')}</div></div>
-${fld('5. 打卡记录方式','tf-mode',sel('tf-mode',modes,d.metricMode))}${fld('默认每次总题/总词数','tf-def-tot',nInp('tf-def-tot',d.defaultTotal,'min="1"'))}
-${fld('验收达标阈值','tf-th',nInp('tf-th',d.passThreshold,'min="1"'),0,'tf-th-lbl')}${fld('放入阶段状态','tf-stat',sel('tf-stat',stats,d.status))}
-${fld('6. 阶段汇总验收达标说明','tf-crit',inp('tf-crit','text',d.criteria,'placeholder="例如：周期末做 30 题汇总测，正确率 ≥ 95% 即关闭"'),1)}
-</div><div id="tf-warn" class="warn-msg hide"></div><div id="tf-err" class="error-msg hide"></div>`,
-footerHtml:`${ex?btn('btn-danger','tf-del','🗑️ 删除任务','style="margin-right:auto"'):''}${btn('btn-soft','tf-cancel','取消')}${btn('btn-primary','tf-save',ex?'保存修改':'确认创建')}`,
-onMount:()=>{
-$('tf-cancel').onclick=closeModal;
-const selDays=()=>Array.from($$('#tf-days .day-chip.selected')).map(b=>+b.dataset.dow);
-const sync=()=>{const star=$('tf-mode').value==='star_rating';$('tf-tot-wrap').style.display=star?'none':'flex';$('tf-th-lbl').textContent=star?'验收达标阈值（1~5 星）':'验收达标阈值（正确率 %）';if(star&&+$('tf-th').value>5)$('tf-th').value=4;if(!star&&+$('tf-th').value<=5)$('tf-th').value=90};
-const chk=()=>{const w=$('tf-warn');if($('tf-stat').value!=='active'||!selDays().includes(dow)){w.style.display='none';return}const n=calcToday(ex?ex.id:null)+posInt($('tf-dur').value,15),q=getQuota();if(n>q){w.textContent=`⚠️ 限额预警：加上本任务后，今日负荷将达到 ${n} 分钟（上限 ${q} 分钟），建议先放入「📥 排队待办池」。`;w.style.display='block'}else w.style.display='none'};
-$$('#tf-days .day-chip').forEach(b=>b.onclick=()=>{b.classList.toggle('selected');chk()});
-$('tf-all-days').onclick=()=>{$$('#tf-days .day-chip').forEach(b=>b.classList.add('selected'));chk()};
-$('tf-mode').onchange=sync;$('tf-stat').onchange=chk;$('tf-dur').oninput=chk;sync();chk();
-$$('#tf-tpls [data-tpl]').forEach(b=>b.onclick=()=>{
-const t=TEMPLATES[+b.dataset.tpl];if(!t)return;
-$('tf-subj').value=t.subject;$('tf-cat').value=t.category;$('tf-prob').value=t.problem;$('tf-act').value=t.action;$('tf-min').value=t.minAction;$('tf-dur').value=t.duration;$('tf-tgt').value=t.targetCount;$('tf-mode').value=t.metricMode;$('tf-def-tot').value=t.defaultTotal;$('tf-th').value=t.passThreshold;$('tf-crit').value=t.criteria;
-$$('#tf-days .day-chip').forEach(c=>c.classList.toggle('selected',t.days.includes(+c.dataset.dow)));sync();chk();
-});
-if(ex)$('tf-del').onclick=()=>{state.tasks=state.tasks.filter(t=>t.id!==ex.id);state.settings.weeklySkips=state.settings.weeklySkips.filter(s=>s.taskId!==ex.id);commit();toast('🗑️ 已删除该任务')};
+function oFm(o={}){
+const ex=o.taskId?byId(o.taskId):null,ch=o.chainFrom||null,td=tdStr(),dow=new Date().getDay();
+const d=ex?JSON.parse(JSON.stringify(ex)):{subject:ch?ch.subject:'数学',category:ch?(ch.category==='补缺漏'?'提高':ch.category):'补缺漏',taskType:'',unit:ch?(ch.unit||'道'):'道',problem:ch?`衔接第${ch.phaseNo||1}阶段`:'',action:'',minAction:'5分钟保底：完成核心练习',duration:ch?ch.duration:20,days:ch?ch.days.slice():[1,2,3,4,5,6,0],targetCount:10,metricMode:ch?ch.metricMode:'wrong_count',defaultTotal:ch?ch.defaultTotal:15,passThreshold:ch?ch.passThreshold:95,criteria:'',status:'active',phaseOf:ch?ch.id:null,phaseNo:ch?((ch.phaseNo||1)+1):1};
+const m0=SM[d.subject]||SM['数学'];
+let fS0=d.subject,fC0=d.category,fM0=d.metricMode,fSt0=d.status==='queued'?'queued':'active',fU0=d.unit||m0.ts[0].u,fT0=d.taskType||(ex?'':m0.ts[0].n),dirty=!!(ex&&ex.action);
+oMd({
+t:ex?'编辑攻坚任务':(ch?'开启下一阶段任务':'新建攻坚任务'),w:true,
+b:`${ch?`<div class="im">已关联上一阶段，设为 <strong>第 ${d.phaseNo} 阶段</strong></div>`:''}
+${ff('1. 学科（下方选项按科目切换）',`<div class="ss">${sg('js-tf-subj',SUBJECTS,fS0,'subj')}</div>`,' class="ff full"')}
+<div class="fg">${ff('目标维度',`<div class="ss">${sg('pri js-tf-cat',CATS,fC0,'cat')}</div>`)}${ff('专项类型','<div class="ss" id="tf-types"></div>')}</div>
+<div><div class="fl mb6" id="tf-tpl-lbl">推荐简短标题（点选即填）</div><div class="tb" id="tf-tpls"></div></div>
+<div class="fg">${fld('2. 简短标题（4~12字直观）','tf-act',inp('tf-act','text',d.action,'placeholder="如：有理数计算 15道"'),1)}${fld('备注（选填）','tf-prob',inp('tf-prob','text',d.problem,'placeholder="如：符号移项粗心"'),1)}${fld('用时（分）','tf-dur',nInp('tf-dur',d.duration,'min="1"'))}${fld('目标次数','tf-tgt',nInp('tf-tgt',d.targetCount,'min="1"'))}<div class="ff full"><div class="ctr"><span class="fl">3. 排期频次</span>${btn('bs f12','tf-all-days','设每天')}</div><div class="days-picker" id="tf-days">${WDAYS.map(w=>btn(`day-chip${d.days.includes(w.dow)?' selected':''}`,'',w.f,`data-dow="${w.dow}"`)).join('')}</div></div>${ff('4. 打卡方式',`<div class="ss" id="tf-modes">${sg('js-tf-mode',[{v:'wrong_count',l:'填错题数'},{v:'right_count',l:'填做对数'},{v:SR,l:'1~5星'}],fM0,'mode')}</div>`)}${fld(`默认数量（${fU0}）`,'tf-def-tot',nInp('tf-def-tot',d.defaultTotal,'min="1"'),0,'tf-tot-lbl')}${fld('达标阈值','tf-th',nInp('tf-th',d.passThreshold,'min="1"'),0,'tf-th-lbl')}${ff('放入阶段',`<div class="ss" id="tf-stats">${sg('js-tf-stat',[{v:'active',l:'投入攻坚'},{v:'queued',l:'先放排队池'}],fSt0,'stat')}</div>`)}${fld('5分钟保底（默认隐藏）','tf-min',inp('tf-min','text',d.minAction),1)}${fld('验收标准','tf-crit',inp('tf-crit','text',d.criteria,'placeholder="如：汇总测≥95%"'),1)}</div><div id="tf-warn" class="wm hide"></div><div id="tf-err" class="em hide"></div>`,
+f:`${ex?btn('bdn','tf-del','删除任务','style="margin-right:auto"'):''}${btn('bs','tf-cancel','取消')}${btn('bp','tf-save',ex?'保存修改':'确认创建')}`,
+om:()=>{
+$('tf-cancel').onclick=cMd;
+const sDs=()=>Array.from($$('#tf-days .day-chip.selected')).map(b=>+b.dataset.dow);
+const sync=()=>{const star=fM0===SR;tog('#tf-modes .js-tf-mode','mode',fM0);$('tf-tot-wrap').style.display=star?'none':'flex';$('tf-tot-lbl').textContent=`默认数量（${fU0}）`;$('tf-th-lbl').textContent=star?'阈值（1~5 星）':'阈值（正确率 %）';if(star&&+V('tf-th')>5)V('tf-th',4);if(!star&&+V('tf-th')<=5)V('tf-th',90)};
+const chk=()=>{const w=$('tf-warn');if(fSt0!=='active'||!sDs().includes(dow)){w.style.display='none';return}const n=cTd(ex?ex.id:null)+pI(V('tf-dur'),15),q=gQt();if(n>q){w.textContent=`限额预警：加本任务今日 ${n}/${q} 分，建议先放排队池。`;w.style.display='block'}else w.style.display='none'};
+const ap=(tp,tpl)=>{fT0=tp.n;fU0=tp.u;fM0=tp.m;V('tf-dur',tp.dr);V('tf-def-tot',tp.dt);V('tf-th',tp.th);V('tf-min',tp.mn);V('tf-crit',tp.cr);if(tpl){fC0=tpl.c;tog('.js-tf-cat','cat',fC0);V('tf-act',tpl.t);V('tf-prob',tpl.p);V('tf-tgt',tpl.tg);$$('#tf-days .day-chip').forEach(c=>c.classList.toggle('selected',tpl.ds.includes(+c.dataset.dow)))}else if(!dirty){const mx=SM[fS0]?.ps.find(x=>x.ti===SM[fS0].ts.indexOf(tp));if(mx)V('tf-act',mx.t)}};
+const pnt=def=>{const m=SM[fS0]||SM['数学'];if(def){dirty=false;ap(m.ts[m.ps[0].ti],m.ps[0])}$('tf-tpl-lbl').textContent=`${fS0}推荐短标题（点选即填）`;$('tf-types').innerHTML=m.ts.map((tp,i)=>btn(`sp pri js-tf-tp${tp.n===fT0?' on':''}`,'',tp.n,`data-ti="${i}"`)).join('');$('tf-tpls').innerHTML=m.ps.map((tp,i)=>btn('tc0','',esc(tp.t),`data-tpl="${i}"`)).join('');on('#tf-types .js-tf-tp',b=>{const tp=m.ts[+b.dataset.ti];if(tp){ap(tp,null);pnt(0)}});on('#tf-tpls [data-tpl]',b=>{const p=m.ps[+b.dataset.tpl];if(p){dirty=false;ap(m.ts[p.ti],p);pnt(0)}});sync();chk()};
+$('tf-act').oninput=()=>{dirty=!!V('tf-act')};
+on('.js-tf-subj',b=>{fS0=b.dataset.subj;tog('.js-tf-subj','subj',fS0);pnt(!ex)});
+on('.js-tf-cat',b=>{fC0=b.dataset.cat;tog('.js-tf-cat','cat',fC0)});
+on('#tf-modes .js-tf-mode',b=>{fM0=b.dataset.mode;fU0=fM0===SR?'★':(fU0==='★'?(SM[fS0]?.ts[0]?.u||'题'):fU0);sync()});
+on('#tf-stats .js-tf-stat',b=>{fSt0=b.dataset.stat;tog('#tf-stats .js-tf-stat','stat',fSt0);chk()});
+on('#tf-days .day-chip',b=>{b.classList.toggle('selected');chk()});$('tf-all-days').onclick=()=>{$$('#tf-days .day-chip').forEach(b=>b.classList.add('selected'));chk()};$('tf-dur').oninput=chk;
+pnt(!ex&&!ch&&!d.action);
+if(ex)$('tf-del').onclick=()=>gp('delete','删除攻坚任务',()=>{st.tasks=st.tasks.filter(t=>t.id!==ex.id);SS().weeklySkips=SS().weeklySkips.filter(s=>s.taskId!==ex.id);SS().customOrder=(SS().customOrder||[]).filter(x=>x!==ex.id);cm();tt('已删除任务')});
 $('tf-save').onclick=()=>{
-const err=$('tf-err');showErr(err,'');
-const act=$('tf-act').value.trim(),days=selDays(),dr=$('tf-dur').value.trim(),tr=$('tf-tgt').value.trim(),mode=$('tf-mode').value,totr=$('tf-def-tot').value.trim(),thr=$('tf-th').value.trim();
-if(!act)return showErr(err,'请填写「每日无脑执行动作」');
-if(!days.length)return showErr(err,'请至少选择一天排期');
-if(!/^\d+$/.test(dr)||+dr<1)return showErr(err,'单次预计用时必须是 ≥ 1 的整数分钟');
-if(!/^\d+$/.test(tr)||+tr<1)return showErr(err,'阶段目标总次数必须是 ≥ 1 的正整数');
-if(mode!=='star_rating'&&(!/^\d+$/.test(totr)||+totr<1))return showErr(err,'默认每次总题/总词数必须是 ≥ 1 的正整数');
-if(!/^\d+$/.test(thr)||+thr<1||+thr>(mode==='star_rating'?5:100))return showErr(err,mode==='star_rating'?'星级达标阈值需在 1~5 之间':'正确率达标阈值需在 1~100 之间');
-const p={subject:$('tf-subj').value,category:$('tf-cat').value,problem:$('tf-prob').value.trim()||'薄弱点专项巩固',action:act,minAction:$('tf-min').value.trim()||'5 分钟保底：完成核心精简版练习',duration:+dr,days,targetCount:+tr,metricMode:mode,defaultTotal:mode==='star_rating'?5:+totr,passThreshold:+thr,criteria:$('tf-crit').value.trim()||'阶段汇总达标即可关闭'};
-if(ex){Object.assign(ex,p);if(ex.status!=='completed'&&ex.status!=='review')ex.status=$('tf-stat').value;if(ex.checkins.length>=ex.targetCount&&ex.status==='active')ex.status='review'}
-else state.tasks.unshift(Object.assign({id:`task_${Date.now()}_${Math.floor(Math.random()*1000)}`,status:$('tf-stat').value,phaseOf:d.phaseOf,phaseNo:d.phaseNo,createdAt:today,completedAt:null,skippedDates:[],checkins:[],reviews:[]},p));
-commit();toast(ex?'✅ 任务已更新':'✅ 新攻坚任务已建立');
+const err=$('tf-err');SE(err,'');const act=V('tf-act'),ds=sDs(),dr=V('tf-dur'),tr=V('tf-tgt'),totr=V('tf-def-tot'),thr=V('tf-th');
+if(!act)return SE(err,'请填标题');if(!ds.length)return SE(err,'请选排期');if(!isI(dr,1)||!isI(tr,1))return SE(err,'用时和次数需为正整数');
+if(fM0!==SR&&!isI(totr,1))return SE(err,'数量需为正整数');if(!isI(thr,1,fM0===SR?5:100))return SE(err,'阈值无效');
+const p={subject:fS0,category:fC0,taskType:fT0,unit:fM0===SR?'★':fU0,problem:V('tf-prob'),action:act,minAction:V('tf-min')||'5分钟保底：完成精简练习',duration:+dr,days:ds,targetCount:+tr,metricMode:fM0,defaultTotal:fM0===SR?5:+totr,passThreshold:+thr,criteria:V('tf-crit')||'阶段测达标即关闭'};
+if(ex){Object.assign(ex,p);if(ex.status!=='completed'&&ex.status!=='review')ex.status=fSt0;if(ex.checkins.length>=ex.targetCount&&ex.status==='active')ex.status='review'}
+else st.tasks.unshift(Object.assign({id:`task_${Date.now()}_${Math.floor(Math.random()*1000)}`,status:fSt0,phaseOf:d.phaseOf,phaseNo:d.phaseNo,createdAt:td,completedAt:null,skippedDates:[],checkins:[],reviews:[]},p));
+cm();tt(ex?'任务已更新':'新任务已建立');
 };
 }
 });
 }
 
-function openReview(id){
+function oRv(id){
 const t=byId(id);if(!t)return;
-const tot=t.checkins.length,minC=t.checkins.filter(c=>c.isMinVersion).length,avg=tot?Math.round(t.checkins.reduce((s,c)=>s+(Number(c.actualMinutes)||0),0)/tot):0;
-const isS=t.metricMode==='star_rating',unit=isS?'★':'%';
-const hist=t.reviews.length?`<div><div class="form-label" style="margin-bottom:6px">过往验收记录</div>${t.reviews.map(r=>`<div class="review-history-item" style="margin-bottom:6px"><strong>${esc(r.date)}</strong> · ${r.passed?'达标':`追加 +${r.addedCount} 次`}${r.score!=null?`（结果：${r.score}${unit}）`:''}${r.note?' — '+esc(r.note):''}</div>`).join('')}</div>`:'';
-openModal({
-title:'⚖️ 阶段汇总验收判定',wide:true,
-bodyHtml:`${badges(t)}<div class="task-action">${esc(t.action)}</div>
-<div class="info-msg num">共完成 <strong>${tot}</strong> 次（正常版 <strong>${tot-minC}</strong> 次 / 保底版 <strong>${minC}</strong> 次），平均每次耗时 <strong>${avg}</strong> 分钟</div>
-<div class="mini-chart-wrap"><div class="mini-chart-caption"><span>训练走势（浅金圆点为 5 分钟保底版）</span><span>验收线：${t.passThreshold}${unit}</span></div>${buildTrendSvg(t,{width:640,height:140})}</div>
-<div class="task-min-action"><strong>预设达标标准：</strong>${esc(t.criteria)}</div>${hist}
-<div class="form-grid">${fld(isS?'家长综合评星（1~5 星）':'本次汇总测正确率（0~100 %）','rv-sc',nInp('rv-sc','','min="0" max="'+(isS?5:100)+'" placeholder="输入验收结果"'))}<div class="form-field" style="justify-content:flex-end"><div id="rv-judge" class="muted-note" style="padding:10px 12px;border-radius:8px;background:var(--rec)">输入结果后自动对比达标阈值</div></div>${fld('家长验收评语 / 鼓励（收入勋章墙展示）','rv-note',inp('rv-note','text','','placeholder="例如：符号错误明显减少，计算稳了很多！"'),1)}</div><div id="rv-err" class="error-msg hide"></div>`,
-footerHtml:`${btn('btn-amber','rv-add3','🔄 暂未达标 · 追加 3 次')}${btn('btn-amber','rv-add7','🔄 追加 7 次')}${btn('btn-soft','rv-cls','🎉 达标关闭 · 收入勋章墙')}${btn('btn-primary','rv-nxt','🚀 达标关闭 · 并开启同科下一阶段')}`,
-onMount:()=>{
+const tot=t.checkins.length,minC=t.checkins.filter(c=>c.isMinVersion).length,avg=tot?Math.round(t.checkins.reduce((s,c)=>s+(Number(c.actualMinutes)||0),0)/tot):0,isS=t.metricMode===SR,u=isS?'★':'%';
+const hist=t.reviews.length?`<div><div class="fl mb6">过往验收</div>${t.reviews.map(r=>`<div class="rhi mb6"><strong>${esc(r.date)}</strong> · ${r.passed?'达标':`追加+${r.addedCount}次`}${r.score!=null?`（${r.score}${u}）`:''}${r.note?' — '+esc(r.note):''}</div>`).join('')}</div>`:'';
+oMd({
+t:'阶段汇总验收判定',w:true,
+b:`${badges(t)}<div class="ta">${esc(t.action)}</div><div class="im num">完成 <strong>${tot}</strong> 次（正常 <strong>${tot-minC}</strong> / 保底 <strong>${minC}</strong>），均耗时 <strong>${avg}</strong> 分</div>
+<div class="mcw"><div class="mc"><span>蓝点正常 · 灰点保底</span><span>验收线：${t.passThreshold}${u}</span></div>${svgTr(t,{w:640,h:124})}</div>
+<div class="tma"><strong>标准：</strong>${esc(t.criteria)}</div>${hist}
+<div class="fg">${fld(isS?'评星（1~5）':'正确率（0~100%）','rv-sc',nInp('rv-sc','','min="0" max="'+(isS?5:100)+'" placeholder="输入结果"'))}<div class="ff" style="justify-content:flex-end"><div id="rv-judge" class="mn" style="padding:10px 12px;border-radius:10px;background:var(--rec)">输入结果对比阈值</div></div>${fld('家长评语（收入勋章墙）','rv-note',inp('rv-note','text','','placeholder="如：计算稳了很多"'),1)}</div><div id="rv-err" class="em hide"></div>`,
+f:`${btn('bs','rv-add3','追加 3 次')}${btn('bs','rv-add7','追加 7 次')}${btn('bk','rv-cls','达标关闭 · 入勋章墙')}${btn('bp','rv-nxt','达标 · 下一阶段')}`,
+om:()=>{
 const sEl=$('rv-sc'),jEl=$('rv-judge'),err=$('rv-err');
-sEl.oninput=()=>{
-const r=sEl.value.trim();
-if(!/^\d+$/.test(r)){jEl.textContent='输入结果后自动对比达标阈值';jEl.style.cssText='padding:10px 12px;border-radius:8px;background:var(--rec);color:var(--mut)';return}
-const ok=+r>=t.passThreshold;
-jEl.textContent=ok?`✅ 已达标（≥ ${t.passThreshold}${unit}）`:`⚠️ 未达阈值（< ${t.passThreshold}${unit}），建议追加练习`;
-jEl.style.cssText=`padding:10px 14px;border-radius:12px;background:${ok?'var(--oks)':'var(--ambs)'};color:${ok?'#1E7E34':'var(--ambt)'}`;
-};
-const getSc=()=>{const r=sEl.value.trim();if(!r)return null;if(!/^\d+$/.test(r)||+r<0||+r>(isS?5:100)){showErr(err,isS?'评星请输入 1~5 之间的整数':'正确率请输入 0~100 之间的整数');return undefined}return+r};
-const addMore=c=>{showErr(err,'');const sc=getSc();if(sc===undefined)return;t.reviews.push({date:todayStr(),passed:false,score:sc,addedCount:c,note:$('rv-note').value.trim()||`追加 ${c} 次巩固练习`});t.targetCount+=c;t.status='active';commit();toast(`🔄 已追加 ${c} 次巩固训练，任务退回攻坚中`)};
-const clsIt=nxt=>{showErr(err,'');const sc=getSc();if(sc===undefined)return;const d=todayStr();t.reviews.push({date:d,passed:true,score:sc,addedCount:0,note:$('rv-note').value.trim()||'阶段达标，成功攻克！'});t.status='completed';t.completedAt=d;commit();if(nxt)openForm({chainFrom:t});else toast('🎉 恭喜！已收入「已攻克勋章墙」并释放每日时间额度')};
-$('rv-add3').onclick=()=>addMore(3);$('rv-add7').onclick=()=>addMore(7);$('rv-cls').onclick=()=>clsIt(false);$('rv-nxt').onclick=()=>clsIt(true);
+sEl.oninput=()=>{const r=V('rv-sc');if(!/^\d+$/.test(r)){jEl.textContent='输入结果对比阈值';jEl.style.cssText='padding:10px 12px;border-radius:10px;background:var(--rec);color:var(--m)';return}const ok=+r>=t.passThreshold;jEl.textContent=ok?`已达标（≥ ${t.passThreshold}${u}）`:`未达阈值（< ${t.passThreshold}${u}）`;jEl.style.cssText=`padding:10px 14px;border-radius:10px;font-weight:600;background:${ok?'var(--oks)':'var(--rec)'};color:${ok?'var(--ok)':'var(--t)'}`};
+const gSc=()=>{const r=V('rv-sc');if(!r)return null;if(!isI(r,0,isS?5:100)){SE(err,isS?'评星 1~5':'正确率 0~100');return undefined}return+r};
+const addM=c=>{SE(err,'');const sc=gSc();if(sc===undefined)return;t.reviews.push({date:tdStr(),passed:false,score:sc,addedCount:c,note:V('rv-note')||`追加${c}次`});t.targetCount+=c;t.status='active';cm();tt(`已追加 ${c} 次`)};
+const clsIt=n=>{SE(err,'');const sc=gSc();if(sc===undefined)return;const d=tdStr();t.reviews.push({date:d,passed:true,score:sc,addedCount:0,note:V('rv-note')||'阶段达标'});t.status='completed';t.completedAt=d;cm();if(n)oFm({chainFrom:t});else tt('已收入勋章墙')};
+$('rv-add3').onclick=()=>addM(3);$('rv-add7').onclick=()=>addM(7);$('rv-cls').onclick=()=>clsIt(false);$('rv-nxt').onclick=()=>clsIt(true);
 }
 });
 }
 
-function openSettings(){
-openModal({
-title:'⚙️ 每日限额与家长 PIN 设置',
-bodyHtml:`<div class="form-grid">${fld('上学日限额（周一至五，分钟）','set-wd',nInp('set-wd',state.settings.weekdayQuotaMinutes,'min="5"'))}${fld('周末限额（周六、周日，分钟）','set-we',nInp('set-we',state.settings.weekendQuotaMinutes,'min="5"'))}</div><div id="set-err" class="error-msg hide"></div><div class="row-wrap" style="padding-top:6px;border-top:1px solid var(--bd)">${btn('btn-soft','set-pin','🔑 修改 4 位家长 PIN 码')}${btn('btn-danger','set-demo','🧹 清空示例演示任务')}</div>`,
-footerHtml:`${btn('btn-soft','set-cancel','取消')}${btn('btn-primary','set-save','保存限额')}`,
-onMount:()=>{
-$('set-cancel').onclick=closeModal;
-$('set-pin').onclick=()=>{closeModal();openSetPin({title:'修改 4 位家长 PIN 码',desc:'请输入并确认新的 4 位家长 PIN 码。'})};
-$('set-demo').onclick=()=>{const n=state.tasks.length;state.tasks=state.tasks.filter(t=>!String(t.id).startsWith('task_demo_'));commit();toast(n-state.tasks.length>0?`🧹 已清空 ${n-state.tasks.length} 条演示任务`:'当前没有示例演示任务')};
-$('set-save').onclick=()=>{const wd=$('set-wd').value.trim(),we=$('set-we').value.trim();if(!/^\d+$/.test(wd)||+wd<5||!/^\d+$/.test(we)||+we<5)return showErr($('set-err'),'每日时长限额必须是 ≥ 5 的整数分钟');state.settings.weekdayQuotaMinutes=+wd;state.settings.weekendQuotaMinutes=+we;commit();toast('✅ 上学日/周末时长限额已更新')};
+function oSt(){
+const tmp=Object.assign({},DP,SS().childPerms||{}),ps=[['create','允许「新增任务 / 开启下一阶段」'],['status','允许「移入攻坚 / 移回排队」'],['skip','允许「自主今日顺延」'],['edit','允许「修改任务内容标准」'],['delete','允许「删除任务」']];
+oMd({
+t:'家长设置（限额 · 孩子权限 · PIN）',w:true,
+b:`<div class="fg">${fld('上学日限额（分）','set-wd',nInp('set-wd',SS().weekdayQuotaMinutes,'min="5"'))}${fld('周末限额（分）','set-we',nInp('set-we',SS().weekendQuotaMinutes,'min="5"'))}</div>
+<div class="bt1"><div class="fl mb6">孩子免密权限（关闭项点击弹 PIN）</div><div class="pl0">${ps.map(([k,l])=>btn(`pr0${tmp[k]?' on':''}`,`perm-${k}`,`<span>${l}</span><span class="pp">${tmp[k]?'已允许':'需家长PIN'}</span>`)).join('')}</div>
+<div id="set-fsk-wrap" class="mt8" style="${tmp.skip?'':'display:none'}"><div class="fl mb6">每周顺延免密上限</div><div class="ss">${sg('pri js-fsk',[{v:1,l:'1 次/周'},{v:2,l:'2 次/周'},{v:3,l:'3 次/周'},{v:99,l:'不限'}],tmp.freeSkips,'fsk')}</div></div></div>
+<div id="set-err" class="em hide"></div><div class="rw bt1">${btn('bs','set-pin',ico('lock')+' 修改 PIN')}${btn('bdn','set-demo','清空演示任务')}</div>`,
+f:`${btn('bs','set-cancel','取消')}${btn('bp','set-save','保存设置')}`,
+om:()=>{
+$('set-cancel').onclick=cMd;
+ps.forEach(([k])=>{const el=$(`perm-${k}`);el.onclick=()=>{tmp[k]=!tmp[k];el.classList.toggle('on',tmp[k]);el.querySelector('.pp').textContent=tmp[k]?'已允许':'需家长PIN';if(k==='skip')$('set-fsk-wrap').style.display=tmp.skip?'block':'none'}});
+on('.js-fsk',b=>{tmp.freeSkips=+b.dataset.fsk;tog('.js-fsk','fsk',tmp.freeSkips)});
+$('set-pin').onclick=()=>{cMd();oPin({t:'修改家长 PIN',d:'请设新的 4 位数字 PIN。'})};
+$('set-demo').onclick=()=>{const n=st.tasks.length;st.tasks=st.tasks.filter(t=>!S(t.id).startsWith('task_demo_'));cm();tt(n-st.tasks.length>0?`已清空 ${n-st.tasks.length} 条演示`:'无演示任务')};
+$('set-save').onclick=()=>{const wd=V('set-wd'),we=V('set-we');if(!isI(wd,5)||!isI(we,5))return SE($('set-err'),'限额需 ≥ 5 整数');SS().weekdayQuotaMinutes=+wd;SS().weekendQuotaMinutes=+we;SS().childPerms=tmp;cm();tt('设置已保存')};
 }
 });
 }
 
-function openPause(){
-if(state.settings.isGlobalPaused){state.settings.isGlobalPaused=false;commit(0);return toast('▶️ 已恢复日常打卡节奏')}
-openModal({
-title:'⏸️ 开启考试 / 假期暂停冻结模式',
-bodyHtml:`<div class="warn-msg">冻结期间，今日作战台将隐藏所有日常打卡卡片，不触发负荷预警，也不产生断档压力。考完可一键恢复原进度。</div>${fld('暂停说明（显示在作战台面板上）','pause-reason',inp('pause-reason','text',state.settings.pauseReason||'期中考试周冲刺中'))}`,
-footerHtml:`${btn('btn-soft','p-cancel','取消')}${btn('btn-amber','p-ok','⏸️ 确认冻结全部日常任务')}`,
-onMount:()=>{$('p-cancel').onclick=closeModal;$('p-ok').onclick=()=>{state.settings.isGlobalPaused=true;state.settings.pauseReason=$('pause-reason').value.trim()||'考试 / 假期暂停中';commit();toast('⏸️ 已开启考试/假期暂停模式')}}
-});
-}
+function oPs(){if(SS().isGlobalPaused){SS().isGlobalPaused=false;cm(0);return tt('已恢复日常打卡')}oMd({t:'开启暂停冻结模式',b:`<div class="wm">冻结期间隐去日常卡片，考完一键恢复。</div>${fld('暂停说明','pause-reason',inp('pause-reason','text',SS().pauseReason||'期中考试周冲刺中'))}`,f:`${btn('bs','p-cancel','取消')}${btn('bk','p-ok','确认冻结')}`,om:()=>{$('p-cancel').onclick=cMd;$('p-ok').onclick=()=>{SS().isGlobalPaused=true;SS().pauseReason=V('pause-reason')||'暂停中';cm();tt('已开启暂停')}}})}
 
-function openBackup(){
-const t0=todayStr(),hasPin=!!state.settings?.parentPinHash;
-openModal({
-title:'💾 数据备份与恢复（文件 + 文本双保险）',wide:true,
-bodyHtml:`<div class="info-msg">数据仅保存在本机浏览器中。建议每周日导出或复制一份文本存到家长微信/备忘录。支持导入 V1 旧版与 V2 数据。</div>
-<div><div class="form-label" style="margin-bottom:6px">方式一：导出 / 复制当前备份（免密操作）</div><div class="row-wrap" style="margin-bottom:8px">${btn('btn-primary','bk-dl','📤 下载 .json 备份文件')}${btn('btn-soft','bk-cp','📋 全选并复制文本')}</div><textarea id="bk-out" readonly rows="5" style="font-family:monospace;font-size:12px">${esc(JSON.stringify(state,null,2))}</textarea><div id="bk-hint" class="muted-note" style="margin-top:4px">若学习机拦截下载，上方文本框已预填完整数据，点击「全选并复制文本」后长按复制即可。</div></div>
-<div style="border-top:1px solid var(--bd);padding-top:12px"><div class="form-label" style="margin-bottom:6px">方式二：导入 / 粘贴恢复备份${hasPin?'（已设 PIN 码，导入前需验证家长权限）':'（首次未设 PIN 码可直接导入迁移）'}</div><input id="bk-file" type="file" accept=".json,application/json,text/plain" style="max-width:300px;margin-bottom:8px"><textarea id="bk-in" rows="4" placeholder="或者直接把备份 JSON 文本粘贴到这里，再点击下方按钮恢复..." style="font-family:monospace;font-size:12px"></textarea><div style="margin-top:8px">${btn('btn-amber','bk-res','📝 粘贴文本直接恢复')}</div><div id="bk-err" class="error-msg hide" style="margin-top:8px"></div></div>`,
-footerHtml:btn('btn-soft','bk-close','关闭'),
-onMount:()=>{
-$('bk-close').onclick=closeModal;
-const mark=()=>{state.settings.lastBackupDate=t0;commit(0)};
-$('bk-dl').onclick=()=>{try{const u=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json;charset=utf-8'})),a=Object.assign(document.createElement('a'),{href:u,download:`grade7_kanban_backup_${t0}.json`});document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(u),1000);mark();toast('📤 已触发下载，若未弹出请使用下方「复制文本」')}catch(e){toast('下载受限，请直接点击「全选并复制文本」')}};
-$('bk-cp').onclick=()=>{const ta=$('bk-out');ta.focus();ta.select();try{ta.setSelectionRange(0,ta.value.length)}catch(e){}let ok=false;try{ok=document.execCommand('copy')}catch(e){}mark();if(ok)toast('📋 备份文本已全选并复制到剪贴板');else{$('bk-hint').textContent='文本已全选高亮，请直接长按文本框点击「复制」';toast('文本已全选，请长按点击复制')}};
-const runImp=txt=>{
-const err=$('bk-err');showErr(err,'');let mig;
-try{mig=migrate(JSON.parse(txt))}catch(e){return showErr(err,e.message||'JSON 格式解析失败，请确认粘贴或选择了完整的备份内容')}
-const hadPin=!!state.settings?.parentPinHash;
-const apply=()=>{
-const livePin=state.settings?.parentPinHash||'';
-if(hadPin&&livePin){mig.settings.parentPinHash=livePin;state=mig;commit();toast('📥 数据已恢复，家长 PIN 码继续生效')}
-else{mig.settings.parentPinHash='';state=mig;commit();openSetPin({mandatory:true,title:'数据已导入 · 请立即设置 4 位家长 PIN 码',desc:`已成功导入 ${mig.tasks.length} 条任务记录！为防止孩子误改标准，请立即设置 4 位家长 PIN 码。`})}
-};
-if(hadPin)auth('覆盖恢复学习看板数据',apply);else apply();
-};
-$('bk-res').onclick=()=>{const t=$('bk-in').value.trim();if(!t)return showErr($('bk-err'),'请先粘贴 JSON 备份文本');runImp(t)};
-$('bk-file').onchange=e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>runImp(String(r.result||''));r.readAsText(f,'utf-8')};
+function oBk(){
+const t0=tdStr(),hP=!!SS()?.parentPinHash;
+oMd({
+t:'数据备份与恢复',w:true,
+b:`<div class="im">数据保存在本机，建议周日复制文本发微信保存。</div>
+<div><div class="fl mb6">导出 / 复制备份</div><div class="rw mb6">${btn('bp','bk-dl','下载 .json')}${btn('bs','bk-cp','全选并复制文本')}</div><textarea id="bk-out" readonly rows="4" class="mono">${esc(JSON.stringify(st,null,2))}</textarea></div>
+<div class="bt1"><div class="fl mb6">导入 / 粘贴恢复${hP?'（需家长 PIN）':'（可直接导入）'}</div><input id="bk-file" type="file" accept=".json,application/json,text/plain" style="max-width:300px;margin-bottom:8px"><textarea id="bk-in" rows="4" placeholder="粘贴备份 JSON 文本..." class="mono"></textarea><div class="mt8">${btn('bk','bk-res','粘贴文本恢复')}</div><div id="bk-err" class="em hide mt8"></div></div>`,
+f:btn('bs','bk-close','关闭'),
+om:()=>{
+$('bk-close').onclick=cMd;const mk=()=>{SS().lastBackupDate=t0;cm(0)};
+$('bk-dl').onclick=()=>{try{const u=URL.createObjectURL(new Blob([JSON.stringify(st,null,2)],{type:'application/json;charset=utf-8'})),a=Object.assign(document.createElement('a'),{href:u,download:`grade7_kanban_backup_${t0}.json`});document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(u),1000);mk();tt('已触发下载')}catch(e){tt('请用复制文本')}};
+$('bk-cp').onclick=()=>{const ta=$('bk-out');ta.focus();ta.select();try{ta.setSelectionRange(0,ta.value.length)}catch(e){}let ok=false;try{ok=document.execCommand('copy')}catch(e){}mk();tt(ok?'已复制':'请长按复制')};
+const imp=txt=>{const err=$('bk-err');SE(err,'');let mig;try{mig=migrate(JSON.parse(txt))}catch(e){return SE(err,e.message||'JSON 解析失败')}const had=!!SS()?.parentPinHash;const app=()=>{const lv=SS()?.parentPinHash||'';if(had&&lv){mig.settings.parentPinHash=lv;st=mig;cm();tt('已恢复')}else{mig.settings.parentPinHash='';st=mig;cm();oPin({m:true,t:'已导入 · 请设家长 PIN',d:`已导入 ${mig.tasks.length} 条任务！请设 PIN。`})}};if(had)auth('覆盖恢复看板数据',app);else app()};
+$('bk-res').onclick=()=>{const t=V('bk-in');if(!t)return SE($('bk-err'),'请先粘贴文本');imp(t)};
+$('bk-file').onchange=e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>imp(S(r.result));r.readAsText(f,'utf-8')};
 }
 });
 }
 
-function calcToday(exId){
-const t0=todayStr(),dow=new Date().getDay();
-return state.tasks.reduce((s,t)=>(t.id!==exId&&t.status==='active'&&t.days.includes(dow)&&!t.skippedDates.includes(t0))?s+(Number(t.duration)||0):s,0);
+function cSt(t,d){
+if(!t.days.includes(d.dow))return{off:1};const ci=t.checkins.find(c=>c.date===d.dateStr);
+if(ci)return{txt:(ci.isMinVersion?'保底 ':'✓ ')+(ci.stars!=null?`${ci.stars}★`:(ci.accuracy!=null?`${ci.accuracy}%`:'完成'))};
+if(t.skippedDates.includes(d.dateStr))return{txt:'顺延',mut:1};
+return{hint:t.metricMode===SR?'星:___':(t.metricMode==='wrong_count'?'错:___':'对:___')};
 }
 
-function renderHeader(){
-const now=new Date(),dow=now.getDay(),wkd=dow===0||dow===6,quota=getQuota(now),load=calcToday(null);
-const pct=Math.min(100,Math.round((load/Math.max(1,quota))*100)),over=!state.settings.isGlobalPaused&&load>quota,unl=isUnlocked(),hasPin=!!state.settings?.parentPinHash;
-$('top-header').innerHTML=`<div class="brand-area"><div class="brand-title-row"><h1 class="brand-title">七年级学科攻坚看台</h1><span class="date-chip num">${now.getMonth()+1}月${now.getDate()}日 ${WDAYS.find(w=>w.dow===dow).f} · ${wkd?'周末档':'上学日档'}</span></div></div>
-<div class="quota-box"><div class="quota-meta num${over?' over':''}"><span>${state.settings.isGlobalPaused?'⏸️ 已冻结日常负荷':(over?'⚠️ 今日已超限额':'今日额外负荷')}</span><span>${load} / ${quota} 分钟</span></div><div class="quota-track"><div class="quota-fill${state.settings.isGlobalPaused?' paused':(over?' over':'')}" style="width:${pct}%"></div></div></div>
-<div class="header-actions">${btn(state.settings.isGlobalPaused?'btn-amber':'btn-soft','hdr-pause',state.settings.isGlobalPaused?'▶️ 恢复打卡':'⏸️ 考试/假期暂停')}${btn('btn-soft','hdr-print','🖨️ 打印周单')}${btn('btn-soft','hdr-backup','💾 备份')}${btn('btn-soft','hdr-set','⚙️ 限额')}${btn(unl?'btn-amber':'btn-soft','hdr-auth',unl?'🔓 家长管理态（点击立即锁定）':(hasPin?'🔒 家长解锁':'🔑 设家长PIN'))}${btn('btn-primary','hdr-new','＋ 新建任务')}</div>`;
-$('hdr-pause').onclick=()=>auth(state.settings.isGlobalPaused?'恢复日常打卡':'开启考试/假期暂停模式',openPause);
-$('hdr-print').onclick=()=>{renderPrint();window.print()};
-$('hdr-backup').onclick=openBackup;
-$('hdr-set').onclick=()=>auth('修改每日限额与 PIN 设置',openSettings);
-$('hdr-auth').onclick=()=>{if(isUnlocked()){unlockedUntil=0;renderAll();toast('🔒 已锁定家长管理权限')}else auth('解锁家长管理态',()=>renderAll())};
-$('hdr-new').onclick=()=>openForm();
+function wkTbl(){
+const b=wkBnd(),list=st.tasks.filter(t=>t.status==='active'||t.status==='review'),goal=SS().weeklyGoal||'____________________';
+return`<div class="ph0"><div><h1 class="pt0">七年级学科攻坚周计划打勾表</h1><div>周期：${b.mondayStr} 至 ${b.sundayStr} ｜ 小目标：${esc(goal)}</div></div><div class="pm0">上学日：${SS().weekdayQuotaMinutes}分 ｜ 周末：${SS().weekendQuotaMinutes}分</div></div>
+<table class="ptb"><thead><tr><th style="width:9%">学科</th><th style="width:23%">每日任务</th>${b.dates.map(d=>`<th style="width:8.5%">${d.label}<br>${d.md}</th>`).join('')}<th style="width:8.5%">进度</th></tr></thead>
+<tbody>${!list.length?'<tr><td colspan="10" style="text-align:center;padding:16px">暂无进行中任务</td></tr>':list.map(t=>`<tr><td><strong>${esc(t.subject)}</strong><br>${esc(t.category)}</td><td><div><strong>${esc(t.action)}</strong></div><div style="font-size:10px;color:#555">${t.duration}分 · ${esc(t.criteria)}</div></td>${b.dates.map(d=>{const c=cSt(t,d);return c.off?'<td class="pdo"></td>':(c.txt?`<td><div class="pdb"><strong>${c.txt}</strong></div></td>`:`<td><div class="pdb"><span><span class="psq"></span>完成</span><span><span class="psq"></span>保底</span><span>${c.hint}</span></div></td>`)}).join('')}<td style="text-align:center">${t.checkins.length}/${t.targetCount}<br>${t.duration}分</td></tr>`).join('')}</tbody></table>
+<div class="pf0"><strong>本周薄弱点随手记：</strong><div class="pbl"></div><div class="pbl"></div></div>`;
+}
+const rPr=()=>{$('print-weekly-sheet').innerHTML=wkTbl()};
+
+function prImg(){
+const W=1754,H=1240,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+const x=cv.getContext('2d'),b=wkBnd(),list=st.tasks.filter(t=>t.status==='active'||t.status==='review').slice(0,9);
+const F=(s,c,w='')=>{x.font=`${w?w+' ':''}${s}px sans-serif`;x.fillStyle=c},T=(s,a,b0,al='left')=>{x.textAlign=al;x.fillText(s,a,b0)},R=(a,b0,w,h,f)=>{if(f){x.fillStyle=f;x.fillRect(a,b0,w,h)}else x.strokeRect(a,b0,w,h)},L=(a,b0,c,d)=>{x.beginPath();x.moveTo(a,b0);x.lineTo(c,d);x.stroke()};
+const wrap=(s,px,py,mw,lh,ml)=>{let ln='',ls=[];for(const c of S(s)){if(x.measureText(ln+c).width>mw&&ln){ls.push(ln);ln=c;if(ls.length>=ml)break}else ln+=c}if(ln&&ls.length<ml)ls.push(ln);ls.forEach((v,i)=>T(v,px,py+i*lh))};
+R(0,0,W,H,'#fff');const M=56,TW=W-M*2,cs=[130,370,136,136,136,136,136,136,136,130];
+F(34,'#1D1D1F','bold');T('七年级学科攻坚周计划打勾表',M,74);F(20,'#444');T(`周期：${b.mondayStr} 至 ${b.sundayStr}  ｜  小目标：${SS().weeklyGoal||'________________'}`,M,112);T(`上学日：${SS().weekdayQuotaMinutes}分 ｜ 周末：${SS().weekendQuotaMinutes}分`,W-M,112,'right');
+x.strokeStyle='#1D1D1F';x.lineWidth=3;L(M,130,W-M,130);let y=150,hh=64,cx=M;R(M,y,TW,hh,'#F2F2F7');x.strokeStyle='#333';x.lineWidth=1.5;R(M,y,TW,hh);
+['学科','每日任务',...b.dates.map(d=>`${d.label}\n${d.md}`),'进度'].forEach((h,i)=>{if(i>0)L(cx,y,cx,y+hh);const ps=h.split('\n');F(18,'#1D1D1F','bold');if(ps.length>1){T(ps[0],cx+cs[i]/2,y+26,'center');F(16,'#6E6E73');T(ps[1],cx+cs[i]/2,y+50,'center')}else T(ps[0],cx+cs[i]/2,y+39,'center');cx+=cs[i]});
+y+=hh;const rh=Math.max(82,Math.min(112,Math.floor((1040-y)/Math.max(1,list.length))));
+if(!list.length){R(M,y,TW,90);F(20,'#6E6E73');T('暂无进行中任务',M+TW/2,y+52,'center');y+=90}
+else list.forEach(t=>{x.strokeStyle='#444';x.lineWidth=1.2;R(M,y,TW,rh);let px=M;cs.forEach((cw,i)=>{if(i>0)L(px,y,px,y+rh);if(i===0){F(19,'#1D1D1F','bold');T(t.subject,px+14,y+34);F(16,'#6E6E73');T(t.category,px+14,y+60)}else if(i===1){F(18,'#1D1D1F','bold');wrap(t.action,px+12,y+28,cw-24,24,2);F(15,'#6E6E73');wrap(`${t.duration}分 · ${t.criteria}`,px+12,y+rh-18,cw-24,18,1)}else if(i>=2&&i<=8){const c=cSt(t,b.dates[i-2]);if(c.off){R(px+1,y+1,cw-2,rh-2,'#EFEFF4');x.strokeStyle='#D1D1D6';x.lineWidth=1;for(let k=-rh;k<cw;k+=16)L(px+Math.max(0,k),y+Math.max(0,-k),px+Math.min(cw,k+rh),y+Math.min(rh,cw-k));x.strokeStyle='#444';x.lineWidth=1.2}else if(c.txt){F(18,c.mut?'#6E6E73':'#1D1D1F',c.mut?'':'bold');T(c.txt,px+cw/2,y+rh/2+6,'center')}else{x.strokeStyle='#222';x.lineWidth=1.5;R(px+14,y+16,14,14);R(px+14,y+40,14,14);F(15,'#1D1D1F');T('完成',px+34,y+28);T('保底',px+34,y+52);F(15,'#6E6E73');T(c.hint,px+14,y+74)}}else{F(18,'#1D1D1F','bold');T(`${t.checkins.length}/${t.targetCount}`,px+cw/2,y+38,'center');F(15,'#6E6E73');T(`${t.duration}分`,px+cw/2,y+62,'center')}px+=cw});y+=rh});
+const fy=Math.max(y+16,H-170);x.strokeStyle='#444';x.lineWidth=1.2;R(M,fy,TW,118);F(18,'#1D1D1F','bold');T('本周新发现薄弱点随手记：',M+14,fy+30);x.strokeStyle='#999';x.setLineDash([6,6]);L(M+14,fy+66,W-M-14,fy+66);L(M+14,fy+100,W-M-14,fy+100);x.setLineDash([]);
+return cv.toDataURL('image/png');
 }
 
-function renderSunday(){
-const slot=$('sunday-banner-slot'),now=new Date(),t0=todayStr(now);
-if(now.getDay()!==0||state.settings.lastBackupDate===t0||state.settings.dismissedSundayBackupFor===t0){slot.innerHTML='';return}
-slot.innerHTML=`<div class="sunday-banner"><div><strong>📦 今天是周日</strong>，建议花 10 秒导出或复制一份本周学习备份！</div><div class="sunday-banner-actions">${btn('btn-amber','sun-now','立即备份')}${btn('btn-soft','sun-later','稍后')}</div></div>`;
-$('sun-now').onclick=openBackup;
-$('sun-later').onclick=()=>{state.settings.dismissedSundayBackupFor=t0;saveState();renderSunday()};
+function oPr(){
+oMd({
+t:'本周 A4 计划打勾单（预览与微信打印）',w:true,
+b:`${fld('家庭小目标（印在表头）','pr-goal',inp('pr-goal','text',SS().weeklyGoal||'','placeholder="如：计算全对、早睡前完成"'))}<div class="rw">${btn('bp','pr-img',ico('save')+' 生成高清图片 · 微信长按打印')}${btn('bs','pr-sys',ico('print')+' 系统打印')}</div><div id="pr-img-wrap" class="hide"><div class="im mb6">微信内<strong>长按图片 → 发送给朋友 / 保存</strong>即可打印。</div><img id="pr-out-img" alt="周计划表" class="primg"></div><div class="ppw" id="pr-preview">${wkTbl()}</div>`,
+f:btn('bs','pr-close','关闭'),
+om:()=>{$('pr-close').onclick=cMd;$('pr-goal').oninput=()=>{SS().weeklyGoal=$('pr-goal').value;svSt();rPr();$('pr-preview').innerHTML=wkTbl()};$('pr-img').onclick=()=>{$('pr-out-img').src=prImg();$('pr-img-wrap').classList.remove('hide');tt('高清周单已生成')};$('pr-sys').onclick=()=>{rPr();window.print()}}
+});
 }
 
-function renderTabs(){
-const dow=new Date().getDay();
-const tabs=[{id:'today',l:'🎯 今日作战台',c:state.tasks.filter(t=>t.status==='review'||(t.status==='active'&&t.days.includes(dow))).length},{id:'board',l:'🗺️ 学科战役全景',c:state.tasks.filter(t=>t.status!=='completed').length},{id:'medals',l:'🏅 已攻克勋章墙',c:state.tasks.filter(t=>t.status==='completed').length}];
-$('nav-tabs').innerHTML=tabs.map(t=>btn(`tab-btn${activeTab===t.id?' active':''}`,'',`${t.l} <span class="tab-count num">${t.c}</span>`,`data-tab="${t.id}"`)).join('');
-$$('#nav-tabs .tab-btn').forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;renderAll()});
+const cTd=ex=>{const t0=tdStr(),dow=new Date().getDay();return st.tasks.reduce((s,t)=>(t.id!==ex&&t.status==='active'&&t.days.includes(dow)&&!t.skippedDates.includes(t0))?s+(Number(t.duration)||0):s,0)};
+
+function rHd(){
+const now=new Date(),dow=now.getDay(),wkd=dow===0||dow===6,q=gQt(now),ld=cTd(null),pct=Math.min(100,Math.round((ld/Math.max(1,q))*100)),over=!SS().isGlobalPaused&&ld>q,unl=isU(),hP=!!SS()?.parentPinHash,hNR=!!window.AndroidBridge?.toggleOrientation;
+$('top-header').innerHTML=`<div class="row"><h1 class="bt">七年级学科攻坚看台</h1><span class="dc num">${now.getMonth()+1}月${now.getDate()}日 ${WDAYS.find(w=>w.dow===dow).f} · ${wkd?'周末档':'上学日档'}</span></div>
+<div class="qb"><div class="qm num${over?' over':''}"><span>${SS().isGlobalPaused?'已冻结负荷':(over?'今日超限额':'今日负荷')}</span><span>${ld} / ${q} 分</span></div><div class="qt"><div class="qf${SS().isGlobalPaused?' paused':(over?' over':'')}" style="width:${pct}%"></div></div></div>
+<div class="ha">${btn(ldM?'bk':'bs','hdr-land',ico('rotate')+(ldM?' 竖屏':' 横屏'))}${ldM&&!hNR?btn('bs','hdr-flip',ico('flip')+' 翻转'):''}${btn('bs','hdr-print',ico('print')+' 周计划单')}${btn('bs','hdr-backup',ico('save')+' 备份')}${btn('bs','hdr-set',ico('gear')+' 设置')}${btn(unl?'bk':'bs','hdr-auth',ico(unl?'unlock':'lock')+(unl?' 管理态（点击立即锁定）':(hP?' 家长解锁':' 设家长PIN')))}${btn(SS().isGlobalPaused?'bk':'bs','hdr-pause',ico(SS().isGlobalPaused?'play':'pause')+(SS().isGlobalPaused?' 恢复':' 暂停'))}${btn('bp','hdr-new',ico('plus')+' 新建任务')}</div>`;
+$('hdr-land').onclick=()=>{if(hNR)window.AndroidBridge.toggleOrientation();else{ldM=ldM?0:1;apLd();rHd()}};
+if($('hdr-flip'))$('hdr-flip').onclick=()=>{ldM=ldM===1?-1:1;apLd()};
+$('hdr-print').onclick=oPr;$('hdr-backup').onclick=oBk;$('hdr-set').onclick=()=>auth('限额与孩子权限',oSt);
+$('hdr-pause').onclick=()=>auth(SS().isGlobalPaused?'恢复打卡':'开启暂停',oPs);
+$('hdr-auth').onclick=()=>{if(isU()){unT=0;rAl();tt('已锁定权限')}else auth('解锁管理态',()=>rAl())};
+$('hdr-new').onclick=()=>gp('create','新建攻坚任务',()=>oFm());
 }
 
-function progCells(t){
-const tot=Math.max(1,t.targetCount),minC=t.checkins.filter(c=>c.isMinVersion).length;let dots='';
-for(let i=0;i<Math.min(tot,28);i++)dots+=`<span class="cell-dot${t.checkins[i]?(t.checkins[i].isMinVersion?' min':' normal'):''}"></span>`;
-return`<div class="progress-row"><div class="progress-label-row num"><span>累计进度：<strong>${t.checkins.length} / ${tot}</strong> 次${minC?`（含保底 ${minC} 次）`:''}</span><span>排期：${fmtDays(t.days)}</span></div><div class="cells-strip">${dots}${tot>28?'<span class="muted-note">…</span>':''}</div></div>`;
-}
+function rSn(){const sl=$('sunday-banner-slot'),now=new Date(),t0=tdStr(now);if(now.getDay()!==0||SS().lastBackupDate===t0||SS().dismissedSundayBackupFor===t0){sl.innerHTML='';return}sl.innerHTML=`<div class="sunday-banner sb"><div><strong>周日提醒</strong>：建议复制本周学习备份发微信保存！</div><div class="sunday-banner-actions">${btn('bp','sun-now','立即备份')}${btn('bs','sun-later','稍后')}</div></div>`;$('sun-now').onclick=oBk;$('sun-later').onclick=()=>{SS().dismissedSundayBackupFor=t0;svSt();rSn()}}
 
-function renderToday(){
+function rTb(){const dow=new Date().getDay(),ts=[['today','今日作战台',st.tasks.filter(t=>t.status==='review'||(t.status==='active'&&t.days.includes(dow))).length],['board','学科战役全景',st.tasks.filter(t=>t.status!=='completed').length],['medals','已攻克勋章墙',st.tasks.filter(t=>t.status==='completed').length]];$('nav-tabs').innerHTML=ts.map(([id,l,c])=>btn(`tab-btn${tab===id?' active':''}`,'',`${l} <span class="tc num">${c}</span>`,`data-tab="${id}"`)).join('');on('#nav-tabs .tab-btn',b=>{tab=b.dataset.tab;rAl()})}
+
+function pCls(t){const tot=Math.max(1,t.targetCount),mc=t.checkins.filter(c=>c.isMinVersion).length;let ds='';for(let i=0;i<Math.min(tot,28);i++)ds+=`<span class="cell-dot${t.checkins[i]?(t.checkins[i].isMinVersion?' min':' normal'):''}"></span>`;return`<div class="prw"><div class="pl num"><span>累计 <strong>${t.checkins.length}/${tot}</strong> 次${mc?`（保底 ${mc}）`:''}</span><span>${fmtD(t.days)}</span></div><div class="cells-strip">${ds}${tot>28?'<span class="mn">…</span>':''}</div></div>`}
+const sCmp=(a,b)=>{const ca=CR[a.category]??9,cb=CR[b.category]??9;if(ca!==cb)return ca-cb;const sa=SRK[a.subject]??9,sb=SRK[b.subject]??9;if(sa!==sb)return sa-sb;return(b.duration||0)-(a.duration||0)||a.id.localeCompare(b.id)};
+
+function rTd(){
 const main=$('main-content');
-if(state.settings.isGlobalPaused){
-main.innerHTML=`<div class="pause-panel"><h2>⏸️ 当前处于「考试 / 假期暂停冻结模式」</h2><div class="pause-reason-pill">${esc(state.settings.pauseReason||'考试/假期休整中')}</div><p style="color:var(--sub);max-width:520px;margin:0 auto 20px">所有日常任务卡片已温柔隐去，不会触发超载预警，也不会产生任何断档负担。专注应对考试或好好休整，结束后点击恢复即可继续原进度！</p>${btn('btn-primary','btn-resume-pause','▶️ 恢复日常打卡（需家长 PIN）')}</div>`;
-$('btn-resume-pause').onclick=()=>auth('恢复日常打卡',openPause);return;
-}
-const t0=todayStr(),dow=new Date().getDay(),freeSkips=Math.max(0,2-getWeekSkips().length);
-const reviews=state.tasks.filter(t=>t.status==='review');
-const todayAct=state.tasks.filter(t=>t.status==='active'&&t.days.includes(dow)).sort((a,b)=>((a.checkins.some(c=>c.date===t0)||a.skippedDates.includes(t0))?1:0)-((b.checkins.some(c=>c.date===t0)||b.skippedDates.includes(t0))?1:0));
-const restAct=state.tasks.filter(t=>t.status==='active'&&!t.days.includes(dow));
-let html='';
-if(reviews.length){
-html+=`<section class="review-zone"><div class="section-header"><h2 class="section-title" style="color:var(--ambt)">⚖️ 待汇总验收（${reviews.length} 项已达标定次数，请家长验收）</h2></div><div class="cards-grid">${reviews.map(t=>{
-const hasT=t.checkins.some(c=>c.date===t0),minC=t.checkins.filter(c=>c.isMinVersion).length;
-return`<article class="task-card" data-task-id="${esc(t.id)}"><div class="card-top-row">${badges(t,'<span class="badge badge-amber">待验收</span>')}<span class="badge-duration num">${t.checkins.length}/${t.targetCount} 次（保底 ${minC} 次）</span></div><p class="task-action">${esc(t.action)}</p><p class="task-problem">验收标准：${esc(t.criteria)}</p><div class="card-actions">${btn('btn-amber js-rev','','⚖️ 家长汇总验收',`data-id="${esc(t.id)}"`)}${hasT?btn('btn-soft js-undo','','↩️ 撤销重填',`data-id="${esc(t.id)}"`):''}</div></article>`;
-}).join('')}</div></section>`;
-}
-html+=`<section class="section-block"><div class="section-header"><h2 class="section-title">🎯 今日作战清单</h2><span class="skip-hint num">本周免密顺延剩余：<strong>${freeSkips} / 2</strong> 次（超限需家长 PIN）</span></div>`;
-if(!todayAct.length)html+='<div class="empty-state">今天没有排期中的日常攻坚任务。可点击右上角「＋ 新建任务」或去「🗺️ 学科战役全景」从排队池调入任务。</div>';
-else html+=`<div class="cards-grid">${todayAct.map(t=>{
-const ci=t.checkins.filter(c=>c.date===t0).pop(),sk=t.skippedDates.includes(t0);let st='',act='';
-if(ci){const md=ci.stars!=null?`自评 ${ci.stars}★`:(ci.accuracy!=null?`正确率 ${ci.accuracy}%`:'已完成');st=`<div class="status-banner-inline ${ci.isMinVersion?'min-done':'done'}"><span>${ci.isMinVersion?'⚡ 今日已完成保底版':'✅ 今日已完成'} · ${md}（用时 ${ci.actualMinutes} 分钟）</span></div>`;act=`<div class="card-actions">${btn('btn-soft js-undo','','↩️ 撤销重填',`data-id="${esc(t.id)}"`)}</div>`}
-else if(sk){st='<div class="status-banner-inline skipped"><span>⏭️ 今日已顺延，不计入今日负荷</span></div>';act=`<div class="card-actions">${btn('btn-soft js-undo','','↩️ 撤销顺延',`data-id="${esc(t.id)}"`)}</div>`}
-else act=`<div class="card-actions">${btn('btn-primary js-focus','','▶ 专注计时',`data-id="${esc(t.id)}"`)}${btn('btn-soft js-ci','','✅ 完成打卡',`data-id="${esc(t.id)}"`)}${btn('btn-amber js-min','','⚡ 做保底版',`data-id="${esc(t.id)}"`)}${btn('btn-ghost js-skip','','⏭️ 今日顺延',`data-id="${esc(t.id)}"`)}</div>`;
-return`<article class="task-card${ci?' is-done-today':(sk?' is-skipped-today':'')}" data-task-id="${esc(t.id)}"><div class="card-top-row">${badges(t)}<span class="badge-duration num">⏱️ ${t.duration} 分钟</span></div><p class="task-problem">${esc(t.problem)}</p><p class="task-action">${esc(t.action)}</p><p class="task-min-action">⚡ ${esc(t.minAction)}</p>${progCells(t)}<div class="mini-chart-wrap"><div class="mini-chart-caption"><span>近期走势</span><span>达标线 ${t.passThreshold}${t.metricMode==='star_rating'?'★':'%'}</span></div>${buildTrendSvg(t,{width:320,height:84})}</div>${st}${act}</article>`;
+if(SS().isGlobalPaused){main.innerHTML=`<div class="pause-panel"><h2>当前处于「暂停冻结模式」</h2><div class="prp">${esc(SS().pauseReason||'休整中')}</div><p class="tp" style="margin:0 auto 18px">日常卡片已隐去，结束后点击恢复即可。</p>${btn('bp','btn-resume-pause',ico('play')+' 恢复打卡（需家长 PIN）')}</div>`;$('btn-resume-pause').onclick=()=>auth('恢复打卡',oPs);return}
+const t0=tdStr(),dow=new Date().getDay(),cp=SS().childPerms||DP,lm=cp.skip?(cp.freeSkips||2):0,fSk=Math.max(0,lm-wkSkp().length);
+const rvs=st.tasks.filter(t=>t.status==='review'),due=st.tasks.filter(t=>t.status==='active'&&t.days.includes(dow));
+const pRaw=due.filter(t=>!t.checkins.some(c=>c.date===t0)&&!t.skippedDates.includes(t0)),set=due.filter(t=>t.checkins.some(c=>c.date===t0)||t.skippedDates.includes(t0)).sort(sCmp);
+const rP=[...pRaw].sort(sCmp),co=SS().customOrder||[];
+const oP=co.length?(()=>{const ord=new Map(co.map((id,i)=>[id,i]));return[...pRaw.filter(t=>!ord.has(t.id)&&t.category==='补缺漏').sort(sCmp),...pRaw.filter(t=>ord.has(t.id)).sort((a,b)=>ord.get(a.id)-ord.get(b.id)),...pRaw.filter(t=>!ord.has(t.id)&&t.category!=='补缺漏').sort(sCmp)]})():rP;
+const isC=oP.map(t=>t.id).join(',')!==rP.map(t=>t.id).join(','),rest=st.tasks.filter(t=>t.status==='active'&&!t.days.includes(dow));
+const skT=!cp.skip?'顺延需家长 PIN':(lm>=99?'顺延免密：不限':`本周顺延余：<strong>${fSk}/${lm}</strong> 次`);
+
+let html=rvs.length?`<section class="review-zone"><div class="sh"><h2 class="st">待汇总验收（${rvs.length} 项）</h2></div><div class="cards-grid">${rvs.map(t=>{const hasT=t.checkins.some(c=>c.date===t0),mc=t.checkins.filter(c=>c.isMinVersion).length;return`<article class="task-card" data-task-id="${esc(t.id)}"><div class="ctr">${badges(t,'<span class="b bph">待验收</span>')}<span class="bdu num">${t.checkins.length}/${t.targetCount}次（保底${mc}）</span></div><p class="ta">${esc(t.action)}</p><p class="tp">标准：${esc(t.criteria)}</p><div class="cas">${bId('bp am js-rev','家长汇总验收',t.id)}${hasT?bId('bs js-undo','撤销重填',t.id):''}</div></article>`}).join('')}</div></section>`:'';
+html+=`<section class="section-block"><div class="sh"><div class="rw"><h2 class="st">今日作战清单</h2>${isC?btn('bs f12','btn-reset-sort',ico('reset')+' 恢复推荐顺序'):''}</div><span class="skip-hint num">${skT}</span></div>`;
+if(!due.length)html+='<div class="empty-state">今天没有排期任务，可新建或去学科战役全景调入。</div>';
+else html+=`<div class="cards-grid">${[...oP,...set].map((t,idx)=>{
+const ci=t.checkins.filter(c=>c.date===t0).pop(),sk=t.skippedDates.includes(t0),p=!ci&&!sk,md=ci?(ci.stars!=null?`自评 ${ci.stars}★`:(ci.accuracy!=null?`正确率 ${ci.accuracy}%`:'已完成')):'';
+const ordB=p?`<span class="order-num num">${p2(idx+1)}</span>`:'',mvB=p&&oP.length>=2?`<span class="move-pair">${btn('mvb js-up','',ico('up'),`data-idx="${idx}" aria-label="上移"${idx===0?' disabled':''}`)}${btn('mvb js-dn','',ico('down'),`data-idx="${idx}" aria-label="下移"${idx===oP.length-1?' disabled':''}`)}</span>`:'';
+const sB=ci?`<div class="sbi ${ci.isMinVersion?'no':'ok'}">${ci.isMinVersion?'保底完成':'今日已完成'} · ${md}（${ci.actualMinutes}分）</div>`:(sk?'<div class="sbi no">今日已顺延</div>':'');
+const act=p?`${bId('bp am js-focus',ico('play')+' 专注计时',t.id)}${bId('bs am js-ci',ico('check')+' 完成打卡',t.id)}`:bId('bs am js-undo',ci?'撤销重填':'撤销顺延',t.id);
+const tr=p?`<p class="mmn">${esc(t.minAction)}</p><div class="mb">${bId('bs js-min','改做 5 分钟保底版',t.id)}${bId('bs js-skip','今日顺延',t.id)}${bId('bs js-edt','编辑',t.id)}</div>`:`<div class="mb">${bId('bs js-edt','编辑任务',t.id)}</div>`;
+return`<article class="task-card${ci?' is-done-today':(sk?' is-skipped-today':'')}" data-task-id="${esc(t.id)}"><div class="ctr"><div class="row">${ordB}${badges(t)}</div><div class="rw"><span class="bdu num">${t.duration}分</span>${mvB}</div></div><p class="ta">${esc(t.action)}</p>${t.problem?`<p class="tp">${esc(t.problem)}</p>`:''}${pCls(t)}<div class="mcw"><div class="mc"><span>近期走势</span><span>达标线 ${t.passThreshold}${t.metricMode===SR?'★':'%'}</span></div>${svgTr(t,{w:320,h:74})}</div>${sB}<div class="cas">${act}${bId('bg0 bi js-more',ico('more'),t.id,'aria-label="更多"')}</div><div class="more-tray hide" id="tray-${esc(t.id)}">${tr}</div></article>`;
 }).join('')}</div>`;
-if(restAct.length)html+=`<div style="margin-top:16px" class="muted-note">今日休息排期的进行中任务（共 ${restAct.length} 项）：${restAct.map(t=>esc(`${t.subject}·${t.category}(${fmtDays(t.days)})`)).join('、')}</div>`;
+if(rest.length)html+=`<div class="mn mt8">休息排期（${rest.length}）：${rest.map(t=>esc(`${t.subject}·${t.action}(${fmtD(t.days)})`)).join('、')}</div>`;
 main.innerHTML=html+'</section>';
-$$('.js-focus',main).forEach(b=>b.onclick=()=>openFocus(b.dataset.id,false));
-$$('.js-ci',main).forEach(b=>b.onclick=()=>openCheckin(b.dataset.id,false,null));
-$$('.js-min',main).forEach(b=>b.onclick=()=>openCheckin(b.dataset.id,true,5));
-$$('.js-skip',main).forEach(b=>b.onclick=()=>skipToday(b.dataset.id));
-$$('.js-undo',main).forEach(b=>b.onclick=()=>undoToday(b.dataset.id));
-$$('.js-rev',main).forEach(b=>b.onclick=()=>auth('进行阶段汇总验收判定',()=>openReview(b.dataset.id)));
+if($('btn-reset-sort'))$('btn-reset-sort').onclick=()=>{SS().customOrder=[];cm(0);tt('已恢复推荐顺序')};
+on('.js-up',b=>{const i=+b.dataset.idx,ids=oP.map(t=>t.id);if(i>0){[ids[i-1],ids[i]]=[ids[i],ids[i-1]];SS().customOrder=ids;cm(0)}},main);
+on('.js-dn',b=>{const i=+b.dataset.idx,ids=oP.map(t=>t.id);if(i<ids.length-1){[ids[i+1],ids[i]]=[ids[i],ids[i+1]];SS().customOrder=ids;cm(0)}},main);
+on('.js-more',b=>{$(`tray-${b.dataset.id}`)?.classList.toggle('hide')},main);
+on('.js-focus',b=>oFc(b.dataset.id,false),main);on('.js-ci',b=>oCi(b.dataset.id,false,null),main);on('.js-min',b=>oCi(b.dataset.id,true,5),main);
+on('.js-skip',b=>skpTd(b.dataset.id),main);on('.js-undo',b=>undTd(b.dataset.id),main);
+on('.js-edt',b=>gp('edit','修改攻坚任务',()=>oFm({taskId:b.dataset.id})),main);on('.js-rev',b=>auth('进行阶段汇总验收',()=>oRv(b.dataset.id)),main);
 }
 
-function renderBoard(){
-const main=$('main-content'),all=state.tasks.filter(t=>(filterSubj==='全部'||t.subject===filterSubj)&&(filterCat==='全部'||t.category===filterCat));
-const cols=[{s:'queued',t:'📥 排队待办池'},{s:'active',t:'🔥 正在攻坚中'},{s:'review',t:'⚖️ 待汇总验收'},{s:'completed',t:'🏆 最近已攻克'}];
-main.innerHTML=`<div class="filter-bar"><div class="filter-group"><span class="filter-label">学科筛选：</span>${['全部'].concat(SUBJECTS).map(s=>btn(`filter-pill js-fs${filterSubj===s?' active':''}`,'',s,`data-v="${s}"`)).join('')}</div><div class="filter-group"><span class="filter-label">维度筛选：</span>${['全部'].concat(CATEGORIES).map(c=>btn(`filter-pill js-fc${filterCat===c?' active':''}`,'',c,`data-v="${c}"`)).join('')}</div></div>
-<div class="kanban-columns">${cols.map(col=>{
-const items=all.filter(t=>t.status===col.s);if(col.s==='completed')items.sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||''));
-return`<div class="kanban-col"><div class="kanban-col-head"><span>${col.t}</span><span class="num">${items.length}</span></div>${!items.length?'<div class="muted-note" style="padding:12px 4px;text-align:center">暂无任务</div>':items.map(t=>{
-const btns=t.status==='queued'?`${btn('btn-primary js-act','','▶ 投入攻坚',`data-id="${esc(t.id)}" style="flex:1"`)}${btn('btn-soft js-edt','','✏️ 编辑',`data-id="${esc(t.id)}"`)}`:(t.status==='active'?`${btn('btn-soft js-que','','📥 移回排队',`data-id="${esc(t.id)}"`)}${btn('btn-soft js-edt','','✏️ 编辑',`data-id="${esc(t.id)}" style="flex:1"`)}`:(t.status==='review'?btn('btn-amber js-brev','','⚖️ 汇总验收',`data-id="${esc(t.id)}" style="flex:1"`):btn('btn-soft js-nxt','','🚀 开启下一阶段',`data-id="${esc(t.id)}" style="flex:1"`)));
-return`<div class="kanban-mini-card">${badges(t)}<div style="font-weight:700;font-size:14px">${esc(t.action)}</div><div class="muted-note num">进度 ${t.checkins.length}/${t.targetCount} 次 · ${t.duration}分钟 · ${fmtDays(t.days)}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${btns}</div></div>`;
-}).join('')}</div>`;
-}).join('')}</div>`;
-$$('.js-fs',main).forEach(b=>b.onclick=()=>{filterSubj=b.dataset.v;renderBoard()});
-$$('.js-fc',main).forEach(b=>b.onclick=()=>{filterCat=b.dataset.v;renderBoard()});
-$$('.js-edt',main).forEach(b=>b.onclick=()=>openForm({taskId:b.dataset.id}));
-$$('.js-act',main).forEach(b=>b.onclick=()=>{const t=byId(b.dataset.id);if(!t)return;t.status=t.checkins.length>=t.targetCount?'review':'active';commit(0);const l=calcToday(null),q=getQuota();toast(l>q?`⚠️ 已投入攻坚，注意今日负荷已达 ${l}/${q} 分钟`:'🔥 已移入「今日作战台」开始攻坚')});
-$$('.js-que',main).forEach(b=>b.onclick=()=>{const t=byId(b.dataset.id);if(!t)return;t.status='queued';commit(0);toast('📥 已移回排队待办池，释放今日额度')});
-$$('.js-brev',main).forEach(b=>b.onclick=()=>auth('进行阶段汇总验收判定',()=>openReview(b.dataset.id)));
-$$('.js-nxt',main).forEach(b=>b.onclick=()=>{const t=byId(b.dataset.id);if(t)openForm({chainFrom:t})});
+function rBd(){
+const main=$('main-content'),inF=st.tasks.filter(t=>t.status!=='completed'),sC={'全部':inF.length},cC={'全部':inF.length};
+SUBJECTS.forEach(s=>sC[s]=0);CATS.forEach(c=>cC[c]=0);
+inF.forEach(t=>{if(sC[t.subject]!=null)sC[t.subject]++;if(cC[t.category]!=null)cC[t.category]++});
+const mkP=(cls,v,c,a)=>btn(`filter-pill ${cls}${c>0?' is-lit':''}${a?' active':''}`,'',`${c>0?'<span class="ld"></span>':''}<span>${esc(v)}</span>${c>0?`<span class="lc num">${c}</span>`:''}`,`data-v="${esc(v)}"`);
+const all=st.tasks.filter(t=>(fS==='全部'||t.subject===fS)&&(fC==='全部'||t.category===fC));
+const cols=[['queued','01','排队待办池'],['active','02','正在攻坚中'],['review','03','待汇总验收']],done=all.filter(t=>t.status==='completed').sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||''));
+
+main.innerHTML=`<div class="filter-bar"><div class="fgp"><span class="fl">学科点亮：</span>${['全部'].concat(SUBJECTS).map(s=>mkP('js-fs',s,sC[s],fS===s)).join('')}</div><div class="fgp"><span class="fl">维度点亮：</span>${['全部'].concat(CATS).map(c=>mkP('js-fc',c,cC[c],fC===c)).join('')}</div></div>
+<div class="kanban-pipeline">${cols.map(([s,n,tit])=>{const items=all.filter(t=>t.status===s);return`<div class="kc"><div class="kch"><span class="cs"><span class="ci num">${n}</span><span>${tit}</span></span><span class="num">${items.length}</span></div>${!items.length?'<div class="mn" style="padding:12px 4px;text-align:center">暂无任务</div>':items.map(t=>{const btns=s==='queued'?`${bId('bp f1 js-act','投入攻坚',t.id)}${bId('bs js-edt','编辑',t.id)}`:(s==='active'?`${bId('bs js-que','移回排队',t.id)}${bId('bs f1 js-edt','编辑',t.id)}`:bId('bp f1 js-brev','汇总验收',t.id));return`<div class="kanban-mini-card">${badges(t)}<div class="b7 f14">${esc(t.action)}</div><div class="mn num">${t.checkins.length}/${t.targetCount}次 · ${t.duration}分 · ${fmtD(t.days)}</div><div class="rw">${btns}</div></div>`}).join('')}</div>`}).join('')}</div>
+${btn('ab','toggle-done-bar',`<span>最近已攻克归档 · <strong class="num">${done.length}</strong> 项</span><span>${sBD?'收起 ▲':'展开查看 ▼'}</span>`)}
+${sBD?`<div class="board-done-wrap">${!done.length?'<div class="mn">暂无已攻克任务</div>':done.map(t=>`<div class="kanban-mini-card">${badges(t,`<span class="bdu num" style="margin-left:auto">${esc(t.completedAt||'')}</span>`)}<div class="b7 f14">${esc(t.action)}</div><div class="mn num">完成 ${t.checkins.length} 次</div>${bId('bs js-nxt','开启下一阶段',t.id)}</div>`).join('')}</div>`:''}`;
+
+on('.js-fs',b=>{fS=b.dataset.v;rBd()},main);on('.js-fc',b=>{fC=b.dataset.v;rBd()},main);
+$('toggle-done-bar').onclick=()=>{sBD=!sBD;rBd()};
+on('.js-edt',b=>gp('edit','修改攻坚任务',()=>oFm({taskId:b.dataset.id})),main);
+on('.js-act',b=>gp('status','调配任务进入攻坚',()=>{const t=byId(b.dataset.id);if(!t)return;t.status=t.checkins.length>=t.targetCount?'review':'active';cm(0);const l=cTd(null),q=gQt();tt(l>q?`已投入攻坚，今日 ${l}/${q} 分`:'已移入今日作战台')}),main);
+on('.js-que',b=>gp('status','移回排队池',()=>{const t=byId(b.dataset.id);if(!t)return;t.status='queued';cm(0);tt('已移回排队池')}),main);
+on('.js-brev',b=>auth('进行阶段汇总验收',()=>oRv(b.dataset.id)),main);
+on('.js-nxt',b=>gp('create','开启下一阶段任务',()=>{const t=byId(b.dataset.id);if(t)oFm({chainFrom:t})}),main);
 }
 
-function renderMedals(){
-const main=$('main-content'),done=state.tasks.filter(t=>t.status==='completed').sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||''));
-let totCi=0,totMin=0,totMins=0;const sc={};SUBJECTS.forEach(s=>sc[s]=0);
-state.tasks.forEach(t=>{if(t.status==='completed')sc[t.subject]=(sc[t.subject]||0)+1;t.checkins.forEach(c=>{totCi++;if(c.isMinVersion)totMin++;totMins+=Number(c.actualMinutes)||0})});
+function rMd(){
+const main=$('main-content'),done=st.tasks.filter(t=>t.status==='completed').sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||''));
+let tCi=0,tMin=0,tMins=0;const sc={};SUBJECTS.forEach(s=>sc[s]=0);
+st.tasks.forEach(t=>{if(t.status==='completed')sc[t.subject]=(sc[t.subject]||0)+1;t.checkins.forEach(c=>{tCi++;if(c.isMinVersion)tMin++;tMins+=Number(c.actualMinutes)||0})});
 const maxS=Math.max(1,...SUBJECTS.map(s=>sc[s]));
-main.innerHTML=`<div class="stats-grid"><div class="stat-card"><div class="stat-value num">${done.length}</div><div class="stat-label">累计攻克薄弱点</div></div><div class="stat-card"><div class="stat-value num">${totMins}</div><div class="stat-label">累计投入专注分钟</div></div><div class="stat-card"><div class="stat-value num">${totCi}</div><div class="stat-label">累计有效打卡（含保底 ${totMin} 次）</div></div></div>
-<div class="subject-dist-card"><div style="font-weight:700;font-size:15px">七大学科已攻克分布</div><div class="dist-bars">${SUBJECTS.map(s=>`<div class="dist-item"><div style="display:flex;justify-content:space-between"><span>${s}</span><strong class="num">${sc[s]}</strong></div><div class="dist-track"><div class="dist-fill" style="width:${Math.round((sc[s]/maxS)*100)}%"></div></div></div>`).join('')}</div></div>
-${!done.length?'<div class="empty-state" style="margin-top:14px">还没有已攻克销项的任务。每次坚持完成并由家长验收通过后，都会在这里留下你的战果！</div>':`<div class="cards-grid" style="margin-top:14px">${done.map(t=>{const minC=t.checkins.filter(c=>c.isMinVersion).length,lr=t.reviews[t.reviews.length-1];return`<article class="task-card"><div class="card-top-row">${badges(t)}<span class="badge-duration num">🏅 ${esc(t.completedAt||'')}</span></div><p class="task-problem">${esc(t.problem)}</p><p class="task-action">${esc(t.action)}</p><div class="muted-note num">共打卡 ${t.checkins.length} 次（保底 ${minC} 次）</div><div class="mini-chart-wrap">${buildTrendSvg(t,{width:320,height:84})}</div>${lr?.note?`<div class="info-msg">💬 家长验收评语：${esc(lr.note)}</div>`:''}</article>`}).join('')}</div>`}`;
+main.innerHTML=`<div class="stats-grid"><div class="stat-card"><div class="sv num">${done.length}</div><div class="sl">累计攻克薄弱点</div></div><div class="stat-card"><div class="sv num">${tMins}</div><div class="sl">累计专注分钟</div></div><div class="stat-card"><div class="sv num">${tCi}</div><div class="sl">有效打卡（含保底 ${tMin} 次）</div></div></div>
+<div class="sdc"><div class="b7" style="font-size:15px">七大学科已攻克分布</div><div class="db">${SUBJECTS.map(s=>`<div class="di"><div class="ctr"><span>${s}</span><strong class="num">${sc[s]}</strong></div><div class="dt"><div class="df" style="width:${Math.round((sc[s]/maxS)*100)}%"></div></div></div>`).join('')}</div></div>
+${!done.length?'<div class="empty-state" style="margin-top:14px">还没有已攻克销项的任务，验收达标后会留在勋章墙。</div>':`<div class="cards-grid" style="margin-top:14px">${done.map(t=>{const mc=t.checkins.filter(c=>c.isMinVersion).length,lr=t.reviews[t.reviews.length-1];return`<article class="task-card"><div class="ctr">${badges(t)}<span class="bdu num">${ico('award')} ${esc(t.completedAt||'')}</span></div><p class="ta">${esc(t.action)}</p>${t.problem?`<p class="tp">${esc(t.problem)}</p>`:''}<div class="mn num">打卡 ${t.checkins.length} 次（保底 ${mc} 次）</div><div class="mcw">${svgTr(t,{w:320,h:74})}</div>${lr?.note?`<div class="im">家长评语：${esc(lr.note)}</div>`:''}<div class="cas">${bId('bs am js-nxt','开启下一阶段',t.id)}</div></article>`}).join('')}</div>`}`;
+on('.js-nxt',b=>gp('create','开启下一阶段任务',()=>{const t=byId(b.dataset.id);if(t)oFm({chainFrom:t})}),main);
 }
 
-function renderPrint(){
-const b=getWeekBounds(),list=state.tasks.filter(t=>t.status==='active'||t.status==='review');
-$('print-weekly-sheet').innerHTML=`<div class="print-header"><div><h1 class="print-title">七年级学科攻坚周计划打勾表</h1><div>周期：${b.mondayStr} 至 ${b.sundayStr} ｜ 家庭约定小目标：__________________________</div></div><div class="print-meta">上学日限额：${state.settings.weekdayQuotaMinutes} 分钟/天<br>周末限额：${state.settings.weekendQuotaMinutes} 分钟/天</div></div>
-<table class="print-table"><thead><tr><th style="width:8%">学科/维度</th><th style="width:24%">每日具体动作（含 5 分钟保底版）</th>${b.dates.map(d=>`<th style="width:8.5%">${d.label}<br>${d.md}</th>`).join('')}<th style="width:8.5%">累计进度</th></tr></thead>
-<tbody>${!list.length?'<tr><td colspan="10" style="text-align:center;padding:18px">当前暂无进行中或待验收任务</td></tr>':list.map(t=>`<tr><td><strong>${esc(t.subject)}</strong><br><span>${esc(t.category)}</span></td><td><div><strong>${esc(t.action)}</strong></div><div style="font-size:10px;color:#444;margin-top:2px">保底：${esc(t.minAction)}</div></td>${b.dates.map(d=>{if(!t.days.includes(d.dow))return'<td class="print-day-off"></td>';const ci=t.checkins.find(c=>c.date===d.dateStr);if(ci)return`<td><div class="print-day-box"><strong>${ci.isMinVersion?'⚡保底 ':'☑ '}${ci.stars!=null?`${ci.stars}★`:(ci.accuracy!=null?`${ci.accuracy}%`:'完成')}</strong></div></td>`;if(t.skippedDates.includes(d.dateStr))return'<td><div class="print-day-box">⏭ 顺延</div></td>';return`<td><div class="print-day-box"><span><span class="print-sq"></span>完成</span><span><span class="print-sq"></span>保底</span><span>${t.metricMode==='star_rating'?'星: ___':(t.metricMode==='wrong_count'?'错: ___':'对: ___')}</span></div></td>`}).join('')}<td style="text-align:center">${t.checkins.length} / ${t.targetCount} 次<br><span style="font-size:10px">${t.duration}分</span></td></tr>`).join('')}</tbody></table>
-<div class="print-footer"><strong>本周新发现薄弱点随手记（纸笔记录，周末整理进看台）：</strong><div class="print-blank-line"></div><div class="print-blank-line"></div></div>`;
-}
-
-function renderAll(){
-renderHeader();renderSunday();renderTabs();
-if(activeTab==='today')renderToday();else if(activeTab==='board')renderBoard();else renderMedals();
-renderPrint();
-}
-
-setInterval(()=>{if(unlockedUntil&&Date.now()>=unlockedUntil){unlockedUntil=0;renderHeader()}},15000);
-loadInitial().then(loaded=>{state=loaded;saveState();renderAll()});
+function rAl(){rHd();rSn();rTb();if(tab==='today')rTd();else if(tab==='board')rBd();else rMd();rPr()}
+setInterval(()=>{if(unT&&Date.now()>=unT){unT=0;rHd()}},15000);
+apLd();loadInit().then(l=>{st=l;svSt();rAl()});
 })();
 </script>
 </body>
