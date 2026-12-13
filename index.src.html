@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>七年级学科攻坚看台 · V2.4</title>
+<title>七年级学科攻坚看台 · V2.5</title>
 <link rel="icon" href="data:,">
 <style>
 :root{--bg:#F5F5F7;--rec:rgba(118,118,128,.09);--recs:#EFEFF4;--c:#fff;--bd:rgba(60,60,67,.10);--bds:rgba(60,60,67,.18);--t:#1D1D1F;--s:#6E6E73;--m:#86868B;--p:#0071E3;--ph:#0077ED;--ps:rgba(0,113,227,.09);--ok:#248A3D;--oks:#EBF7EE;--dg:#FFF2F1;--dgt:#C92A2A;--dgb:rgba(255,59,48,.22);--r:18px;--rs:12px;--sh:0 2px 12px rgba(0,0,0,.04)}
@@ -113,7 +113,7 @@ input:focus,textarea:focus{background:#fff;border-color:var(--p);box-shadow:0 0 
 #vp-rot.is-land .kc{max-height:var(--kh,520px);overflow-y:auto}#vp-rot.is-land .kanban-mini-card{padding:10px;gap:6px}.due{color:var(--dgt)}
 @media(max-width:900px){.kanban-pipeline{grid-template-columns:1fr}}
 @media(max-width:640px){.app-shell{padding:12px 12px 36px}.nav-tabs{display:flex;width:100%}.cards-grid,.fg{grid-template-columns:1fr}.timer-digits{font-size:56px}}
-@media print{@page{size:A4 landscape;margin:10mm}html,body{background:#fff!important;color:#111!important;font-size:12px!important}#vp-rot,.app-shell,.modal-backdrop,.focus-overlay,.toast{display:none!important}#print-weekly-sheet{display:block!important;width:100%;color:#111}.ptb{min-width:0}.ptb th,.pdo{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{@page{size:A4 landscape;margin:10mm}html,body{background:#fff!important;color:#111!important;font-size:12px!important}#vp-rot,.app-shell,.modal-backdrop,.focus-overlay,.toast{display:none!important}#print-weekly-sheet{display:block!important;width:100%;color:#111}.ptb{min-width:0}.ptb tr{break-inside:avoid}.ptb th,.pdo{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -422,18 +422,20 @@ const bY=(pT+ph).toFixed(1),ap=poly.length>=2?`${poly[0].split(',')[0]},${bY} ${
 return`<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:${h}px;display:block"><line x1="${pL}" y1="${bY}" x2="${w-pR}" y2="${bY}" stroke="rgba(60,60,67,0.12)"/><line x1="${pL}" y1="${thY}" x2="${w-pR}" y2="${thY}" stroke="rgba(36,138,61,0.65)" stroke-dasharray="4 3" stroke-width="1.2"/><text x="2" y="${(Number(thY)+4).toFixed(1)}" font-size="11" fill="#248A3D">${th}${u}</text>${ap?`<polygon fill="rgba(0,113,227,0.08)" points="${ap}"/>`:''}${poly.length>=2?`<polyline fill="none" stroke="#0071E3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" points="${poly.join(' ')}"/>`:''}${dots.join('')}</svg>`;
 }
 
-const gElp=()=>!foc?0:Math.floor((foc.pa?foc.eb:foc.eb+(Date.now()-foc.at))/1000),fClk=s=>`${s<0?'+':''}${p2(Math.floor(Math.abs(s)/60))}:${p2(Math.abs(s)%60)}`;
-function stFoc(){if(foc?.tm)clearInterval(foc.tm);foc=null;const e=$('focus-overlay');if(e){e.classList.add('hidden');e.innerHTML=''}}
+const FOC_LS='g7k_foc_v1',gElp=()=>!foc?0:Math.floor((foc.pa?foc.eb:foc.eb+(Date.now()-foc.at))/1000),fClk=s=>`${s<0?'+':''}${p2(Math.floor(Math.abs(s)/60))}:${p2(Math.abs(s)%60)}`;
+function svFoc(){try{if(foc)localStorage.setItem(FOC_LS,JSON.stringify({id:foc.id,tot:foc.tot,at:foc.at,pa:foc.pa,eb:foc.eb}));else localStorage.removeItem(FOC_LS)}catch(e){}}
+function stFoc(){if(foc?.tm)clearInterval(foc.tm);foc=null;svFoc();const e=$('focus-overlay');if(e){e.classList.add('hidden');e.innerHTML=''}}
 function upFoc(){if(!foc||!$('focus-digits'))return;const el=gElp(),rem=foc.tot-el,d=$('focus-digits'),l=$('focus-lbl');d.textContent=fClk(rem);d.classList.toggle('overtime',rem<0);if(l)l.textContent=rem<0?`超时 ${fClk(-rem)}（专注 ${Math.max(1,Math.round(el/60))} 分）`:`已专注 ${Math.floor(el/60)} 分 ${el%60} 秒`}
 function rFoc(){
 const t=byId(foc.id);if(!t)return stFoc();const el=$('focus-overlay');
 el.innerHTML=`<div class="focus-card">${badges(t)}<h2 style="margin:0;font-size:21px">${esc(t.action)}</h2>${t.problem?`<p class="tp">${esc(t.problem)}</p>`:''}<div id="focus-digits" class="timer-digits">${fClk(foc.tot-gElp())}</div><div id="focus-lbl" class="mn num">已专注 0 分 0 秒</div><div class="fc">${btn('bs','f-pause',ico(foc.pa?'play':'pause')+(foc.pa?' 继续':' 暂停'))}${btn('bp','f-fin',ico('check')+' 做完了，去打卡')}${btn('bg0','f-exit','返回看台')}</div></div>`;
 el.classList.remove('hidden');upFoc();
-$('f-pause').onclick=()=>{if(foc.pa){foc.at=Date.now();foc.pa=null}else{foc.eb+=Date.now()-foc.at;foc.pa=Date.now()}rFoc()};
+$('f-pause').onclick=()=>{if(foc.pa){foc.at=Date.now();foc.pa=null}else{foc.eb+=Date.now()-foc.at;foc.pa=Date.now()}svFoc();rFoc()};
 $('f-fin').onclick=()=>{const m=Math.max(1,Math.round(gElp()/60));stFoc();oCi(t.id,m)};
 $('f-exit').onclick=stFoc;
 }
-function oFc(id){const t=byId(id);if(!t)return;stFoc();foc={id,tot:t.duration*60,at:Date.now(),pa:null,eb:0,tm:null};rFoc();foc.tm=setInterval(upFoc,250)}
+function oFc(id){const t=byId(id);if(!t)return;stFoc();foc={id,tot:t.duration*60,at:Date.now(),pa:null,eb:0,tm:null};svFoc();rFoc();foc.tm=setInterval(upFoc,250)}
+function rsFoc(){try{const raw=JSON.parse(localStorage.getItem(FOC_LS)||'null');if(!raw||!raw.id||!byId(raw.id))return localStorage.removeItem(FOC_LS);if(Date.now()-(raw.pa||raw.at||0)>6*3600000)return localStorage.removeItem(FOC_LS);foc={id:raw.id,tot:+raw.tot||900,at:+raw.at||Date.now(),pa:raw.pa?+raw.pa:null,eb:+raw.eb||0,tm:null};rFoc();foc.tm=setInterval(upFoc,250)}catch(e){}}
 
 function oCi(id,mins){
 const t=byId(id);if(!t)return;
@@ -654,13 +656,18 @@ return`<div class="ph0"><div><h1 class="pt0">七年级学科攻坚周计划打�
 }
 const rPr=()=>{$('print-weekly-sheet').innerHTML=wkTbl()};
 
-function prImg(){
-const W=1754,H=1240,cv=document.createElement('canvas');cv.width=W;cv.height=H;
-const x=cv.getContext('2d'),b=wkBnd(),list=st.tasks.filter(t=>t.status==='active'||t.status==='review').slice(0,9);
+function prImgs(){
+const all=st.tasks.filter(t=>t.status==='active'||t.status==='review'),PS=9;
+const pages=[];for(let i=0;i<all.length;i+=PS)pages.push(all.slice(i,i+PS));
+if(!pages.length)pages.push([]);
+const W=1754,H=1240,b=wkBnd(),M=56,TW=W-M*2,cs=[130,370,136,136,136,136,136,136,136,130];
+return pages.map((list,pi)=>{
+const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
 const F=(s,c,w='')=>{x.font=`${w?w+' ':''}${s}px sans-serif`;x.fillStyle=c},T=(s,a,b0,al='left')=>{x.textAlign=al;x.fillText(s,a,b0)},R=(a,b0,w,h,f)=>{if(f){x.fillStyle=f;x.fillRect(a,b0,w,h)}else x.strokeRect(a,b0,w,h)},L=(a,b0,c,d)=>{x.beginPath();x.moveTo(a,b0);x.lineTo(c,d);x.stroke()};
 const wrap=(s,px,py,mw,lh,ml)=>{let ln='',ls=[];for(const c of S(s)){if(x.measureText(ln+c).width>mw&&ln){ls.push(ln);ln=c;if(ls.length>=ml)break}else ln+=c}if(ln&&ls.length<ml)ls.push(ln);ls.forEach((v,i)=>T(v,px,py+i*lh))};
-R(0,0,W,H,'#fff');const M=56,TW=W-M*2,cs=[130,370,136,136,136,136,136,136,136,130];
-F(34,'#1D1D1F','bold');T('七年级学科攻坚周计划打勾表',M,74);F(20,'#444');T(`周期：${b.mondayStr} 至 ${b.sundayStr}  ｜  小目标：${SS().weeklyGoal||'________________'}`,M,112);T(`上学日：${SS().weekdayQuotaMinutes}分 ｜ 周末：${SS().weekendQuotaMinutes}分`,W-M,112,'right');
+const pgTag=pages.length>1?`（第 ${pi+1}/${pages.length} 页）`:'';
+R(0,0,W,H,'#fff');
+F(34,'#1D1D1F','bold');T('七年级学科攻坚周计划打勾表'+pgTag,M,74);F(20,'#444');T(`周期：${b.mondayStr} 至 ${b.sundayStr}  ｜  小目标：${SS().weeklyGoal||'________________'}`,M,112);T(`上学日：${SS().weekdayQuotaMinutes}分 ｜ 周末：${SS().weekendQuotaMinutes}分`,W-M,112,'right');
 x.strokeStyle='#1D1D1F';x.lineWidth=3;L(M,130,W-M,130);let y=150,hh=64,cx=M;R(M,y,TW,hh,'#F2F2F7');x.strokeStyle='#333';x.lineWidth=1.5;R(M,y,TW,hh);
 ['学科','每日任务',...b.dates.map(d=>`${d.label}\n${d.md}`),'进度'].forEach((h,i)=>{if(i>0)L(cx,y,cx,y+hh);const ps=h.split('\n');F(18,'#1D1D1F','bold');if(ps.length>1){T(ps[0],cx+cs[i]/2,y+26,'center');F(16,'#6E6E73');T(ps[1],cx+cs[i]/2,y+50,'center')}else T(ps[0],cx+cs[i]/2,y+39,'center');cx+=cs[i]});
 y+=hh;const rh=Math.max(82,Math.min(112,Math.floor((1040-y)/Math.max(1,list.length))));
@@ -668,31 +675,55 @@ if(!list.length){R(M,y,TW,90);F(20,'#6E6E73');T('暂无进行中任务',M+TW/2,y
 else list.forEach(t=>{x.strokeStyle='#444';x.lineWidth=1.2;R(M,y,TW,rh);let px=M;cs.forEach((cw,i)=>{if(i>0)L(px,y,px,y+rh);if(i===0){F(19,'#1D1D1F','bold');T(t.subject,px+14,y+34);F(16,'#6E6E73');T(t.category,px+14,y+60)}else if(i===1){F(18,'#1D1D1F','bold');wrap(t.action,px+12,y+28,cw-24,24,2);F(15,'#6E6E73');wrap(`${t.duration}分 · ${t.criteria}`,px+12,y+rh-18,cw-24,18,1)}else if(i>=2&&i<=8){const c=cSt(t,b.dates[i-2]);if(c.off){R(px+1,y+1,cw-2,rh-2,'#EFEFF4');x.strokeStyle='#D1D1D6';x.lineWidth=1;for(let k=-rh;k<cw;k+=16)L(px+Math.max(0,k),y+Math.max(0,-k),px+Math.min(cw,k+rh),y+Math.min(rh,cw-k));x.strokeStyle='#444';x.lineWidth=1.2}else if(c.txt){F(18,c.mut?'#6E6E73':'#1D1D1F',c.mut?'':'bold');T(c.txt,px+cw/2,y+rh/2+6,'center')}else{x.strokeStyle='#222';x.lineWidth=1.5;R(px+14,y+18,14,14);F(15,'#1D1D1F');T('完成',px+34,y+30);F(15,'#6E6E73');T(c.hint,px+14,y+62)}}else{F(18,'#1D1D1F','bold');T(`${t.checkins.length}/${t.targetCount}`,px+cw/2,y+38,'center');F(15,'#6E6E73');T(`${t.duration}分`,px+cw/2,y+62,'center')}px+=cw});y+=rh});
 const fy=Math.max(y+16,H-170);x.strokeStyle='#444';x.lineWidth=1.2;R(M,fy,TW,118);F(18,'#1D1D1F','bold');T('本周新发现薄弱点随手记：',M+14,fy+30);x.strokeStyle='#999';x.setLineDash([6,6]);L(M+14,fy+66,W-M-14,fy+66);L(M+14,fy+100,W-M-14,fy+100);x.setLineDash([]);
 return cv.toDataURL('image/png');
+});
 }
 
 function oPr(){
+const cnt=st.tasks.filter(t=>t.status==='active'||t.status==='review').length;
 oMd({
 t:'本周 A4 计划打勾单（预览与微信打印）',w:true,
-b:`${fld('家庭小目标（印在表头）','pr-goal',inp('pr-goal','text',SS().weeklyGoal||'','placeholder="如：计算全对、早睡前完成"'))}<div class="rw">${btn('bp','pr-img',ico('save')+' 生成高清图片 · 微信长按打印')}${btn('bs','pr-sys',ico('print')+' 系统打印')}</div><div id="pr-img-wrap" class="hide"><div class="im mb6">微信内<strong>长按图片 → 发送给朋友 / 保存</strong>即可打印。</div><img id="pr-out-img" alt="周计划表" class="primg"></div><div class="ppw" id="pr-preview">${wkTbl()}</div>`,
+b:`${fld('家庭小目标（印在表头）','pr-goal',inp('pr-goal','text',SS().weeklyGoal||'','placeholder="如：计算全对、早睡前完成"'))}<div class="rw">${btn('bp','pr-img',ico('save')+(cnt>9?` 生成高清图片（自动分 ${Math.ceil(cnt/9)} 页）`:' 生成高清图片 · 微信长按打印'))}${btn('bs','pr-sys',ico('print')+' 系统打印')}</div><div id="pr-img-wrap" class="hide"><div id="pr-img-tip" class="im mb6"></div><div id="pr-imgs-box" class="pl0"></div></div><div class="ppw" id="pr-preview">${wkTbl()}</div>`,
 f:btn('bs','pr-close','关闭'),
-om:()=>{$('pr-close').onclick=cMd;$('pr-goal').oninput=()=>{SS().weeklyGoal=$('pr-goal').value;svSt();rPr();$('pr-preview').innerHTML=wkTbl()};$('pr-img').onclick=()=>{$('pr-out-img').src=prImg();$('pr-img-wrap').classList.remove('hide');tt('高清周单已生成')};$('pr-sys').onclick=()=>{rPr();window.print()}}
+om:()=>{$('pr-close').onclick=cMd;$('pr-goal').oninput=()=>{SS().weeklyGoal=$('pr-goal').value;svSt();rPr();$('pr-preview').innerHTML=wkTbl()};$('pr-img').onclick=()=>{const imgs=prImgs();$('pr-img-tip').innerHTML=imgs.length>1?`共 ${cnt} 项进行中任务，已自动分为 <strong>${imgs.length} 页 A4</strong>。微信内依次<strong>长按每张图片 → 发送给朋友 / 保存</strong>打印。`:'微信内<strong>长按图片 → 发送给朋友 / 保存</strong>即可打印。';$('pr-imgs-box').innerHTML=imgs.map((src,i)=>`${imgs.length>1?`<div class="fl">第 ${i+1} / ${imgs.length} 页</div>`:''}<img src="${src}" alt="周计划表第${i+1}页" class="primg">`).join('');$('pr-img-wrap').classList.remove('hide');tt(imgs.length>1?`已生成 ${imgs.length} 页高清周单`:'高清周单已生成')};$('pr-sys').onclick=()=>{rPr();window.print()}}
+});
+}
+
+function oTools(){
+const unl=isU(),hP=!!SS()?.parentPinHash,ps=SS().isGlobalPaused,sp=syPillInfo();
+const row=(id,ic,t,sub,tag='')=>btn('pr0'+(tag==='on'?' on':''),id,`<span class="row" style="gap:10px">${ico(ic)}<span><span>${t}</span>${sub?`<div class="mn f12" style="font-weight:400">${sub}</div>`:''}</span></span>${tag&&tag!=='on'?`<span class="pp">${tag}</span>`:''}`);
+oMd({
+t:'更多工具与家长管理',
+b:`<div class="pl0">
+${row('tl-print','print','本周 A4 计划打勾单','预览、生成高清图片或系统打印')}
+${row('tl-backup',syK?'cloud':'save','云同步与数据备份',syK?'专属同步链接 · 14天云端时光机 · JSON':'开启微信收藏自动云备份或本地导出',sp?sp.txt:'')}
+${row('tl-set','gear','家长设置','每日限额 · 孩子免密权限 · 修改 PIN',hP&&!unl?'需PIN':'')}
+${row('tl-pause',ps?'play':'pause',ps?'恢复日常打卡':'暂停冻结模式',ps?`当前已冻结：${esc(SS().pauseReason||'休整中')}`:'考试周或假期一键冻结日常卡片',ps?'已暂停':'')}
+${row('tl-auth',unl?'unlock':'lock',unl?'退出管理态（立即锁定）':(hP?'家长解锁管理态':'设置 4 位家长 PIN'),unl?'当前已解锁，5 分钟内免密操作':'开启孩子/家长分权管理',unl?'已解锁':'')}
+</div>`,
+f:btn('bs','tl-close','关闭'),
+om:()=>{
+$('tl-close').onclick=cMd;
+$('tl-print').onclick=()=>{cMd();oPr()};
+$('tl-backup').onclick=()=>{cMd();oBk()};
+$('tl-set').onclick=()=>{cMd();auth('限额与孩子权限',oSt)};
+$('tl-pause').onclick=()=>{cMd();auth(ps?'恢复打卡':'开启暂停',oPs)};
+$('tl-auth').onclick=()=>{cMd();if(isU()){unT=0;rAl();tt('已锁定权限')}else auth('解锁管理态',()=>rAl())};
+}
 });
 }
 
 const cTd=ex=>{const t0=tdStr(),dow=new Date().getDay();return st.tasks.reduce((s,t)=>(t.id!==ex&&t.status==='active'&&t.days.includes(dow)&&!t.skippedDates.includes(t0))?s+(Number(t.duration)||0):s,0)};
 
 function rHd(){
-const now=new Date(),dow=now.getDay(),wkd=dow===0||dow===6,q=gQt(now),ld=cTd(null),pct=Math.min(100,Math.round((ld/Math.max(1,q))*100)),over=!SS().isGlobalPaused&&ld>q,unl=isU(),hP=!!SS()?.parentPinHash,hNR=!!window.AndroidBridge?.toggleOrientation,sp=syPillInfo();
+const now=new Date(),dow=now.getDay(),wkd=dow===0||dow===6,q=gQt(now),ld=cTd(null),pct=Math.min(100,Math.round((ld/Math.max(1,q))*100)),over=!SS().isGlobalPaused&&ld>q,unl=isU(),hNR=!!window.AndroidBridge?.toggleOrientation,sp=syPillInfo();
 $('top-header').innerHTML=`<div class="row"><h1 class="bt">七年级学科攻坚看台</h1><span class="dc num">${now.getMonth()+1}月${now.getDate()}日 ${WDAYS.find(w=>w.dow===dow).f} · ${wkd?'周末档':'上学日档'}</span>${sp?btn(`sy-pill${sp.cls?' '+sp.cls:''}`,'hdr-sync',`<span class="sy-dot"></span><span>${sp.txt}</span>`,'aria-label="云同步状态"'):''}</div>
 <div class="qb"><div class="qm num${over?' over':''}"><span>${SS().isGlobalPaused?'已冻结负荷':(over?'今日超限额':'今日负荷')}</span><span>${ld} / ${q} 分</span></div><div class="qt"><div class="qf${SS().isGlobalPaused?' paused':(over?' over':'')}" style="width:${pct}%"></div></div></div>
-<div class="ha">${btn(ldM?'bk':'bs','hdr-land',ico('rotate')+(ldM?' 竖屏':' 横屏'))}${ldM&&!hNR?btn('bs','hdr-flip',ico('flip')+' 翻转'):''}${btn('bs','hdr-print',ico('print')+' 周计划单')}${btn('bs','hdr-backup',ico(syK?'cloud':'save')+(syK?' 云备份':' 备份'))}${btn('bs','hdr-set',ico('gear')+' 设置')}${btn(unl?'bk':'bs','hdr-auth',ico(unl?'unlock':'lock')+(unl?' 管理态（点击立即锁定）':(hP?' 家长解锁':' 设家长PIN')))}${btn(SS().isGlobalPaused?'bk':'bs','hdr-pause',ico(SS().isGlobalPaused?'play':'pause')+(SS().isGlobalPaused?' 恢复':' 暂停'))}${btn('bp','hdr-new',ico('plus')+' 新建任务')}</div>`;
+<div class="ha">${btn(ldM?'bk':'bs','hdr-land',ico('rotate')+(ldM?' 竖屏':' 横屏'))}${ldM&&!hNR?btn('bs','hdr-flip',ico('flip')+' 翻转'):''}${btn('bp','hdr-new',ico('plus')+' 新建任务')}${btn(unl||SS().isGlobalPaused?'bk':'bs','hdr-tools',ico(unl?'unlock':'more')+(unl?' 管理态':(SS().isGlobalPaused?' 已暂停':' 更多')))}</div>`;
 if($('hdr-sync'))$('hdr-sync').onclick=()=>{if(syK)sySync(true);else oBk()};
 $('hdr-land').onclick=()=>{if(hNR)window.AndroidBridge.toggleOrientation();else{ldM=ldM?0:1;apLd();rAl()}};
 if($('hdr-flip'))$('hdr-flip').onclick=()=>{ldM=ldM===1?-1:1;apLd();if(tab==='board')rBd()};
-$('hdr-print').onclick=oPr;$('hdr-backup').onclick=oBk;$('hdr-set').onclick=()=>auth('限额与孩子权限',oSt);
-$('hdr-pause').onclick=()=>auth(SS().isGlobalPaused?'恢复打卡':'开启暂停',oPs);
-$('hdr-auth').onclick=()=>{if(isU()){unT=0;rAl();tt('已锁定权限')}else auth('解锁管理态',()=>rAl())};
 $('hdr-new').onclick=()=>gp('create','新建攻坚任务',()=>oFm());
+$('hdr-tools').onclick=oTools;
 }
 
 function rSn(){const sl=$('sunday-banner-slot'),now=new Date(),t0=tdStr(now);if(now.getDay()!==0||SS().lastBackupDate===t0||SS().dismissedSundayBackupFor===t0||(syK&&sySt==='ok')){sl.innerHTML='';return}sl.innerHTML=`<div class="sunday-banner sb"><div><strong>周日提醒</strong>：${syK?'云同步暂未完成，建议点右上角同步或导出备份。':'建议开启云同步或复制本周学习备份发微信保存！'}</div><div class="sunday-banner-actions">${btn('bp','sun-now',syK?'云备份':'立即备份')}${btn('bs','sun-later','稍后')}</div></div>`;$('sun-now').onclick=oBk;$('sun-later').onclick=()=>{SS().dismissedSundayBackupFor=t0;svSt();rSn()}}
@@ -774,7 +805,7 @@ function rAl(){rHd();rSn();rTb();if(tab==='today')rTd();else if(tab==='board')rB
 setInterval(()=>{if(unT&&Date.now()>=unT){unT=0;rHd()}},15000);
 window.addEventListener('online',()=>{if(syK)sySync()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syK)sySync()});
-syInitKey();apLd();tSc();loadInit().then(l=>{st=l;svLoc();rAl();if(syK)sySync()});
+syInitKey();apLd();tSc();loadInit().then(l=>{st=l;svLoc();rAl();rsFoc();if(syK)sySync()});
 })();
 </script>
 </body>
