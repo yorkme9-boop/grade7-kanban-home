@@ -785,9 +785,12 @@ on('.js-edt',b=>gp('edit','修改攻坚任务',()=>oFm({taskId:b.dataset.id})),m
 }
 
 function rBd(){
-const main=$('main-content'),inF=st.tasks.filter(t=>t.status!=='completed'),sC={'全部':inF.length},cC={'全部':inF.length};
+const main=$('main-content'),inF=st.tasks.filter(t=>t.status!=='completed');
+const byC=inF.filter(t=>fC==='全部'||t.category===fC),byS=inF.filter(t=>fS==='全部'||t.subject===fS);
+const sC={'全部':byC.length},cC={'全部':byS.length};
 SUBJECTS.forEach(s=>sC[s]=0);CATS.forEach(c=>cC[c]=0);
-inF.forEach(t=>{if(sC[t.subject]!=null)sC[t.subject]++;if(cC[t.category]!=null)cC[t.category]++});
+byC.forEach(t=>{if(sC[t.subject]!=null)sC[t.subject]++});
+byS.forEach(t=>{if(cC[t.category]!=null)cC[t.category]++});
 const mkP=(cls,v,c,a)=>btn(`filter-pill ${cls}${c>0?' is-lit':''}${a?' active':''}`,'',`${c>0?'<span class="ld"></span>':''}<span>${esc(v)}</span>${c>0?`<span class="lc num">${c}</span>`:''}`,`data-v="${esc(v)}"`);
 const all=st.tasks.filter(t=>(fS==='全部'||t.subject===fS)&&(fC==='全部'||t.category===fC));
 const cols=[['queued','01','排队待办池'],['active','02','正在攻坚中'],['review','03','待汇总验收']],done=all.filter(t=>t.status==='completed').sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||''));
@@ -797,7 +800,8 @@ main.innerHTML=`<div class="filter-bar"><div class="fgp"><span class="fl">学科
 ${btn('ab','toggle-done-bar',`<span>最近已攻克归档 · <strong class="num">${done.length}</strong> 项</span><span>${sBD?'收起 ▲':'展开查看 ▼'}</span>`)}
 ${sBD?`<div class="board-done-wrap">${!done.length?'<div class="mn">暂无已攻克任务</div>':done.map(t=>`<div class="kanban-mini-card">${badges(t,`<span class="bdu num" style="margin-left:auto">${esc(t.completedAt||'')}</span>`)}<div class="b7 f14">${esc(t.action)}</div><div class="mn num">完成 ${t.checkins.length} 次</div>${bId('bs js-nxt','开启下一阶段',t.id)}</div>`).join('')}</div>`:''}`;
 
-on('.js-fs',b=>{fS=b.dataset.v;rBd()},main);on('.js-fc',b=>{fC=b.dataset.v;rBd()},main);
+on('.js-fs',b=>{const v=b.dataset.v;if(v===fS&&v!=='全部')fS='全部';else{fS=v;if(v!=='全部'&&fC!=='全部'&&!inF.some(t=>t.subject===v&&t.category===fC))fC='全部'}rBd()},main);
+on('.js-fc',b=>{const v=b.dataset.v;if(v===fC&&v!=='全部')fC='全部';else{fC=v;if(v!=='全部'&&fS!=='全部'&&!inF.some(t=>t.category===v&&t.subject===fS))fS='全部'}rBd()},main);
 $('toggle-done-bar').onclick=()=>{sBD=!sBD;rBd()};
 on('.js-edt',b=>gp('edit','修改攻坚任务',()=>oFm({taskId:b.dataset.id})),main);
 on('.js-act',b=>gp('status','调配任务进入攻坚',()=>{const t=byId(b.dataset.id);if(!t)return;t.status=t.checkins.length>=t.targetCount?'review':'active';t.updatedAt=Date.now();cm(0);const l=cTd(null),q=gQt();tt(l>q?`已投入攻坚，今日 ${l}/${q} 分`:'已移入今日作战台')}),main);
