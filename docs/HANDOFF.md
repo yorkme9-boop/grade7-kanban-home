@@ -11,10 +11,9 @@
 - `index.src.html` 源码
 - `index.html` 构建产物（`node scripts/build.js`）
 - `functions/api/sync.js` 云同步后端接口（需绑定 KV：`KANBAN_SYNC`）
-- `scripts/build.js` 构建脚本
+- `scripts/build.js` 构建脚本；`scripts/deploy-cf.js` CF Pages 一键部署脚本
 - `grade7-study-kanban-v2.apk`
 - `index-eink.html` V2.0.4
 ## 待解
-- Cloudflare Pages 绑定 KV 命名空间 `KANBAN_SYNC`（创建 KV 后绑定即可生效）
 - 横屏触滑缺真机验证
 - 墨水屏未同步
