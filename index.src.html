@@ -3,10 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>七年级学科攻坚看台 · V2.3</title>
+<title>七年级学科攻坚看台 · V2.4</title>
 <link rel="icon" href="data:,">
 <style>
 :root{--bg:#F5F5F7;--rec:rgba(118,118,128,.09);--recs:#EFEFF4;--c:#fff;--bd:rgba(60,60,67,.10);--bds:rgba(60,60,67,.18);--t:#1D1D1F;--s:#6E6E73;--m:#86868B;--p:#0071E3;--ph:#0077ED;--ps:rgba(0,113,227,.09);--ok:#248A3D;--oks:#EBF7EE;--dg:#FFF2F1;--dgt:#C92A2A;--dgb:rgba(255,59,48,.22);--r:18px;--rs:12px;--sh:0 2px 12px rgba(0,0,0,.04)}
+.sy-pill{min-height:30px;min-width:auto;padding:3px 10px;border-radius:999px;font-size:12px;background:var(--rec);color:var(--s);gap:5px}
+.sy-pill.ok{background:var(--oks);color:var(--ok)}.sy-pill.err{background:var(--dg);color:var(--dgt)}.sy-pill.busy{background:var(--ps);color:var(--p)}
+.sy-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--t);font:15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
 .num,.timer-digits{font-variant-numeric:tabular-nums}.hide,.modal-backdrop.hidden,.focus-overlay.hidden,.toast.hidden{display:none}
@@ -142,7 +145,8 @@ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17
 lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',unlock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.3-2.3"/>',
 plus:'<path d="M12 5v14M5 12h14"/>',pause:'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
 up:'<polyline points="18 15 12 9 6 15"/>',down:'<polyline points="6 9 12 15 18 9"/>',reset:'<polyline points="1 4 1 10 7 10"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/>',
-award:'<circle cx="12" cy="8" r="6"/><path d="M15.5 13.9L17 22l-5-3-5 3 1.5-8.1"/>'
+award:'<circle cx="12" cy="8" r="6"/><path d="M15.5 13.9L17 22l-5-3-5 3 1.5-8.1"/>',
+cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>'
 };
 const ico=n=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
 const RM={
@@ -157,8 +161,10 @@ const RM={
 };
 const SM=Object.fromEntries(Object.entries(RM).map(([k,[ts,ps]])=>[k,{ts:ts.map(s=>{const x=s.split('|');return{n:x[0],u:x[1],m:MODES[+x[2]],dt:+x[3],dr:+x[4],th:+x[5],cr:x[6]}}),ps:ps.map(s=>{const x=s.split('|');return{c:CATS[+x[0]],ti:+x[1],t:x[2],p:x[3],ds:[...x[4]].map(Number),tg:+x[5]}})}]));
 const DP={create:true,edit:false,delete:false,status:true,skip:true,freeSkips:2};
+const SY_K_LS='g7k_sync_key_v1',SY_M_LS='g7k_sync_meta_v1',SY_API='/api/sync',SY_OK=/^[A-Za-z0-9_-]{12,128}$/,SY_NET=/^https?:$/.test(location.protocol);
 
-let st=null,tab='today',fS='全部',fC='全部',unT=0,foc=null,clMd=null,tmT=null,ldM=0,sBD=false;
+let st=null,tab='today',fS='全部',fC='全部',unT=0,foc=null,clMd=null,tmT=null,ldM=0,sBD=false,locFresh=false;
+let syK='',syM={rev:0,updatedAt:'',dirty:false,clientId:''},sySt='off',syT=null,syBusy=false;
 try{ldM=Number(sessionStorage.getItem('g7k_land'))||0}catch(e){}
 const $=id=>document.getElementById(id),$$=(s,r=document)=>r.querySelectorAll(s),on=(s,fn,r=document)=>$$(s,r).forEach(b=>b.onclick=()=>fn(b));
 const V=(i,v)=>v===undefined?$(i).value.trim():($(i).value=v),S=(v,f='')=>String(v??f),SS=()=>st.settings;
@@ -201,14 +207,151 @@ const badges=(t,ex='')=>`<div class="row"><span class="b bsj">${esc(t.subject)}<
 const gp=(k,l,fn)=>{if(isU()||SS().childPerms?.[k])return fn();auth(l,fn)};
 
 function idbOp(m,fn){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('No IDB'));const req=indexedDB.open(DB_N,1);req.onupgradeneeded=e=>{if(!e.target.result.objectStoreNames.contains(ST_N))e.target.result.createObjectStore(ST_N)};req.onerror=()=>rej(req.error);req.onsuccess=e=>{const r=fn(e.target.result.transaction(ST_N,m).objectStore(ST_N));r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}})}
-function svSt(){if(!st)return;try{localStorage.setItem(LS_K,JSON.stringify(st))}catch(e){}idbOp('readwrite',s=>s.put(st,DB_K)).catch(()=>{})}
+function svLoc(){if(!st)return;try{localStorage.setItem(LS_K,JSON.stringify(st))}catch(e){}idbOp('readwrite',s=>s.put(st,DB_K)).catch(()=>{})}
+function svSyM(){try{localStorage.setItem(SY_M_LS,JSON.stringify(syM))}catch(e){}}
+function genSyK(){const a=new Uint8Array(18);if(window.crypto?.getRandomValues)crypto.getRandomValues(a);else for(let i=0;i<a.length;i++)a[i]=Math.floor(Math.random()*256);const cs='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';return Array.from(a,b=>cs[b%cs.length]).join('')}
+function syInitKey(){
+  let uk='';try{uk=(new URLSearchParams(location.search).get('k')||'').trim()}catch(e){}
+  let lk='';try{lk=(localStorage.getItem(SY_K_LS)||'').trim()}catch(e){}
+  syK=SY_OK.test(uk)?uk:(SY_OK.test(lk)?lk:'');
+  if(SY_OK.test(uk)){try{localStorage.setItem(SY_K_LS,uk)}catch(e){}}
+  try{const m=JSON.parse(localStorage.getItem(SY_M_LS)||'null');if(m&&typeof m==='object'&&m.k===syK)syM=Object.assign({rev:0,updatedAt:'',dirty:false,clientId:'',k:syK},m);else syM={rev:0,updatedAt:'',dirty:false,clientId:m?.clientId||('d_'+genSyK().slice(0,10)),k:syK}}catch(e){syM={rev:0,updatedAt:'',dirty:false,clientId:'d_'+genSyK().slice(0,10),k:syK}}
+  if(!syM.clientId)syM.clientId='d_'+genSyK().slice(0,10);
+  sySt=syK&&SY_NET?'idle':'off';
+}
+function syUrl(k=syK){return k?`${location.origin}${location.pathname}?k=${encodeURIComponent(k)}`:''}
+function setSyK(k,keepUrl=true){
+  syK=SY_OK.test(k)?k:'';
+  try{if(syK)localStorage.setItem(SY_K_LS,syK);else localStorage.removeItem(SY_K_LS)}catch(e){}
+  syM={rev:0,updatedAt:'',dirty:false,clientId:syM.clientId||('d_'+genSyK().slice(0,10)),k:syK};svSyM();
+  if(keepUrl&&SY_NET){try{history.replaceState(null,'',syK?`${location.pathname}?k=${encodeURIComponent(syK)}`:location.pathname)}catch(e){}}
+  sySt=syK&&SY_NET?'idle':'off';rSyPill();
+}
+function isPureDemo(s){if(!s||!Array.isArray(s.tasks)||!s.tasks.length)return false;const allD=s.tasks.every(t=>S(t.id).startsWith('task_demo_'));const ciN=s.tasks.reduce((a,t)=>a+(t.checkins?.length||0),0);return allD&&!s.settings?.parentPinHash&&ciN<=5}
+function svSt(o={}){
+  if(!st)return;
+  if(st.settings)st.settings.settingsUpdatedAt=Date.now();
+  svLoc();
+  if(!o.fromSync){locFresh=false;if(syK&&SY_NET){syM.dirty=true;svSyM();clearTimeout(syT);syT=setTimeout(()=>syPush(),1500);if(sySt==='ok')sySt='pending';rSyPill()}}
+}
+function syPillInfo(){
+  if(!SY_NET)return null;
+  if(!syK)return{cls:'',txt:'未开云同步'};
+  if(sySt==='busy')return{cls:'busy',txt:'同步中…'};
+  if(sySt==='ok'){const tm=syM.updatedAt?new Date(syM.updatedAt):null;const hm=tm&&!isNaN(tm)?` ${p2(tm.getHours())}:${p2(tm.getMinutes())}`:'';return{cls:'ok',txt:'云同步'+hm}}
+  if(sySt==='pending')return{cls:'busy',txt:'待同步'};
+  if(sySt==='offline')return{cls:'',txt:'离线缓存'};
+  if(sySt==='nobind')return{cls:'err',txt:'云端未绑定'};
+  if(sySt==='err')return{cls:'err',txt:'同步重试'};
+  return{cls:'',txt:'云同步'};
+}
+function rSyPill(){const el=$('hdr-sync'),p=syPillInfo();if(!el||!p)return;el.className=`sy-pill${p.cls?' '+p.cls:''}`;el.innerHTML=`<span class="sy-dot"></span><span>${p.txt}</span>`}
+
+function mergeSt(remRaw,locRaw){
+  const rem=migrate(remRaw),loc=migrate(locRaw),cut=Date.now()-60*86400000;
+  const del={};
+  [rem.settings.deletedIds||{},loc.settings.deletedIds||{}].forEach(m=>Object.entries(m).forEach(([id,ts])=>{const n=+ts||0;if(n>cut)del[id]=Math.max(del[id]||0,n)}));
+  const rm=new Map(rem.tasks.map(t=>[t.id,t])),lm=new Map(loc.tasks.map(t=>[t.id,t])),ids=[...new Set([...loc.tasks.map(t=>t.id),...rem.tasks.map(t=>t.id)])];
+  const tasks=[];
+  ids.forEach(id=>{
+    const a=rm.get(id),b=lm.get(id),dTs=del[id]||0;
+    const latestTs=Math.max(a?.updatedAt||0,b?.updatedAt||0);
+    if(dTs&&dTs>=latestTs)return;
+    if(!a){tasks.push(b);return}
+    if(!b){tasks.push(a);return}
+    const base=(b.updatedAt||0)>=(a.updatedAt||0)?{...b}:{...a};
+    const cmMap=new Map();
+    a.checkins.forEach(c=>cmMap.set(c.date,c));
+    b.checkins.forEach(c=>{const ex=cmMap.get(c.date);if(!ex||(b.updatedAt||0)>=(a.updatedAt||0))cmMap.set(c.date,c)});
+    base.checkins=[...cmMap.values()].sort((x,y)=>x.date.localeCompare(y.date));
+    const rvKey=r=>`${r.date}|${r.passed?1:0}|${r.addedCount||0}|${r.score??''}|${r.note||''}`,rvSeen=new Set(),rvs=[];
+    [...a.reviews,...b.reviews].forEach(r=>{const k=rvKey(r);if(!rvSeen.has(k)){rvSeen.add(k);rvs.push(r)}});
+    base.reviews=rvs;
+    const ciDates=new Set(base.checkins.map(c=>c.date));
+    base.skippedDates=[...new Set([...a.skippedDates,...b.skippedDates])].filter(d=>!ciDates.has(d));
+    if(base.status==='active'&&base.checkins.length>=base.targetCount)base.status='review';
+    base.updatedAt=latestTs;
+    tasks.push(base);
+  });
+  const sA=rem.settings,sB=loc.settings,baseS=(sB.settingsUpdatedAt||0)>=(sA.settingsUpdatedAt||0)?{...sB}:{...sA};
+  baseS.parentPinHash=sB.parentPinHash||sA.parentPinHash||'';
+  const skSeen=new Set(),ws=[];
+  [...(sA.weeklySkips||[]),...(sB.weeklySkips||[])].forEach(x=>{const k=`${x.date}|${x.taskId}`;if(!skSeen.has(k)){skSeen.add(k);ws.push(x)}});
+  baseS.weeklySkips=ws;
+  baseS.whyTags=[...new Set([...(sB.whyTags||[]),...(sA.whyTags||[])])].slice(0,6);
+  baseS.deletedIds=del;
+  baseS.settingsUpdatedAt=Math.max(sA.settingsUpdatedAt||0,sB.settingsUpdatedAt||0,Date.now());
+  return migrate({schemaVersion:3,settings:baseS,tasks});
+}
+
+async function syFetch(path,opt={}){
+  const h=Object.assign({'X-Sync-Key':syK},opt.headers||{});
+  const res=await fetch(SY_API+path,Object.assign({},opt,{headers:h}));
+  let data=null;try{data=await res.json()}catch(e){}
+  return{status:res.status,ok:res.ok,data};
+}
+
+async function syPush(force=false,retry=true){
+  if(!syK||!SY_NET||!st)return false;
+  if(!force&&(locFresh||isPureDemo(st))&&syM.rev===0&&!syM.dirty)return false;
+  if(navigator.onLine===false){sySt='offline';rSyPill();return false}
+  sySt='busy';rSyPill();
+  try{
+    const r=await syFetch('',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({baseRev:syM.rev||0,clientId:syM.clientId,state:st,force,date:tdStr()})});
+    if(r.ok&&r.data?.ok){
+      syM.rev=r.data.rev;syM.updatedAt=r.data.updatedAt;syM.dirty=false;svSyM();
+      sySt='ok';rSyPill();rSn();return true;
+    }
+    if(r.status===409&&r.data?.conflict&&r.data.state){
+      st=mergeSt(r.data.state,st);syM.rev=r.data.rev;svLoc();svSyM();rAl();
+      if(retry)return await syPush(false,false);
+    }
+    if(r.status===503&&r.data?.error==='kv_not_bound'){sySt='nobind';rSyPill();return false}
+    sySt='err';rSyPill();return false;
+  }catch(e){sySt=navigator.onLine===false?'offline':'err';rSyPill();return false}
+}
+
+async function sySync(manual=false){
+  if(!syK||!SY_NET||!st||syBusy)return;
+  if(navigator.onLine===false){sySt='offline';rSyPill();if(manual)tt('当前离线，联网后自动同步');return}
+  syBusy=true;sySt='busy';rSyPill();
+  try{
+    const r=await syFetch('');
+    if(r.status===503&&r.data?.error==='kv_not_bound'){sySt='nobind';rSyPill();if(manual)tt('云端 KV 尚未绑定');return}
+    if(!r.ok||!r.data?.ok){sySt='err';rSyPill();if(manual)tt('同步失败，请稍后重试');return}
+    if(r.data.exists&&r.data.state){
+      const cRev=r.data.rev||1,cUp=r.data.updatedAt||'';
+      if(locFresh||isPureDemo(st)||(!syM.dirty&&cRev!==syM.rev)){
+        const wasFresh=locFresh||isPureDemo(st);
+        st=migrate(r.data.state);locFresh=false;
+        syM.rev=cRev;syM.updatedAt=cUp;syM.dirty=false;svLoc();svSyM();
+        sySt='ok';rAl();
+        if(wasFresh)tt('已从云端恢复最新进度');else if(manual)tt('已拉取云端最新数据');
+      }else if(syM.dirty){
+        if(cRev>syM.rev){st=mergeSt(r.data.state,st);syM.rev=cRev;svLoc();svSyM();rAl()}
+        const ok=await syPush();if(manual)tt(ok?'已双向同步完成':'同步重试中');
+      }else{
+        syM.updatedAt=cUp||syM.updatedAt;svSyM();sySt='ok';rSyPill();rSn();
+        if(manual)tt('云端已是最新');
+      }
+    }else{
+      if(!locFresh&&!isPureDemo(st)){
+        syM.rev=0;const ok=await syPush(true);
+        if(ok)tt('已将本机数据备份至云端');
+      }else{
+        sySt='ok';rSyPill();if(manual)tt('云端已就绪，首次改动后自动备份');
+      }
+    }
+  }catch(e){sySt=navigator.onLine===false?'offline':'err';rSyPill();if(manual)tt('网络异常，已保留本地数据')}
+  finally{syBusy=false}
+}
 
 function mkDemo(){
 const t0=tdStr(),d1=addD(t0,-3),d2=addD(t0,-2),d3=addD(t0,-1),mkC=(d,m,t,v,a)=>({date:d,actualMinutes:m,total:t,value:v,accuracy:a,stars:null,why:[]});
-return{schemaVersion:3,settings:{weekdayQuotaMinutes:45,weekendQuotaMinutes:75,isGlobalPaused:false,pauseReason:'期中考试周冲刺中',parentPinHash:'',lastBackupDate:'',dismissedSundayBackupFor:'',weeklySkips:[],weeklyGoal:'',customOrder:[],childPerms:{...DP},myTypes:{},lastF:{},whyTags:[]},tasks:[
-{id:'task_demo_math_active',subject:'数学',category:'补缺漏',taskType:'计算运算',unit:'道',problem:'符号与移项偶发粗心',action:'有理数计算 15道',duration:20,days:[1,2,3,4,5,6,0],targetCount:14,metricMode:'wrong_count',defaultTotal:15,passThreshold:95,criteria:'限时测≥95%',status:'active',phaseOf:null,phaseNo:1,createdAt:d1,completedAt:null,skippedDates:[],checkins:[mkC(d1,21,15,4,73),mkC(d2,19,15,3,80),mkC(d3,18,15,2,87)],reviews:[]},
-{id:'task_demo_eng_active',subject:'英语',category:'补缺漏',taskType:'单词听写',unit:'词',problem:'核心词拼写反应慢',action:'核心词听写 30词',duration:15,days:[1,2,3,4,5,6,0],targetCount:10,metricMode:'right_count',defaultTotal:30,passThreshold:90,criteria:'抽测≥90%',status:'active',phaseOf:null,phaseNo:1,createdAt:d2,completedAt:null,skippedDates:[],checkins:[mkC(d2,16,30,23,77),mkC(d3,14,30,26,87)],reviews:[]},
-{id:'task_demo_chi_queued',subject:'语文',category:'预习',taskType:'阅读朗读',unit:'分',problem:'文言断句课前预习',action:'文言文朗读 2遍',duration:10,days:[1,3,5,0],targetCount:8,metricMode:SR,defaultTotal:10,passThreshold:8,criteria:'抽查≥8分',status:'queued',phaseOf:null,phaseNo:1,createdAt:d1,completedAt:null,skippedDates:[],checkins:[],reviews:[]}
+return{schemaVersion:3,settings:{weekdayQuotaMinutes:45,weekendQuotaMinutes:75,isGlobalPaused:false,pauseReason:'期中考试周冲刺中',parentPinHash:'',lastBackupDate:'',dismissedSundayBackupFor:'',weeklySkips:[],weeklyGoal:'',customOrder:[],childPerms:{...DP},myTypes:{},lastF:{},whyTags:[],deletedIds:{},settingsUpdatedAt:0},tasks:[
+{id:'task_demo_math_active',subject:'数学',category:'补缺漏',taskType:'计算运算',unit:'道',problem:'符号与移项偶发粗心',action:'有理数计算 15道',duration:20,days:[1,2,3,4,5,6,0],targetCount:14,metricMode:'wrong_count',defaultTotal:15,passThreshold:95,criteria:'限时测≥95%',status:'active',phaseOf:null,phaseNo:1,createdAt:d1,completedAt:null,updatedAt:0,skippedDates:[],checkins:[mkC(d1,21,15,4,73),mkC(d2,19,15,3,80),mkC(d3,18,15,2,87)],reviews:[]},
+{id:'task_demo_eng_active',subject:'英语',category:'补缺漏',taskType:'单词听写',unit:'词',problem:'核心词拼写反应慢',action:'核心词听写 30词',duration:15,days:[1,2,3,4,5,6,0],targetCount:10,metricMode:'right_count',defaultTotal:30,passThreshold:90,criteria:'抽测≥90%',status:'active',phaseOf:null,phaseNo:1,createdAt:d2,completedAt:null,updatedAt:0,skippedDates:[],checkins:[mkC(d2,16,30,23,77),mkC(d3,14,30,26,87)],reviews:[]},
+{id:'task_demo_chi_queued',subject:'语文',category:'预习',taskType:'阅读朗读',unit:'分',problem:'文言断句课前预习',action:'文言文朗读 2遍',duration:10,days:[1,3,5,0],targetCount:8,metricMode:SR,defaultTotal:10,passThreshold:8,criteria:'抽查≥8分',status:'queued',phaseOf:null,phaseNo:1,createdAt:d1,completedAt:null,updatedAt:0,skippedDates:[],checkins:[],reviews:[]}
 ]};
 }
 
@@ -223,17 +366,18 @@ let ds=Array.isArray(t.days)?[...new Set(t.days.map(Number).filter(d=>Number.isI
 const cis=Array.isArray(t.checkins)?t.checkins.filter(Boolean).map(c=>({date:S(c.date,t0),actualMinutes:pI(c.actualMinutes,dr),total:c.total>=1?+c.total:null,value:Number.isFinite(+c.value)?+c.value:null,accuracy:cI(c.accuracy,0,100),stars:cI(c.stars==null?null:c.stars*k,1,10),why:Array.isArray(c.why)?c.why.map(S).slice(0,8):[]})):(Array.isArray(t.completedDates)?t.completedDates.filter(Boolean).map(x=>({date:S(x),actualMinutes:dr,total:null,value:null,accuracy:null,stars:null,why:[]})):[]);
 const rvs=Array.isArray(t.reviews)?t.reviews.filter(Boolean).map(r=>({date:S(r.date,t0),passed:!!r.passed,score:r.score!=null&&Number.isFinite(+r.score)?+r.score*k:null,addedCount:+r.addedCount||0,note:S(r.note)})):[];
 if(!rvs.length&&t.reviewNote&&S(t.reviewNote).trim())rvs.push({date:S(t.completedAt||t.createdAt,t0),passed:true,score:null,addedCount:0,note:S(t.reviewNote).trim()});
-return{id:S(t.id,`task_${Date.now()}_${i}`),subject:SUBJECTS.includes(t.subject)?t.subject:'数学',category:CATS.includes(t.category)?t.category:'补缺漏',taskType:S(t.taskType),unit:md===SR?'分':S(t.unit,md==='right_count'?'词':'题'),problem:S(t.problem),action:S(t.action,'每日训练'),duration:dr,days:ds,targetCount:tg,metricMode:md,defaultTotal:dt,passThreshold:th,criteria:S(t.criteria,'阶段测达标即关闭').replace(/(\d+)\s*星/g,(m,n)=>k>1?n*2+'分':m),due:/^\d{4}-\d\d-\d\d$/.test(t.due)?t.due:'',status:['queued','active','review','completed'].includes(t.status)?t.status:'active',phaseOf:t.phaseOf?S(t.phaseOf):null,phaseNo:pI(t.phaseNo,1),createdAt:S(t.createdAt,t0),completedAt:t.completedAt?S(t.completedAt):null,skippedDates:Array.isArray(t.skippedDates)?[...new Set(t.skippedDates.map(S))]:[],checkins:cis,reviews:rvs};
+return{id:S(t.id,`task_${Date.now()}_${i}`),subject:SUBJECTS.includes(t.subject)?t.subject:'数学',category:CATS.includes(t.category)?t.category:'补缺漏',taskType:S(t.taskType),unit:md===SR?'分':S(t.unit,md==='right_count'?'词':'题'),problem:S(t.problem),action:S(t.action,'每日训练'),duration:dr,days:ds,targetCount:tg,metricMode:md,defaultTotal:dt,passThreshold:th,criteria:S(t.criteria,'阶段测达标即关闭').replace(/(\d+)\s*星/g,(m,n)=>k>1?n*2+'分':m),due:/^\d{4}-\d\d-\d\d$/.test(t.due)?t.due:'',status:['queued','active','review','completed'].includes(t.status)?t.status:'active',phaseOf:t.phaseOf?S(t.phaseOf):null,phaseNo:pI(t.phaseNo,1),createdAt:S(t.createdAt,t0),completedAt:t.completedAt?S(t.completedAt):null,updatedAt:Number.isFinite(+t.updatedAt)?+t.updatedAt:0,skippedDates:Array.isArray(t.skippedDates)?[...new Set(t.skippedDates.map(S))]:[],checkins:cis,reviews:rvs};
 });
 const{mondayStr,sundayStr}=wkBnd(),rc=(rs.childPerms&&typeof rs.childPerms==='object')?rs.childPerms:{};
 let ws=Array.isArray(rs.weeklySkips)?rs.weeklySkips.filter(s=>s?.date&&s?.taskId&&s.date>=mondayStr&&s.date<=sundayStr).map(s=>({date:S(s.date),taskId:S(s.taskId)})):[];
 if(!ws.length&&isV1)tasks.forEach(t=>t.skippedDates.forEach(d=>{if(d>=mondayStr&&d<=sundayStr)ws.push({date:d,taskId:t.id})}));
 const cp={create:rc.create!==undefined?!!rc.create:true,edit:!!rc.edit,delete:!!rc.delete,status:rc.status!==undefined?!!rc.status:true,skip:rc.skip!==undefined?!!rc.skip:true,freeSkips:[1,2,3,99].includes(+rc.freeSkips)?+rc.freeSkips:2};
 const mt={};if(rs.myTypes&&typeof rs.myTypes==='object')Object.entries(rs.myTypes).forEach(([q,a])=>{if(Array.isArray(a))mt[q]=a.filter(x=>x&&x.n).slice(0,8)});
-return{schemaVersion:3,settings:{weekdayQuotaMinutes:wd,weekendQuotaMinutes:we,isGlobalPaused:!!rs.isGlobalPaused,pauseReason:S(rs.pauseReason,'期中考试周冲刺中'),parentPinHash:S(rs.parentPinHash),lastBackupDate:S(rs.lastBackupDate),dismissedSundayBackupFor:S(rs.dismissedSundayBackupFor),weeklyGoal:S(rs.weeklyGoal),customOrder:Array.isArray(rs.customOrder)?rs.customOrder.map(S):[],childPerms:cp,weeklySkips:ws,myTypes:mt,lastF:(rs.lastF&&typeof rs.lastF==='object')?rs.lastF:{},whyTags:Array.isArray(rs.whyTags)?rs.whyTags.map(S).slice(0,6):[]},tasks};
+const dl={};if(rs.deletedIds&&typeof rs.deletedIds==='object')Object.entries(rs.deletedIds).forEach(([id,ts])=>{if(Number.isFinite(+ts)&&+ts>0)dl[id]=+ts});
+return{schemaVersion:3,settings:{weekdayQuotaMinutes:wd,weekendQuotaMinutes:we,isGlobalPaused:!!rs.isGlobalPaused,pauseReason:S(rs.pauseReason,'期中考试周冲刺中'),parentPinHash:S(rs.parentPinHash),lastBackupDate:S(rs.lastBackupDate),dismissedSundayBackupFor:S(rs.dismissedSundayBackupFor),weeklyGoal:S(rs.weeklyGoal),customOrder:Array.isArray(rs.customOrder)?rs.customOrder.map(S):[],childPerms:cp,weeklySkips:ws,myTypes:mt,lastF:(rs.lastF&&typeof rs.lastF==='object')?rs.lastF:{},whyTags:Array.isArray(rs.whyTags)?rs.whyTags.map(S).slice(0,6):[],deletedIds:dl,settingsUpdatedAt:Number.isFinite(+rs.settingsUpdatedAt)?+rs.settingsUpdatedAt:0},tasks};
 }
 
-function loadInit(){navigator.storage?.persist?.().catch(()=>{});return idbOp('readonly',s=>s.get(DB_K)).catch(()=>null).then(d=>{if(d&&typeof d==='object')return migrate(d);try{const ls=localStorage.getItem(LS_K);if(ls)return migrate(JSON.parse(ls))}catch(e){}return mkDemo()})}
+function loadInit(){navigator.storage?.persist?.().catch(()=>{});return idbOp('readonly',s=>s.get(DB_K)).catch(()=>null).then(d=>{if(d&&typeof d==='object'){locFresh=false;return migrate(d)}try{const ls=localStorage.getItem(LS_K);if(ls){locFresh=false;return migrate(JSON.parse(ls))}}catch(e){}locFresh=true;return mkDemo()})}
 function tt(m){const el=$('toast');el.textContent=m;el.classList.remove('hidden');clearTimeout(tmT);tmT=setTimeout(()=>el.classList.add('hidden'),2600)}
 function oMd(o){const bd=$('modal-backdrop'),dlg=$('modal-dialog'),m=!!o.m;dlg.className='modal-dialog'+(o.w?' wide':'');dlg.innerHTML=`<div class="mh"><h3 class="mt">${esc(o.t)}</h3>${m?'':btn('bg0 bi','modal-close-x','✕','aria-label="关闭"')}</div><div class="mby" id="modal-body">${o.b}</div>${o.f?`<div class="mf">${o.f}</div>`:''}`;bd.classList.remove('hidden');clMd=o.oc||null;if(!m){if($('modal-close-x'))$('modal-close-x').onclick=cMd;bd.onclick=e=>{if(e.target===bd)cMd()}}else bd.onclick=null;o.om?.()}
 function cMd(){$('modal-backdrop').classList.add('hidden');$('modal-dialog').innerHTML='';if(clMd){clMd();clMd=null}}
@@ -317,15 +461,15 @@ const wt=V('ci-wt'),lo=(isS?stars:rec.accuracy)<th;
 if(lo&&wt&&wt.length<=10)SS().whyTags=[wt,...(SS().whyTags||[]).filter(x=>x!==wt)].slice(0,6);
 Object.assign(rec,{date:td,actualMinutes:+mr,why:lo?[...ws,...(wt?[wt]:[])]:[]});
 t.skippedDates=t.skippedDates.filter(d=>d!==td);SS().weeklySkips=SS().weeklySkips.filter(s=>!(s.date===td&&s.taskId===t.id));
-t.checkins=t.checkins.filter(c=>c.date!==td);t.checkins.push(rec);if(t.checkins.length>=t.targetCount)t.status='review';
+t.checkins=t.checkins.filter(c=>c.date!==td);t.checkins.push(rec);if(t.checkins.length>=t.targetCount)t.status='review';t.updatedAt=Date.now();
 cm();tt(t.status==='review'?'已达目标次数，进入待验收':'打卡成功');
 };
 }
 });
 }
 
-function skpTd(id){const t=byId(id),td=tdStr();if(!t||t.skippedDates.includes(td))return;const cp=SS().childPerms||DP,lm=cp.skip?(cp.freeSkips||2):0,run=()=>{t.skippedDates.push(td);SS().weeklySkips.push({date:td,taskId:t.id});cm(0);tt('已顺延至下次排期')};if(!isU()&&wkSkp().length>=lm)auth(lm===0?'顺延需家长授权':`本周免密顺延已满 ${lm} 次`,run);else run()}
-function undTd(id){const t=byId(id),td=tdStr();if(!t)return;const p=t.checkins.length;t.checkins=t.checkins.filter(c=>c.date!==td);if(t.checkins.length!==p&&t.status==='review'&&t.checkins.length<t.targetCount)t.status='active';t.skippedDates=t.skippedDates.filter(d=>d!==td);SS().weeklySkips=SS().weeklySkips.filter(s=>!(s.date===td&&s.taskId===t.id));cm(0);tt('已撤销今日状态')}
+function skpTd(id){const t=byId(id),td=tdStr();if(!t||t.skippedDates.includes(td))return;const cp=SS().childPerms||DP,lm=cp.skip?(cp.freeSkips||2):0,run=()=>{t.skippedDates.push(td);t.updatedAt=Date.now();SS().weeklySkips.push({date:td,taskId:t.id});cm(0);tt('已顺延至下次排期')};if(!isU()&&wkSkp().length>=lm)auth(lm===0?'顺延需家长授权':`本周免密顺延已满 ${lm} 次`,run);else run()}
+function undTd(id){const t=byId(id),td=tdStr();if(!t)return;const p=t.checkins.length;t.checkins=t.checkins.filter(c=>c.date!==td);if(t.checkins.length!==p&&t.status==='review'&&t.checkins.length<t.targetCount)t.status='active';t.skippedDates=t.skippedDates.filter(d=>d!==td);t.updatedAt=Date.now();SS().weeklySkips=SS().weeklySkips.filter(s=>!(s.date===td&&s.taskId===t.id));cm(0);tt('已撤销今日状态')}
 
 function oFm(o={}){
 const ex=o.taskId?byId(o.taskId):null,ch=o.chainFrom||null,td=tdStr(),dow=new Date().getDay();
@@ -367,11 +511,11 @@ on('#tf-modes .js-tf-mode',b=>{fM0=b.dataset.mode;if(fM0!==SR&&V('tf-unit')==='�
 on('#tf-stats .js-tf-stat',b=>{fSt0=b.dataset.stat;tog('#tf-stats .js-tf-stat','stat',fSt0);chk()});
 on('#tf-days .day-chip',b=>{b.classList.toggle('selected');chk()});$('tf-all-days').onclick=()=>{$$('#tf-days .day-chip').forEach(b=>b.classList.add('selected'));chk()};$('tf-dur').oninput=chk;
 pnt(!ex&&!ch);
-if(ex)$('tf-del').onclick=()=>gp('delete','删除攻坚任务',()=>{st.tasks=st.tasks.filter(t=>t.id!==ex.id);SS().weeklySkips=SS().weeklySkips.filter(s=>s.taskId!==ex.id);SS().customOrder=(SS().customOrder||[]).filter(x=>x!==ex.id);cm();tt('已删除任务')});
+if(ex)$('tf-del').onclick=()=>gp('delete','删除攻坚任务',()=>{st.tasks=st.tasks.filter(t=>t.id!==ex.id);SS().deletedIds={...(SS().deletedIds||{}),[ex.id]:Date.now()};SS().weeklySkips=SS().weeklySkips.filter(s=>s.taskId!==ex.id);SS().customOrder=(SS().customOrder||[]).filter(x=>x!==ex.id);cm();tt('已删除任务')});
 $('tf-save').onclick=()=>{
 const err=$('tf-err');SE(err,'');const act=V('tf-act'),ds=sDs(),dr=V('tf-dur'),tr=V('tf-tgt'),totr=V('tf-def-tot'),thr=V('tf-th'),star=fM0===SR,un=V('tf-unit')||'题',tn=V('tf-type'),E=m=>{adv(1);SE(err,m)};
 if(!act)return SE(err,'请填标题');if(!ds.length)return SE(err,'请选排期');if(!star&&!isI(totr,1))return SE(err,'数量需为正整数');if(!isI(dr,1)||!isI(tr,1))return E('用时和次数需为正整数');if(!isI(thr,1,star?10:100))return E('达标线无效');
-const p={subject:fS0,category:fC0,taskType:tn,unit:star?'分':un,problem:V('tf-prob'),action:act,duration:+dr,days:ds,targetCount:+tr,metricMode:fM0,defaultTotal:star?10:+totr,passThreshold:+thr,criteria:V('tf-crit')||'阶段测达标即关闭',due:V('tf-due')},y={n:tn,u:un,m:fM0,dt:p.defaultTotal,dr:+dr,th:+thr,cr:p.criteria};
+const p={subject:fS0,category:fC0,taskType:tn,unit:star?'分':un,problem:V('tf-prob'),action:act,duration:+dr,days:ds,targetCount:+tr,metricMode:fM0,defaultTotal:star?10:+totr,passThreshold:+thr,criteria:V('tf-crit')||'阶段测达标即关闭',due:V('tf-due'),updatedAt:Date.now()},y={n:tn,u:un,m:fM0,dt:p.defaultTotal,dr:+dr,th:+thr,cr:p.criteria};
 SS().lastF={...SS().lastF,[fS0]:{...y,tg:+tr,ds,c:fC0}};
 if(sv&&tn)SS().myTypes={...SS().myTypes,[fS0]:[y,...myT(fS0).filter(x=>x.n!==tn)].slice(0,8)};
 if(ex){Object.assign(ex,p);if(ex.status!=='completed'&&ex.status!=='review')ex.status=fSt0;if(ex.checkins.length>=ex.targetCount&&ex.status==='active')ex.status='review'}
@@ -397,8 +541,8 @@ om:()=>{
 const sEl=$('rv-sc'),jEl=$('rv-judge'),err=$('rv-err');
 sEl.oninput=()=>{const r=V('rv-sc');if(!/^\d+$/.test(r)){jEl.textContent='输入结果对比阈值';jEl.style.cssText='padding:10px 12px;border-radius:10px;background:var(--rec);color:var(--m)';return}const ok=+r>=t.passThreshold;jEl.textContent=ok?`已达标（≥ ${t.passThreshold}${u}）`:`未达阈值（< ${t.passThreshold}${u}）`;jEl.style.cssText=`padding:10px 14px;border-radius:10px;font-weight:600;background:${ok?'var(--oks)':'var(--rec)'};color:${ok?'var(--ok)':'var(--t)'}`};
 const gSc=()=>{const r=V('rv-sc');if(!r)return null;if(!isI(r,0,isS?10:100)){SE(err,isS?'评分 1~10':'正确率 0~100');return undefined}return+r};
-const addM=c=>{SE(err,'');const sc=gSc();if(sc===undefined)return;t.reviews.push({date:tdStr(),passed:false,score:sc,addedCount:c,note:V('rv-note')||`追加${c}次`});t.targetCount+=c;t.status='active';cm();tt(`已追加 ${c} 次`)};
-const clsIt=n=>{SE(err,'');const sc=gSc();if(sc===undefined)return;const d=tdStr();t.reviews.push({date:d,passed:true,score:sc,addedCount:0,note:V('rv-note')||'阶段达标'});t.status='completed';t.completedAt=d;cm();if(n)oFm({chainFrom:t});else tt('已收入勋章墙')};
+const addM=c=>{SE(err,'');const sc=gSc();if(sc===undefined)return;t.reviews.push({date:tdStr(),passed:false,score:sc,addedCount:c,note:V('rv-note')||`追加${c}次`});t.targetCount+=c;t.status='active';t.updatedAt=Date.now();cm();tt(`已追加 ${c} 次`)};
+const clsIt=n=>{SE(err,'');const sc=gSc();if(sc===undefined)return;const d=tdStr();t.reviews.push({date:d,passed:true,score:sc,addedCount:0,note:V('rv-note')||'阶段达标'});t.status='completed';t.completedAt=d;t.updatedAt=Date.now();cm();if(n)oFm({chainFrom:t});else tt('已收入勋章墙')};
 $('rv-add3').onclick=()=>addM(3);$('rv-add7').onclick=()=>addM(7);$('rv-cls').onclick=()=>clsIt(false);$('rv-nxt').onclick=()=>clsIt(true);
 }
 });
@@ -420,7 +564,7 @@ $('set-wt').onclick=()=>{SS().whyTags=[];svSt();$('set-wt').textContent='已清�
 ps.forEach(([k])=>{const el=$(`perm-${k}`);el.onclick=()=>{tmp[k]=!tmp[k];el.classList.toggle('on',tmp[k]);el.querySelector('.pp').textContent=tmp[k]?'已允许':'需家长PIN';if(k==='skip')$('set-fsk-wrap').style.display=tmp.skip?'block':'none'}});
 on('.js-fsk',b=>{tmp.freeSkips=+b.dataset.fsk;tog('.js-fsk','fsk',tmp.freeSkips)});
 $('set-pin').onclick=()=>{cMd();oPin({t:'修改家长 PIN',d:'请设新的 4 位数字 PIN。'})};
-$('set-demo').onclick=()=>{const n=st.tasks.length;st.tasks=st.tasks.filter(t=>!S(t.id).startsWith('task_demo_'));cm();tt(n-st.tasks.length>0?`已清空 ${n-st.tasks.length} 条演示`:'无演示任务')};
+$('set-demo').onclick=()=>{const rm=st.tasks.filter(t=>S(t.id).startsWith('task_demo_')),now=Date.now();if(rm.length){SS().deletedIds={...(SS().deletedIds||{}),...Object.fromEntries(rm.map(t=>[t.id,now]))};st.tasks=st.tasks.filter(t=>!S(t.id).startsWith('task_demo_'));cm();tt(`已清空 ${rm.length} 条演示`)}else tt('无演示任务')};
 $('set-save').onclick=()=>{const wd=V('set-wd'),we=V('set-we');if(!isI(wd,5)||!isI(we,5))return SE($('set-err'),'限额需 ≥ 5 整数');SS().weekdayQuotaMinutes=+wd;SS().weekendQuotaMinutes=+we;SS().childPerms=tmp;cm();tt('设置已保存')};
 }
 });
@@ -429,17 +573,64 @@ $('set-save').onclick=()=>{const wd=V('set-wd'),we=V('set-we');if(!isI(wd,5)||!i
 function oPs(){if(SS().isGlobalPaused){SS().isGlobalPaused=false;cm(0);return tt('已恢复日常打卡')}oMd({t:'开启暂停冻结模式',b:`<div class="wm">冻结期间隐去日常卡片，考完一键恢复。</div>${fld('暂停说明','pause-reason',inp('pause-reason','text',SS().pauseReason||'期中考试周冲刺中'))}`,f:`${btn('bs','p-cancel','取消')}${btn('bk','p-ok','确认冻结')}`,om:()=>{$('p-cancel').onclick=cMd;$('p-ok').onclick=()=>{SS().isGlobalPaused=true;SS().pauseReason=V('pause-reason')||'暂停中';cm();tt('已开启暂停')}}})}
 
 function oBk(){
-const t0=tdStr(),hP=!!SS()?.parentPinHash;
+const t0=tdStr(),hP=!!SS()?.parentPinHash,u0=syUrl(),pI0=syPillInfo();
+const syHtml=SY_NET?`<div class="tma" style="display:flex;flex-direction:column;gap:8px">
+<div class="ctr"><strong>${ico('cloud')} 轻量化云同步（微信收藏专属链接即自动备份）</strong><span class="sy-pill${pI0?.cls?' '+pI0.cls:''}"><span class="sy-dot"></span><span>${pI0?.txt||'未开启'}</span></span></div>
+${syK?`<div class="mn f12">将下方专属链接发到微信并<strong>收藏</strong>，学习机与家长手机打开同一链接即可自动同步、防清缓存丢失。</div>
+<input id="sy-link" type="text" readonly class="mono" value="${esc(u0)}">
+<div class="rw">${btn('bp','sy-cp-link','复制专属链接')}${btn('bs','sy-now','立即同步')}${btn('bg0','sy-chg','更换口令')}</div>
+<div class="bt1"><div class="ctr mb6"><span class="fl">云端 14 天时光机快照</span>${btn('bs f12','sy-sn-ref','刷新列表')}</div><div id="sy-snaps" class="pl0"><div class="mn f12">正在加载云端快照…</div></div></div>`
+:`<div class="mn f12">开启后自动生成专属同步链接，每次打卡 1.5 秒内自动云备份，并保留最近 14 天每日快照。</div>
+<div class="rw">${btn('bp','sy-gen','一键开启云同步（生成专属链接）')}${btn('bs','sy-bind','已有链接/口令？填入绑定')}</div>`}
+<div id="sy-bind-box" class="hide bt1"><div class="fl mb6">粘贴已有专属链接或口令</div><div class="rw">${inp('sy-in','text','','placeholder="粘贴 https://...?k=xxx 或口令" style="flex:1"')}${btn('bp','sy-in-ok','绑定并同步')}</div></div>
+<div id="sy-err" class="em hide"></div>
+</div>`:'';
 oMd({
-t:'数据备份与恢复',w:true,
-b:`<div class="im">数据保存在本机，建议周日复制文本发微信保存。</div>
-<div><div class="fl mb6">导出 / 复制备份</div><div class="rw mb6">${btn('bp','bk-dl','下载 .json')}${btn('bs','bk-cp','全选并复制文本')}</div><textarea id="bk-out" readonly rows="4" class="mono">${esc(JSON.stringify(st,null,2))}</textarea></div>
-<div class="bt1"><div class="fl mb6">导入 / 粘贴恢复${hP?'（需家长 PIN）':'（可直接导入）'}</div><input id="bk-file" type="file" accept=".json,application/json,text/plain" style="max-width:300px;margin-bottom:8px"><textarea id="bk-in" rows="4" placeholder="粘贴备份 JSON 文本..." class="mono"></textarea><div class="mt8">${btn('bk','bk-res','粘贴文本恢复')}</div><div id="bk-err" class="em hide mt8"></div></div>`,
+t:'云同步与数据备份',w:true,
+b:`${syHtml}
+<div class="${SY_NET?'bt1':''}"><div class="fl mb6">本地 JSON 导出 / 复制备份</div><div class="rw mb6">${btn('bs','bk-dl','下载 .json')}${btn('bs','bk-cp','全选并复制文本')}</div><textarea id="bk-out" readonly rows="3" class="mono">${esc(JSON.stringify(st,null,2))}</textarea></div>
+<div class="bt1"><div class="fl mb6">本地 JSON 导入 / 粘贴恢复${hP?'（需家长 PIN）':'（可直接导入）'}</div><input id="bk-file" type="file" accept=".json,application/json,text/plain" style="max-width:300px;margin-bottom:8px"><textarea id="bk-in" rows="3" placeholder="粘贴备份 JSON 文本..." class="mono"></textarea><div class="mt8">${btn('bk','bk-res','粘贴文本恢复')}</div><div id="bk-err" class="em hide mt8"></div></div>`,
 f:btn('bs','bk-close','关闭'),
 om:()=>{
 $('bk-close').onclick=cMd;const mk=()=>{SS().lastBackupDate=t0;cm(0)};
+const cpTxt=el=>{el.focus();el.select();try{el.setSelectionRange(0,el.value.length)}catch(e){}let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(!ok&&navigator.clipboard?.writeText)navigator.clipboard.writeText(el.value).catch(()=>{});return ok};
+const loadSnaps=async()=>{
+  const box=$('sy-snaps');if(!box||!syK)return;
+  box.innerHTML='<div class="mn f12">正在加载云端快照…</div>';
+  try{
+    const r=await syFetch('?snapshots=1');
+    if(r.status===503){box.innerHTML='<div class="mn f12">云端存储（KV）尚未绑定，绑定后自动启用每日快照。</div>';return}
+    const list=r.data?.snapshots||[];
+    if(!list.length){box.innerHTML='<div class="mn f12">暂无历史快照，完成首次同步后自动生成每日快照。</div>';return}
+    box.innerHTML=list.map(s=>`<div class="ctr rhi"><span class="num"><strong>${esc(s.date)}</strong> · ${s.tasks||0}项任务 · ${s.checkins||0}次打卡</span>${btn('bs f12 js-sn-res','恢复此日',`data-d="${esc(s.date)}"`)}</div>`).join('');
+    on('.js-sn-res',b=>{
+      const d=b.dataset.d,run=async()=>{
+        const sr=await syFetch('?date='+encodeURIComponent(d));
+        if(!sr.ok||!sr.data?.snapshot?.state)return tt('读取快照失败');
+        const lv=SS()?.parentPinHash||'',mig=migrate(sr.data.snapshot.state);
+        if(lv)mig.settings.parentPinHash=lv;
+        st=mig;locFresh=false;svLoc();rAl();await syPush(true);cMd();tt(`已恢复至 ${d} 快照`);
+      };
+      if(hP)auth(`恢复 ${d} 云端快照`,run);else run();
+    },box);
+  }catch(e){box.innerHTML='<div class="mn f12">加载快照失败（离线或网络异常）</div>'}
+};
+if($('sy-cp-link'))$('sy-cp-link').onclick=()=>{const ok=cpTxt($('sy-link'));tt(ok?'专属链接已复制，发微信收藏即可':'请长按输入框复制链接')};
+if($('sy-now'))$('sy-now').onclick=async()=>{await sySync(true);loadSnaps()};
+if($('sy-sn-ref'))$('sy-sn-ref').onclick=loadSnaps;
+if($('sy-gen'))$('sy-gen').onclick=()=>{setSyK(genSyK());cMd();oBk();sySync(true)};
+if($('sy-bind'))$('sy-bind').onclick=()=>{$('sy-bind-box').classList.toggle('hide');$('sy-in')?.focus()};
+if($('sy-chg'))$('sy-chg').onclick=()=>{$('sy-bind-box').classList.toggle('hide');$('sy-in')?.focus()};
+if($('sy-in-ok'))$('sy-in-ok').onclick=()=>{
+  const raw=V('sy-in'),err=$('sy-err');SE(err,'');
+  let k=raw;try{if(raw.includes('k='))k=new URL(raw,location.origin).searchParams.get('k')||raw}catch(e){}
+  k=k.trim();if(!SY_OK.test(k))return SE(err,'口令格式无效（需 12~128 位字母或数字）');
+  const go=()=>{setSyK(k);cMd();oBk();sySync(true)};
+  if(hP&&syK)auth('更换云同步空间',go);else go();
+};
+if(syK&&SY_NET)loadSnaps();
 $('bk-dl').onclick=()=>{try{const u=URL.createObjectURL(new Blob([JSON.stringify(st,null,2)],{type:'application/json;charset=utf-8'})),a=Object.assign(document.createElement('a'),{href:u,download:`grade7_kanban_backup_${t0}.json`});document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(u),1000);mk();tt('已触发下载')}catch(e){tt('请用复制文本')}};
-$('bk-cp').onclick=()=>{const ta=$('bk-out');ta.focus();ta.select();try{ta.setSelectionRange(0,ta.value.length)}catch(e){}let ok=false;try{ok=document.execCommand('copy')}catch(e){}mk();tt(ok?'已复制':'请长按复制')};
+$('bk-cp').onclick=()=>{const ok=cpTxt($('bk-out'));mk();tt(ok?'已复制':'请长按复制')};
 const imp=txt=>{const err=$('bk-err');SE(err,'');let mig;try{mig=migrate(JSON.parse(txt))}catch(e){return SE(err,e.message||'JSON 解析失败')}const had=!!SS()?.parentPinHash;const app=()=>{const lv=SS()?.parentPinHash||'';if(had&&lv){mig.settings.parentPinHash=lv;st=mig;cm();tt('已恢复')}else{mig.settings.parentPinHash='';st=mig;cm();oPin({m:true,t:'已导入 · 请设家长 PIN',d:`已导入 ${mig.tasks.length} 条任务！请设 PIN。`})}};if(had)auth('覆盖恢复看板数据',app);else app()};
 $('bk-res').onclick=()=>{const t=V('bk-in');if(!t)return SE($('bk-err'),'请先粘贴文本');imp(t)};
 $('bk-file').onchange=e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>imp(S(r.result));r.readAsText(f,'utf-8')};
@@ -491,10 +682,11 @@ om:()=>{$('pr-close').onclick=cMd;$('pr-goal').oninput=()=>{SS().weeklyGoal=$('p
 const cTd=ex=>{const t0=tdStr(),dow=new Date().getDay();return st.tasks.reduce((s,t)=>(t.id!==ex&&t.status==='active'&&t.days.includes(dow)&&!t.skippedDates.includes(t0))?s+(Number(t.duration)||0):s,0)};
 
 function rHd(){
-const now=new Date(),dow=now.getDay(),wkd=dow===0||dow===6,q=gQt(now),ld=cTd(null),pct=Math.min(100,Math.round((ld/Math.max(1,q))*100)),over=!SS().isGlobalPaused&&ld>q,unl=isU(),hP=!!SS()?.parentPinHash,hNR=!!window.AndroidBridge?.toggleOrientation;
-$('top-header').innerHTML=`<div class="row"><h1 class="bt">七年级学科攻坚看台</h1><span class="dc num">${now.getMonth()+1}月${now.getDate()}日 ${WDAYS.find(w=>w.dow===dow).f} · ${wkd?'周末档':'上学日档'}</span></div>
+const now=new Date(),dow=now.getDay(),wkd=dow===0||dow===6,q=gQt(now),ld=cTd(null),pct=Math.min(100,Math.round((ld/Math.max(1,q))*100)),over=!SS().isGlobalPaused&&ld>q,unl=isU(),hP=!!SS()?.parentPinHash,hNR=!!window.AndroidBridge?.toggleOrientation,sp=syPillInfo();
+$('top-header').innerHTML=`<div class="row"><h1 class="bt">七年级学科攻坚看台</h1><span class="dc num">${now.getMonth()+1}月${now.getDate()}日 ${WDAYS.find(w=>w.dow===dow).f} · ${wkd?'周末档':'上学日档'}</span>${sp?btn(`sy-pill${sp.cls?' '+sp.cls:''}`,'hdr-sync',`<span class="sy-dot"></span><span>${sp.txt}</span>`,'aria-label="云同步状态"'):''}</div>
 <div class="qb"><div class="qm num${over?' over':''}"><span>${SS().isGlobalPaused?'已冻结负荷':(over?'今日超限额':'今日负荷')}</span><span>${ld} / ${q} 分</span></div><div class="qt"><div class="qf${SS().isGlobalPaused?' paused':(over?' over':'')}" style="width:${pct}%"></div></div></div>
-<div class="ha">${btn(ldM?'bk':'bs','hdr-land',ico('rotate')+(ldM?' 竖屏':' 横屏'))}${ldM&&!hNR?btn('bs','hdr-flip',ico('flip')+' 翻转'):''}${btn('bs','hdr-print',ico('print')+' 周计划单')}${btn('bs','hdr-backup',ico('save')+' 备份')}${btn('bs','hdr-set',ico('gear')+' 设置')}${btn(unl?'bk':'bs','hdr-auth',ico(unl?'unlock':'lock')+(unl?' 管理态（点击立即锁定）':(hP?' 家长解锁':' 设家长PIN')))}${btn(SS().isGlobalPaused?'bk':'bs','hdr-pause',ico(SS().isGlobalPaused?'play':'pause')+(SS().isGlobalPaused?' 恢复':' 暂停'))}${btn('bp','hdr-new',ico('plus')+' 新建任务')}</div>`;
+<div class="ha">${btn(ldM?'bk':'bs','hdr-land',ico('rotate')+(ldM?' 竖屏':' 横屏'))}${ldM&&!hNR?btn('bs','hdr-flip',ico('flip')+' 翻转'):''}${btn('bs','hdr-print',ico('print')+' 周计划单')}${btn('bs','hdr-backup',ico(syK?'cloud':'save')+(syK?' 云备份':' 备份'))}${btn('bs','hdr-set',ico('gear')+' 设置')}${btn(unl?'bk':'bs','hdr-auth',ico(unl?'unlock':'lock')+(unl?' 管理态（点击立即锁定）':(hP?' 家长解锁':' 设家长PIN')))}${btn(SS().isGlobalPaused?'bk':'bs','hdr-pause',ico(SS().isGlobalPaused?'play':'pause')+(SS().isGlobalPaused?' 恢复':' 暂停'))}${btn('bp','hdr-new',ico('plus')+' 新建任务')}</div>`;
+if($('hdr-sync'))$('hdr-sync').onclick=()=>{if(syK)sySync(true);else oBk()};
 $('hdr-land').onclick=()=>{if(hNR)window.AndroidBridge.toggleOrientation();else{ldM=ldM?0:1;apLd();rAl()}};
 if($('hdr-flip'))$('hdr-flip').onclick=()=>{ldM=ldM===1?-1:1;apLd();if(tab==='board')rBd()};
 $('hdr-print').onclick=oPr;$('hdr-backup').onclick=oBk;$('hdr-set').onclick=()=>auth('限额与孩子权限',oSt);
@@ -503,7 +695,7 @@ $('hdr-auth').onclick=()=>{if(isU()){unT=0;rAl();tt('已锁定权限')}else auth
 $('hdr-new').onclick=()=>gp('create','新建攻坚任务',()=>oFm());
 }
 
-function rSn(){const sl=$('sunday-banner-slot'),now=new Date(),t0=tdStr(now);if(now.getDay()!==0||SS().lastBackupDate===t0||SS().dismissedSundayBackupFor===t0){sl.innerHTML='';return}sl.innerHTML=`<div class="sunday-banner sb"><div><strong>周日提醒</strong>：建议复制本周学习备份发微信保存！</div><div class="sunday-banner-actions">${btn('bp','sun-now','立即备份')}${btn('bs','sun-later','稍后')}</div></div>`;$('sun-now').onclick=oBk;$('sun-later').onclick=()=>{SS().dismissedSundayBackupFor=t0;svSt();rSn()}}
+function rSn(){const sl=$('sunday-banner-slot'),now=new Date(),t0=tdStr(now);if(now.getDay()!==0||SS().lastBackupDate===t0||SS().dismissedSundayBackupFor===t0||(syK&&sySt==='ok')){sl.innerHTML='';return}sl.innerHTML=`<div class="sunday-banner sb"><div><strong>周日提醒</strong>：${syK?'云同步暂未完成，建议点右上角同步或导出备份。':'建议开启云同步或复制本周学习备份发微信保存！'}</div><div class="sunday-banner-actions">${btn('bp','sun-now',syK?'云备份':'立即备份')}${btn('bs','sun-later','稍后')}</div></div>`;$('sun-now').onclick=oBk;$('sun-later').onclick=()=>{SS().dismissedSundayBackupFor=t0;svSt();rSn()}}
 
 function rTb(){const dow=new Date().getDay(),ts=[['today','今日作战台',st.tasks.filter(t=>t.status==='review'||(t.status==='active'&&t.days.includes(dow))).length],['board','学科战役全景',st.tasks.filter(t=>t.status!=='completed').length],['medals','已攻克勋章墙',st.tasks.filter(t=>t.status==='completed').length]];$('nav-tabs').innerHTML=ts.map(([id,l,c])=>btn(`tab-btn${tab===id?' active':''}`,'',`${l} <span class="tc num">${c}</span>`,`data-tab="${id}"`)).join('');on('#nav-tabs .tab-btn',b=>{tab=b.dataset.tab;rAl()})}
 
@@ -560,8 +752,8 @@ ${sBD?`<div class="board-done-wrap">${!done.length?'<div class="mn">暂无已攻
 on('.js-fs',b=>{fS=b.dataset.v;rBd()},main);on('.js-fc',b=>{fC=b.dataset.v;rBd()},main);
 $('toggle-done-bar').onclick=()=>{sBD=!sBD;rBd()};
 on('.js-edt',b=>gp('edit','修改攻坚任务',()=>oFm({taskId:b.dataset.id})),main);
-on('.js-act',b=>gp('status','调配任务进入攻坚',()=>{const t=byId(b.dataset.id);if(!t)return;t.status=t.checkins.length>=t.targetCount?'review':'active';cm(0);const l=cTd(null),q=gQt();tt(l>q?`已投入攻坚，今日 ${l}/${q} 分`:'已移入今日作战台')}),main);
-on('.js-que',b=>gp('status','移回排队池',()=>{const t=byId(b.dataset.id);if(!t)return;t.status='queued';cm(0);tt('已移回排队池')}),main);
+on('.js-act',b=>gp('status','调配任务进入攻坚',()=>{const t=byId(b.dataset.id);if(!t)return;t.status=t.checkins.length>=t.targetCount?'review':'active';t.updatedAt=Date.now();cm(0);const l=cTd(null),q=gQt();tt(l>q?`已投入攻坚，今日 ${l}/${q} 分`:'已移入今日作战台')}),main);
+on('.js-que',b=>gp('status','移回排队池',()=>{const t=byId(b.dataset.id);if(!t)return;t.status='queued';t.updatedAt=Date.now();cm(0);tt('已移回排队池')}),main);
 on('.js-brev',b=>auth('进行阶段汇总验收',()=>oRv(b.dataset.id)),main);
 on('.js-nxt',b=>gp('create','开启下一阶段任务',()=>{const t=byId(b.dataset.id);if(t)oFm({chainFrom:t})}),main);
 if(ldM){const kp=main.querySelector('.kanban-pipeline');kp.style.setProperty('--kh',Math.max(300,$('vp-rot').clientHeight-kp.offsetTop-20)+'px')}
@@ -580,7 +772,9 @@ on('.js-nxt',b=>gp('create','开启下一阶段任务',()=>{const t=byId(b.datas
 
 function rAl(){rHd();rSn();rTb();if(tab==='today')rTd();else if(tab==='board')rBd();else rMd();rPr()}
 setInterval(()=>{if(unT&&Date.now()>=unT){unT=0;rHd()}},15000);
-apLd();tSc();loadInit().then(l=>{st=l;svSt();rAl()});
+window.addEventListener('online',()=>{if(syK)sySync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syK)sySync()});
+syInitKey();apLd();tSc();loadInit().then(l=>{st=l;svLoc();rAl();if(syK)sySync()});
 })();
 </script>
 </body>
