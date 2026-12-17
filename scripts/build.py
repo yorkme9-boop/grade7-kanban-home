@@ -39,10 +39,20 @@ def run_esbuild(code: str, loader: str) -> str | None:
 
 
 def minify_css_fallback(css: str) -> str:
+    strings: list[str] = []
+
+    def _stash(m: re.Match[str]) -> str:
+        strings.append(m.group(0))
+        return f"__CSS_STR_{len(strings) - 1}__"
+
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
+    css = re.sub(r"""("([^"\\]|\\.)*"|'([^'\\]|\\.)*')""", _stash, css)
     css = re.sub(r"\s+", " ", css)
-    css = re.sub(r"\s*([{}:;,>~])\s*", r"\1", css)
+    css = re.sub(r"\s*([{};,>~])\s*", r"\1", css)
+    css = re.sub(r":\s+", ":", css)
     css = css.replace(";}", "}")
+    for idx, val in enumerate(strings):
+        css = css.replace(f"__CSS_STR_{idx}__", val)
     return css.strip()
 
 
