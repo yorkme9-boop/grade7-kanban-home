@@ -3,14 +3,26 @@ const SNAP_TTL_SECONDS = 15 * 86400; // 15 days in KV
 const MAX_SNAPSHOTS = 14;
 const SNAP_THROTTLE_MS = 10 * 60 * 1000; // update today's snapshot at most every 10 min unless counts change
 
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Sync-Key',
+  'Access-Control-Max-Age': '86400',
+};
+
 function jsonRes(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
+      ...CORS_HEADERS,
     },
   });
+}
+
+export async function onRequestOptions() {
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
 async function deriveSpaceId(token) {

@@ -1,0 +1,14 @@
+# OS & editor junk
+.DS_Store
+Thumbs.db
+
+# Build artifacts & signing keys
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Temporary scratch & Python cache
+scratch/
+__pycache__/
+*.pyc

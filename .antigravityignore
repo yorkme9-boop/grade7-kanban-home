@@ -1,0 +1,7 @@
+# 忽略压缩产物和大体积二进制，避免占用上下文与 Token
+index.html
+*.apk
+*.aab
+*.keystore
+*.jks
+scratch/

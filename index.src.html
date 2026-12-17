@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>七年级学科攻坚看台 · V2.5</title>
+<title>七年级学科攻坚看台 · V2.5.1</title>
 <link rel="icon" href="data:,">
 <style>
 :root{--bg:#F5F5F7;--rec:rgba(118,118,128,.09);--recs:#EFEFF4;--c:#fff;--bd:rgba(60,60,67,.10);--bds:rgba(60,60,67,.18);--t:#1D1D1F;--s:#6E6E73;--m:#86868B;--p:#0071E3;--ph:#0077ED;--ps:rgba(0,113,227,.09);--ok:#248A3D;--oks:#EBF7EE;--dg:#FFF2F1;--dgt:#C92A2A;--dgb:rgba(255,59,48,.22);--r:18px;--rs:12px;--sh:0 2px 12px rgba(0,0,0,.04)}
@@ -27,7 +27,7 @@ button:active{transform:scale(.97)}button:disabled{opacity:.35;cursor:default;tr
 input,textarea{padding:7px 11px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);width:100%;outline:none;font-size:14px}
 input{min-height:38px}textarea{min-height:74px;resize:vertical}
 input:focus,textarea:focus{background:#fff;border-color:var(--p);box-shadow:0 0 0 3px rgba(0,113,227,.14)}
-#vp-rot.is-land{position:fixed;top:0;overflow:hidden;background:var(--bg);z-index:1;transform-origin:0 0}
+#vp-rot.is-land{position:fixed;top:0;overflow:hidden;background:var(--bg);z-index:1;transform-origin:0 0;touch-action:none}
 #vp-rot.land-cw{left:var(--lh);width:var(--lw);height:var(--lh);transform:rotate(90deg)}
 #vp-rot.land-ccw{left:0;top:var(--lw);width:var(--lw);height:var(--lh);transform:rotate(-90deg)}
 #vp-rot.is-land #vp-scroll{width:100%;height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
@@ -117,11 +117,11 @@ input:focus,textarea:focus{background:#fff;border-color:var(--p);box-shadow:0 0 
 .pf0{margin-top:8px;border:1px solid var(--bds);border-radius:8px;padding:6px 8px;font-size:11px;color:var(--s)}.pbl{border-bottom:1px dashed #999;height:18px}#print-weekly-sheet{display:none}
 .bt1{border-top:1px solid var(--bd);padding-top:10px}.mt8{margin-top:8px}.mb6{margin-bottom:6px}.mono{font-family:monospace;font-size:12px}.f12{font-size:12px}.f14{font-size:14px}
 #vp-rot.is-land .kanban-pipeline{grid-template-columns:repeat(3,minmax(0,1fr))}#vp-rot.is-land .cards-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
-#pg-nav{display:none}#vp-rot.is-land #pg-nav{display:flex;flex-direction:column;gap:10px;position:absolute;right:12px;bottom:72px;z-index:1300}.pgb{min-width:40px;min-height:40px;width:40px;height:40px;border-radius:999px;background:rgba(29,29,31,.6);color:#fff;padding:0}
+#pg-nav{display:none}#vp-rot.is-land #pg-nav{display:flex;flex-direction:column;gap:10px;position:absolute;right:12px;bottom:72px;z-index:1100}.pgb{min-width:40px;min-height:40px;width:40px;height:40px;border-radius:999px;background:rgba(29,29,31,.6);color:#fff;padding:0}
 #vp-rot.is-land .kc{max-height:var(--kh,520px);overflow-y:auto}#vp-rot.is-land .kanban-mini-card{padding:10px;gap:6px}.due{color:var(--dgt)}
 @media(max-width:900px){.kanban-pipeline{grid-template-columns:1fr}}
 @media(max-width:640px){.app-shell{padding:12px 12px 36px}.nav-tabs{display:flex;width:100%}.cards-grid,.fg{grid-template-columns:1fr}.timer-digits{font-size:56px}}
-@media print{@page{size:A4 landscape;margin:10mm}html,body{background:#fff!important;color:#111!important;font-size:12px!important}#vp-rot,.app-shell,.modal-backdrop,.focus-overlay,.toast{display:none!important}#print-weekly-sheet{display:block!important;width:100%;color:#111}.ptb{min-width:0}.ptb th,.ptb td{border-color:#444}.ptb tr{break-inside:avoid}.ptb th,.pdo,.wt-td,.wt-ok{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{@page{size:A4 landscape;margin:10mm}html,body{background:#fff!important;color:#111!important;font-size:12px!important;overflow:visible!important}#vp-rot,.app-shell,.modal-backdrop,.focus-overlay,.toast{display:none!important}#print-weekly-sheet{display:block!important;width:100%;color:#111}.ptb{min-width:0}.ptb th,.ptb td{border-color:#444}.ptb tr{break-inside:avoid}.ptb th,.pdo,.wt-td,.wt-ok{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -169,7 +169,8 @@ const RM={
 };
 const SM=Object.fromEntries(Object.entries(RM).map(([k,[ts,ps]])=>[k,{ts:ts.map(s=>{const x=s.split('|');return{n:x[0],u:x[1],m:MODES[+x[2]],dt:+x[3],dr:+x[4],th:+x[5],cr:x[6]}}),ps:ps.map(s=>{const x=s.split('|');return{c:CATS[+x[0]],ti:+x[1],t:x[2],p:x[3],ds:[...x[4]].map(Number),tg:+x[5]}})}]));
 const DP={create:true,edit:false,delete:false,status:true,skip:true,freeSkips:2};
-const SY_K_LS='g7k_sync_key_v1',SY_M_LS='g7k_sync_meta_v1',SY_API='/api/sync',SY_OK=/^[A-Za-z0-9_-]{12,128}$/,SY_NET=/^https?:$/.test(location.protocol);
+const CF_HOME='https://grade7-kanban-home.pages.dev',IS_HTTP=/^https?:$/.test(location.protocol);
+const SY_K_LS='g7k_sync_key_v1',SY_M_LS='g7k_sync_meta_v1',SY_API=(IS_HTTP&&/\.pages\.dev$/i.test(location.hostname))?'/api/sync':`${CF_HOME}/api/sync`,SY_OK=/^[A-Za-z0-9_-]{12,128}$/,SY_NET=/^(https?|file):$/.test(location.protocol);
 
 let st=null,tab='today',fS='全部',fC='全部',unT=0,foc=null,clMd=null,tmT=null,ldM=0,sBD=false,locFresh=false;
 let syK='',syM={rev:0,updatedAt:'',dirty:false,clientId:''},sySt='off',syT=null,syBusy=false;
@@ -190,14 +191,16 @@ const cm=(c=1)=>{svSt();if(c)cMd();rAl()},uS=t=>t.metricMode===SR?'分':'%';
 
 function apLd(){const vr=$('vp-rot');if(!vr)return;const vw=document.documentElement.clientWidth||window.innerWidth,vh=document.documentElement.clientHeight||window.innerHeight;vr.style.setProperty('--lw',vh+'px');vr.style.setProperty('--lh',vw+'px');vr.className=ldM===1?'is-land land-cw':(ldM===-1?'is-land land-ccw':'');document.body.style.overflow=ldM?'hidden':'';try{sessionStorage.setItem('g7k_land',String(ldM))}catch(e){}}
 window.addEventListener('resize',()=>{if(ldM){apLd();if(tab==='board')rBd()}});
-function tSc(){const vr=$('vp-rot'),R0=()=>$('vp-scroll');let sc=null,lx=0,ly=0,v=0,lt=0,rf=0;
-const fS=t=>{for(let e=t;e&&e!==vr;e=e.parentElement)if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY))return e;return t.closest&&t.closest('.modal-backdrop,.focus-overlay')?null:R0()};
+function tSc(){const vr=$('vp-rot'),R0=()=>$('vp-scroll');let sc=null,sx=null,lSc=null,x0=0,y0=0,lx=0,ly=0,mv0=false,v=0,lt=0,rf=0;
+const elOf=t=>t?.nodeType===1?t:t?.parentElement;
+const fS=t=>{const e0=elOf(t);for(let e=e0;e&&e!==vr;e=e.parentElement)if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY))return e;return e0?.closest('.modal-backdrop,.focus-overlay')?null:R0()};
+const fX=t=>{for(let e=elOf(t);e&&e!==vr;e=e.parentElement)if(e.scrollWidth>e.clientWidth+1&&/auto|scroll/.test(getComputedStyle(e).overflowX))return e;return null};
 const mv=(e,d)=>{const b=e.scrollTop;e.scrollTop=b+d;if(e.scrollTop===b&&e!==R0()&&!e.closest('.modal-backdrop,.focus-overlay'))R0().scrollTop+=d};
-vr.addEventListener('touchstart',e=>{if(!ldM)return;cancelAnimationFrame(rf);const t=e.touches[0];sc=fS(e.target);lx=t.clientX;ly=t.clientY;v=0;lt=Date.now()},{passive:true});
-vr.addEventListener('touchmove',e=>{if(!ldM||!sc)return;const t=e.touches[0],dx=t.clientX-lx,n=Date.now();if(Math.abs(dx)<Math.abs(t.clientY-ly))return;e.preventDefault();const d=dx*ldM;mv(sc,d);v=d/Math.max(1,n-lt);lt=n;lx=t.clientX;ly=t.clientY},{passive:false});
-vr.addEventListener('touchend',()=>{if(!ldM||!sc)return;const e=sc;let s=Math.max(-60,Math.min(60,v*16));sc=null;const f=()=>{if(Math.abs(s)<.5)return;mv(e,s);s*=.94;rf=requestAnimationFrame(f)};if(Date.now()-lt<90)f()},{passive:true});
+vr.addEventListener('touchstart',e=>{if(!ldM)return;cancelAnimationFrame(rf);const t=e.touches[0];sc=fS(e.target);sx=fX(e.target);if(sc?.classList?.contains('kc'))lSc=sc;x0=lx=t.clientX;y0=ly=t.clientY;mv0=false;v=0;lt=Date.now()},{passive:true});
+vr.addEventListener('touchmove',e=>{if(!ldM||(!sc&&!sx))return;const t=e.touches[0];if(!mv0){if(Math.hypot(t.clientX-x0,t.clientY-y0)<5)return;mv0=true;lx=t.clientX;ly=t.clientY;lt=Date.now()}if(e.cancelable)e.preventDefault();const dx=t.clientX-lx,dy=t.clientY-ly,n=Date.now();if(sx&&Math.abs(dy)>Math.abs(dx)){sx.scrollLeft+=-dy*ldM;v=0}else if(sc){const d=dx*ldM;mv(sc,d);v=d/Math.max(1,n-lt)}lt=n;lx=t.clientX;ly=t.clientY},{passive:false});
+vr.addEventListener('touchend',()=>{if(!ldM||!sc||!mv0)return;const e=sc;let s=Math.max(-60,Math.min(60,v*16));sc=null;sx=null;mv0=false;const f=()=>{if(Math.abs(s)<.5)return;mv(e,s);s*=.94;rf=requestAnimationFrame(f)};if(Date.now()-lt<90&&Math.abs(s)>=1)f()},{passive:true});
 $('pg-nav').innerHTML=btn('pgb','pg-up',ico('up'),'aria-label="上翻"')+btn('pgb','pg-dn',ico('down'),'aria-label="下翻"');
-const pg=k=>{cancelAnimationFrame(rf);const m=$('modal-backdrop').classList.contains('hidden')?R0():$('modal-body');if(m)m.scrollBy({top:k*m.clientHeight*.8,behavior:'smooth'})};
+const pg=k=>{cancelAnimationFrame(rf);if(!$('modal-backdrop').classList.contains('hidden')){$('modal-body')?.scrollBy({top:k*$('modal-body').clientHeight*.8,behavior:'smooth'});return}const r=R0();if(r&&r.scrollHeight>r.clientHeight+2&&(k<0?r.scrollTop>0:r.scrollTop+r.clientHeight<r.scrollHeight-1))r.scrollBy({top:k*r.clientHeight*.8,behavior:'smooth'});else{(lSc?.isConnected&&lSc.scrollHeight>lSc.clientHeight+1?[lSc]:Array.from($$('.kc')).filter(x=>x.scrollHeight>x.clientHeight+1)).forEach(x=>x.scrollBy({top:k*x.clientHeight*.8,behavior:'smooth'}))}};
 $('pg-up').onclick=()=>pg(-1);$('pg-dn').onclick=()=>pg(1)}
 
 function cyrb64(s,sd=0){let a=0xdeadbeef^sd,b=0x41c6ce57^sd;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(b>>>0).toString(16).padStart(8,'0')+(a>>>0).toString(16).padStart(8,'0')}
@@ -227,12 +230,12 @@ function syInitKey(){
   if(!syM.clientId)syM.clientId='d_'+genSyK().slice(0,10);
   sySt=syK&&SY_NET?'idle':'off';
 }
-function syUrl(k=syK){return k?`${location.origin}${location.pathname}?k=${encodeURIComponent(k)}`:''}
+function syUrl(k=syK){return k?`${IS_HTTP?location.origin+location.pathname:CF_HOME+'/'}?k=${encodeURIComponent(k)}`:''}
 function setSyK(k,keepUrl=true){
   syK=SY_OK.test(k)?k:'';
   try{if(syK)localStorage.setItem(SY_K_LS,syK);else localStorage.removeItem(SY_K_LS)}catch(e){}
   syM={rev:0,updatedAt:'',dirty:false,clientId:syM.clientId||('d_'+genSyK().slice(0,10)),k:syK};svSyM();
-  if(keepUrl&&SY_NET){try{history.replaceState(null,'',syK?`${location.pathname}?k=${encodeURIComponent(syK)}`:location.pathname)}catch(e){}}
+  if(keepUrl&&IS_HTTP){try{history.replaceState(null,'',syK?`${location.pathname}?k=${encodeURIComponent(syK)}`:location.pathname)}catch(e){}}
   sySt=syK&&SY_NET?'idle':'off';rSyPill();
 }
 function isPureDemo(s){if(!s||!Array.isArray(s.tasks)||!s.tasks.length)return false;const allD=s.tasks.every(t=>S(t.id).startsWith('task_demo_'));const ciN=s.tasks.reduce((a,t)=>a+(t.checkins?.length||0),0);return allD&&!s.settings?.parentPinHash&&ciN<=5}
@@ -502,7 +505,7 @@ const sDs=()=>Array.from($$('#tf-days .day-chip.selected')).map(b=>+b.dataset.do
 const adv=s=>{$('tf-adv').style.display=s?'grid':'none';$('tf-adv-btn').textContent=s?'收起更多设置 ▴':'更多设置：类型 · 用时 · 次数 · 达标线 · 标准 ▾'};
 const sync=()=>{const star=fM0===SR,u=V('tf-unit')||'题';tog('#tf-modes .js-tf-mode','mode',fM0);$('tf-tot-wrap').style.display=star?'none':'flex';$('tf-tot-lbl').textContent=`每次数量（${u}）· 单位可点选或自己写`;tog('#tf-units .sp','u',u);$('tf-th-lbl').textContent=star?'达标线（1~10 分）':'达标线（正确率 %）';if(star&&+V('tf-th')>10)V('tf-th',8);if(!star&&+V('tf-th')<=10)V('tf-th',90)};
 const chk=()=>{const w=$('tf-warn');if(fSt0!=='active'||!sDs().includes(dow)){w.style.display='none';return}const n=cTd(ex?ex.id:null)+pI(V('tf-dur'),15),q=gQt();if(n>q){w.textContent=`限额预警：加本任务今日 ${n}/${q} 分，建议先放排队池。`;w.style.display='block'}else w.style.display='none'};
-const ap=(tp,tpl)=>{fT0=tp.n;V('tf-type',tp.n);fM0=tp.m;if(tp.m!==SR){V('tf-unit',tp.u);V('tf-def-tot',tp.dt)}V('tf-dur',tp.dr);V('tf-th',tp.th);V('tf-crit',tp.cr);if(tpl){fC0=tpl.c;tog('.js-tf-cat','cat',fC0);V('tf-act',tpl.t);V('tf-prob',tpl.p);V('tf-tgt',tpl.tg);dCs(tpl.ds)}else if(!dirty){const m=SM[fS0],mx=m.ps.find(x=>m.ts[x.ti]===tp);if(mx)V('tf-act',mx.t)}};
+const ap=(tp,tpl)=>{fT0=tp.n;V('tf-type',tp.n);fM0=tp.m;if(tp.m!==SR){V('tf-unit',tp.u);V('tf-def-tot',tp.dt)}V('tf-dur',tp.dr);V('tf-th',tp.th);V('tf-crit',tp.cr);if(tpl){fC0=tpl.c;tog('.js-tf-cat','cat',fC0);V('tf-act',tpl.t);V('tf-prob',tpl.p);V('tf-tgt',tpl.tg);dCs(tpl.ds)}else if(!dirty){const m=SM[fS0],mx=m.ps.find(x=>m.ts[x.ti]===tp);V('tf-act',mx?mx.t:(tp.m===SR?tp.n:`${tp.n} ${tp.dt}${tp.u}`))}};
 const apL=l=>{fT0=S(l.n);V('tf-type',fT0);if(MODES.includes(l.m))fM0=l.m;V('tf-unit',S(l.u,'题'));['dur:dr','def-tot:dt','th:th','tgt:tg','crit:cr'].forEach(s=>{const[a,b]=s.split(':');if(l[b]!=null)V('tf-'+a,l[b])});if(CATS.includes(l.c)){fC0=l.c;tog('.js-tf-cat','cat',fC0)}if(Array.isArray(l.ds)&&l.ds.length)dCs(l.ds)};
 const pnt=def=>{const m=SM[fS0],L=SS().lastF?.[fS0],ts=[...m.ts,...myT(fS0).filter(x=>!m.ts.some(y=>y.n===x.n))];if(def){dirty=false;V('tf-act','');if(L)apL(L);else ap(m.ts[m.ps[0].ti],m.ps[0])}
 $('tf-tpl-lbl').textContent=`${fS0}推荐短标题（点选即填）`;
@@ -523,12 +526,12 @@ on('#tf-days .day-chip',b=>{b.classList.toggle('selected');chk()});$('tf-all-day
 pnt(!ex&&!ch);
 if(ex)$('tf-del').onclick=()=>gp('delete','删除攻坚任务',()=>{st.tasks=st.tasks.filter(t=>t.id!==ex.id);SS().deletedIds={...(SS().deletedIds||{}),[ex.id]:Date.now()};SS().weeklySkips=SS().weeklySkips.filter(s=>s.taskId!==ex.id);SS().customOrder=(SS().customOrder||[]).filter(x=>x!==ex.id);cm();tt('已删除任务')});
 $('tf-save').onclick=()=>{
-const err=$('tf-err');SE(err,'');const act=V('tf-act'),ds=sDs(),dr=V('tf-dur'),tr=V('tf-tgt'),totr=V('tf-def-tot'),thr=V('tf-th'),star=fM0===SR,un=V('tf-unit')||'题',tn=V('tf-type'),E=m=>{adv(1);SE(err,m)};
-if(!act)return SE(err,'请填标题');if(!ds.length)return SE(err,'请选排期');if(!star&&!isI(totr,1))return SE(err,'数量需为正整数');if(!isI(dr,1)||!isI(tr,1))return E('用时和次数需为正整数');if(!isI(thr,1,star?10:100))return E('达标线无效');
-const p={subject:fS0,category:fC0,taskType:tn,unit:star?'分':un,problem:V('tf-prob'),action:act,duration:+dr,days:ds,targetCount:+tr,metricMode:fM0,defaultTotal:star?10:+totr,passThreshold:+thr,criteria:V('tf-crit')||'阶段测达标即关闭',due:V('tf-due'),updatedAt:Date.now()},y={n:tn,u:un,m:fM0,dt:p.defaultTotal,dr:+dr,th:+thr,cr:p.criteria};
+const err=$('tf-err');SE(err,'');const act=V('tf-act'),ds=sDs(),dr=V('tf-dur'),tr=V('tf-tgt'),totr=V('tf-def-tot'),thr=V('tf-th'),du=V('tf-due'),star=fM0===SR,un=V('tf-unit')||'题',tn=V('tf-type'),E=m=>{adv(1);SE(err,m)};
+if(!act)return SE(err,'请填标题');if(!ds.length)return SE(err,'请选排期');if(du&&!/^\d{4}-\d\d-\d\d$/.test(du))return SE(err,'截止日期格式需为 YYYY-MM-DD');if(!star&&!isI(totr,1))return SE(err,'数量需为正整数');if(!isI(dr,1)||!isI(tr,1))return E('用时和次数需为正整数');if(!isI(thr,1,star?10:100))return E('达标线无效');
+const p={subject:fS0,category:fC0,taskType:tn,unit:star?'分':un,problem:V('tf-prob'),action:act,duration:+dr,days:ds,targetCount:+tr,metricMode:fM0,defaultTotal:star?10:+totr,passThreshold:+thr,criteria:V('tf-crit')||'阶段测达标即关闭',due:du,updatedAt:Date.now()},y={n:tn,u:un,m:fM0,dt:p.defaultTotal,dr:+dr,th:+thr,cr:p.criteria};
 SS().lastF={...SS().lastF,[fS0]:{...y,tg:+tr,ds,c:fC0}};
 if(sv&&tn)SS().myTypes={...SS().myTypes,[fS0]:[y,...myT(fS0).filter(x=>x.n!==tn)].slice(0,8)};
-if(ex){Object.assign(ex,p);if(ex.status!=='completed'&&ex.status!=='review')ex.status=fSt0;if(ex.checkins.length>=ex.targetCount&&ex.status==='active')ex.status='review'}
+if(ex){Object.assign(ex,p);if(ex.status!=='completed')ex.status=fSt0==='queued'?'queued':(ex.checkins.length>=ex.targetCount?'review':'active')}
 else st.tasks.unshift(Object.assign({id:`task_${Date.now()}_${Math.floor(Math.random()*1000)}`,status:fSt0,phaseOf:d.phaseOf,phaseNo:d.phaseNo,createdAt:td,completedAt:null,skippedDates:[],checkins:[],reviews:[]},p));
 cm();tt(ex?'任务已更新':(sv&&tn?'已建立 · 类型已存为常用':'新任务已建立'));
 };
@@ -545,12 +548,12 @@ t:'阶段汇总验收判定',w:true,
 b:`${badges(t)}<div class="ta">${esc(t.action)}</div><div class="im num">完成 <strong>${tot}</strong> 次，均耗时 <strong>${avg}</strong> 分</div>
 <div class="mcw"><div class="mc"><span>打卡走势</span><span>验收线：${t.passThreshold}${u}</span></div>${svgTr(t,{w:640,h:124})}</div>
 ${wl?`<div class="tma"><strong>孩子记录的卡点：</strong>${wl}</div>`:''}<div class="tma"><strong>标准：</strong>${esc(t.criteria)}</div>${hist}
-<div class="fg">${fld(isS?'评分（1~10）':'正确率（0~100%）','rv-sc',nInp('rv-sc','','min="0" max="'+(isS?10:100)+'" placeholder="输入结果"'))}<div class="ff" style="justify-content:flex-end"><div id="rv-judge" class="mn" style="padding:10px 12px;border-radius:10px;background:var(--rec)">输入结果对比阈值</div></div>${fld('家长评语（收入勋章墙）','rv-note',inp('rv-note','text','','placeholder="如：计算稳了很多"'),1)}</div><div id="rv-err" class="em hide"></div>`,
+<div class="fg">${fld(isS?'评分（1~10）':'正确率（0~100%）','rv-sc',nInp('rv-sc','','min="'+(isS?1:0)+'" max="'+(isS?10:100)+'" placeholder="输入结果"'))}<div class="ff" style="justify-content:flex-end"><div id="rv-judge" class="mn" style="padding:10px 12px;border-radius:10px;background:var(--rec)">输入结果对比阈值</div></div>${fld('家长评语（收入勋章墙）','rv-note',inp('rv-note','text','','placeholder="如：计算稳了很多"'),1)}</div><div id="rv-err" class="em hide"></div>`,
 f:`${btn('bs','rv-add3','追加 3 次')}${btn('bs','rv-add7','追加 7 次')}${btn('bk','rv-cls','达标关闭 · 入勋章墙')}${btn('bp','rv-nxt','达标 · 下一阶段')}`,
 om:()=>{
 const sEl=$('rv-sc'),jEl=$('rv-judge'),err=$('rv-err');
 sEl.oninput=()=>{const r=V('rv-sc');if(!/^\d+$/.test(r)){jEl.textContent='输入结果对比阈值';jEl.style.cssText='padding:10px 12px;border-radius:10px;background:var(--rec);color:var(--m)';return}const ok=+r>=t.passThreshold;jEl.textContent=ok?`已达标（≥ ${t.passThreshold}${u}）`:`未达阈值（< ${t.passThreshold}${u}）`;jEl.style.cssText=`padding:10px 14px;border-radius:10px;font-weight:600;background:${ok?'var(--oks)':'var(--rec)'};color:${ok?'var(--ok)':'var(--t)'}`};
-const gSc=()=>{const r=V('rv-sc');if(!r)return null;if(!isI(r,0,isS?10:100)){SE(err,isS?'评分 1~10':'正确率 0~100');return undefined}return+r};
+const gSc=()=>{const r=V('rv-sc');if(!r)return null;if(!isI(r,isS?1:0,isS?10:100)){SE(err,isS?'评分 1~10':'正确率 0~100');return undefined}return+r};
 const addM=c=>{SE(err,'');const sc=gSc();if(sc===undefined)return;t.reviews.push({date:tdStr(),passed:false,score:sc,addedCount:c,note:V('rv-note')||`追加${c}次`});t.targetCount+=c;t.status='active';t.updatedAt=Date.now();cm();tt(`已追加 ${c} 次`)};
 const clsIt=n=>{SE(err,'');const sc=gSc();if(sc===undefined)return;const d=tdStr();t.reviews.push({date:d,passed:true,score:sc,addedCount:0,note:V('rv-note')||'阶段达标'});t.status='completed';t.completedAt=d;t.updatedAt=Date.now();cm();if(n)oFm({chainFrom:t});else tt('已收入勋章墙')};
 $('rv-add3').onclick=()=>addM(3);$('rv-add7').onclick=()=>addM(7);$('rv-cls').onclick=()=>clsIt(false);$('rv-nxt').onclick=()=>clsIt(true);
@@ -633,7 +636,7 @@ if($('sy-bind'))$('sy-bind').onclick=()=>{$('sy-bind-box').classList.toggle('hid
 if($('sy-chg'))$('sy-chg').onclick=()=>{$('sy-bind-box').classList.toggle('hide');$('sy-in')?.focus()};
 if($('sy-in-ok'))$('sy-in-ok').onclick=()=>{
   const raw=V('sy-in'),err=$('sy-err');SE(err,'');
-  let k=raw;try{if(raw.includes('k='))k=new URL(raw,location.origin).searchParams.get('k')||raw}catch(e){}
+  let k=raw;try{if(raw.includes('k='))k=new URL(raw,CF_HOME).searchParams.get('k')||raw}catch(e){}
   k=k.trim();if(!SY_OK.test(k))return SE(err,'口令格式无效（需 12~128 位字母或数字）');
   const go=()=>{setSyK(k);cMd();oBk();sySync(true)};
   if(hP&&syK)auth('更换云同步空间',go);else go();
@@ -641,9 +644,9 @@ if($('sy-in-ok'))$('sy-in-ok').onclick=()=>{
 if(syK&&SY_NET)loadSnaps();
 $('bk-dl').onclick=()=>{try{const u=URL.createObjectURL(new Blob([JSON.stringify(st,null,2)],{type:'application/json;charset=utf-8'})),a=Object.assign(document.createElement('a'),{href:u,download:`grade7_kanban_backup_${t0}.json`});document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(u),1000);mk();tt('已触发下载')}catch(e){tt('请用复制文本')}};
 $('bk-cp').onclick=()=>{const ok=cpTxt($('bk-out'));mk();tt(ok?'已复制':'请长按复制')};
-const imp=txt=>{const err=$('bk-err');SE(err,'');let mig;try{mig=migrate(JSON.parse(txt))}catch(e){return SE(err,e.message||'JSON 解析失败')}const had=!!SS()?.parentPinHash;const app=()=>{const lv=SS()?.parentPinHash||'';if(had&&lv){mig.settings.parentPinHash=lv;st=mig;cm();tt('已恢复')}else{mig.settings.parentPinHash='';st=mig;cm();oPin({m:true,t:'已导入 · 请设家长 PIN',d:`已导入 ${mig.tasks.length} 条任务！请设 PIN。`})}};if(had)auth('覆盖恢复看板数据',app);else app()};
+const imp=txt=>{const err=$('bk-err');SE(err,'');let mig;try{mig=migrate(JSON.parse(txt))}catch(e){return SE(err,e.message||'JSON 解析失败')}const had=!!SS()?.parentPinHash;const app=()=>{const lv=SS()?.parentPinHash||'';if(had&&lv){mig.settings.parentPinHash=lv;st=mig;cm();tt('已恢复')}else if(mig.settings.parentPinHash){st=mig;cm();tt('已恢复备份（含原家长 PIN）')}else{oPin({m:true,t:'已导入 · 请设家长 PIN',d:`即将导入 ${mig.tasks.length} 条任务，请先设家长 PIN。`,ok:()=>{mig.settings.parentPinHash=SS().parentPinHash;st=mig;cm();tt('已导入并启用家长 PIN')}})}};if(had)auth('覆盖恢复看板数据',app);else app()};
 $('bk-res').onclick=()=>{const t=V('bk-in');if(!t)return SE($('bk-err'),'请先粘贴文本');imp(t)};
-$('bk-file').onchange=e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>imp(S(r.result));r.readAsText(f,'utf-8')};
+$('bk-file').onchange=e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>imp(S(r.result));r.readAsText(f,'utf-8')};
 }
 });
 }
@@ -676,7 +679,7 @@ function prImgs(){
 const all=st.tasks.filter(t=>t.status==='active'||t.status==='review'),PS=9;
 const pages=[];for(let i=0;i<all.length;i+=PS)pages.push(all.slice(i,i+PS));
 if(!pages.length)pages.push([]);
-const W=1754,H=1240,b=wkBnd(),M=56,TW=W-M*2,cs=[130,370,136,136,136,136,136,136,136,130];
+const W=1754,H=1240,b=wkBnd(),M=56,TW=W-M*2,cs=[140,396,138,138,138,138,138,138,138,140];
 return pages.map((list,pi)=>{
 const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
 const F=(s,c,w='')=>{x.font=`${w?w+' ':''}${s}px sans-serif`;x.fillStyle=c},T=(s,a,b0,al='left')=>{x.textAlign=al;x.fillText(s,a,b0)},R=(a,b0,w,h,f)=>{if(f){x.fillStyle=f;x.fillRect(a,b0,w,h)}else x.strokeRect(a,b0,w,h)},L=(a,b0,c,d)=>{x.beginPath();x.moveTo(a,b0);x.lineTo(c,d);x.stroke()};
@@ -762,7 +765,7 @@ const oP=co.length?(()=>{const ord=new Map(co.map((id,i)=>[id,i]));return[...pRa
 const isC=oP.map(t=>t.id).join(',')!==rP.map(t=>t.id).join(','),rest=st.tasks.filter(t=>t.status==='active'&&!t.days.includes(dow));
 const skT=!cp.skip?'顺延需家长 PIN':(lm>=99?'顺延免密：不限':`本周顺延余：<strong>${fSk}/${lm}</strong> 次`);
 
-let html=rvs.length?`<section class="review-zone"><div class="sh"><h2 class="st">待汇总验收（${rvs.length} 项）</h2></div><div class="cards-grid">${rvs.map(t=>`<article class="task-card" data-task-id="${esc(t.id)}"><div class="ctr">${badges(t,'<span class="b bph">待验收</span>')}<span class="bdu num">${t.checkins.length}/${t.targetCount}次</span></div><p class="ta">${esc(t.action)}</p><p class="tp">标准：${esc(t.criteria)}</p><div class="cas">${bId('bp am js-rev','家长汇总验收',t.id)}</div></article>`).join('')}</div></section>`:'';
+let html=rvs.length?`<section class="review-zone"><div class="sh"><h2 class="st">待汇总验收（${rvs.length} 项）</h2></div><div class="cards-grid">${rvs.map(t=>`<article class="task-card" data-task-id="${esc(t.id)}"><div class="ctr">${badges(t,'<span class="b bph">待验收</span>')}<span class="bdu num">${t.checkins.length}/${t.targetCount}次</span></div><p class="ta">${esc(t.action)}</p><p class="tp">标准：${esc(t.criteria)}</p><div class="cas">${bId('bp am js-rev','家长汇总验收',t.id)}${bId('bs js-edt','编辑',t.id)}</div></article>`).join('')}</div></section>`:'';
 html+=`<section class="section-block"><div class="sh"><div class="rw"><h2 class="st">今日作战清单</h2>${isC?btn('bs f12','btn-reset-sort',ico('reset')+' 恢复推荐顺序'):''}</div><span class="skip-hint num">${skT}</span></div>`;
 if(!due.length)html+='<div class="empty-state">今天没有排期任务，可新建或去学科战役全景调入。</div>';
 else html+=`<div class="cards-grid">${[...oP,...set].map((t,idx)=>{
@@ -776,8 +779,9 @@ return`<article class="task-card${ci?' is-done-today':(sk?' is-skipped-today':''
 if(rest.length)html+=`<div class="mn mt8">休息排期（${rest.length}）：${rest.map(t=>esc(`${t.subject}·${t.action}(${fmtD(t.days)})`)).join('、')}</div>`;
 main.innerHTML=html+'</section>';
 if($('btn-reset-sort'))$('btn-reset-sort').onclick=()=>{SS().customOrder=[];cm(0);tt('已恢复推荐顺序')};
-on('.js-up',b=>{const i=+b.dataset.idx,ids=oP.map(t=>t.id);if(i>0){[ids[i-1],ids[i]]=[ids[i],ids[i-1]];SS().customOrder=ids;cm(0)}},main);
-on('.js-dn',b=>{const i=+b.dataset.idx,ids=oP.map(t=>t.id);if(i<ids.length-1){[ids[i+1],ids[i]]=[ids[i],ids[i+1]];SS().customOrder=ids;cm(0)}},main);
+const svO=ids=>{const S0=new Set(ids);let q=0;const out=(SS().customOrder||[]).filter(byId).map(x=>S0.has(x)?ids[q++]:x);while(q<ids.length)out.push(ids[q++]);SS().customOrder=out;cm(0)};
+on('.js-up',b=>{const i=+b.dataset.idx,ids=oP.map(t=>t.id);if(i>0){[ids[i-1],ids[i]]=[ids[i],ids[i-1]];svO(ids)}},main);
+on('.js-dn',b=>{const i=+b.dataset.idx,ids=oP.map(t=>t.id);if(i<ids.length-1){[ids[i+1],ids[i]]=[ids[i],ids[i+1]];svO(ids)}},main);
 on('.js-more',b=>{$(`tray-${b.dataset.id}`)?.classList.toggle('hide')},main);
 on('.js-focus',b=>oFc(b.dataset.id),main);on('.js-ci',b=>oCi(b.dataset.id),main);
 on('.js-skip',b=>skpTd(b.dataset.id),main);on('.js-undo',b=>undTd(b.dataset.id),main);
@@ -796,7 +800,7 @@ const all=st.tasks.filter(t=>(fS==='全部'||t.subject===fS)&&(fC==='全部'||t.
 const cols=[['queued','01','排队待办池'],['active','02','正在攻坚中'],['review','03','待汇总验收']],done=all.filter(t=>t.status==='completed').sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||''));
 
 main.innerHTML=`<div class="filter-bar"><div class="fgp"><span class="fl">学科点亮：</span>${['全部'].concat(SUBJECTS).map(s=>mkP('js-fs',s,sC[s],fS===s)).join('')}</div><div class="fgp"><span class="fl">维度点亮：</span>${['全部'].concat(CATS).map(c=>mkP('js-fc',c,cC[c],fC===c)).join('')}</div></div>
-<div class="kanban-pipeline">${cols.map(([s,n,tit])=>{const items=all.filter(t=>t.status===s);return`<div class="kc"><div class="kch"><span class="cs"><span class="ci num">${n}</span><span>${tit}</span></span><span class="num">${items.length}</span></div>${!items.length?'<div class="mn" style="padding:12px 4px;text-align:center">暂无任务</div>':items.map(t=>{const btns=s==='queued'?`${bId('bp f1 js-act','投入攻坚',t.id)}${bId('bs js-edt','编辑',t.id)}`:(s==='active'?`${bId('bs f1 js-que','移回排队',t.id)}${bId('bs f1 js-edt','编辑',t.id)}`:bId('bp f1 js-brev','汇总验收',t.id));return`<div class="kanban-mini-card">${badges(t)}<div class="b7 f14">${esc(t.action)}</div><div class="mn num">${t.checkins.length}/${t.targetCount}次 · ${t.duration}分 · ${fmtD(t.days)} ${dB(t)}</div><div class="rw">${btns}</div></div>`}).join('')}</div>`}).join('')}</div>
+<div class="kanban-pipeline">${cols.map(([s,n,tit])=>{const items=all.filter(t=>t.status===s);return`<div class="kc"><div class="kch"><span class="cs"><span class="ci num">${n}</span><span>${tit}</span></span><span class="num">${items.length}</span></div>${!items.length?'<div class="mn" style="padding:12px 4px;text-align:center">暂无任务</div>':items.map(t=>{const btns=s==='queued'?`${bId('bp f1 js-act','投入攻坚',t.id)}${bId('bs js-edt','编辑',t.id)}`:(s==='active'?`${bId('bs f1 js-que','移回排队',t.id)}${bId('bs f1 js-edt','编辑',t.id)}`:`${bId('bp f1 js-brev','汇总验收',t.id)}${bId('bs js-edt','编辑',t.id)}`);return`<div class="kanban-mini-card">${badges(t)}<div class="b7 f14">${esc(t.action)}</div><div class="mn num">${t.checkins.length}/${t.targetCount}次 · ${t.duration}分 · ${fmtD(t.days)} ${dB(t)}</div><div class="rw">${btns}</div></div>`}).join('')}</div>`}).join('')}</div>
 ${btn('ab','toggle-done-bar',`<span>最近已攻克归档 · <strong class="num">${done.length}</strong> 项</span><span>${sBD?'收起 ▲':'展开查看 ▼'}</span>`)}
 ${sBD?`<div class="board-done-wrap">${!done.length?'<div class="mn">暂无已攻克任务</div>':done.map(t=>`<div class="kanban-mini-card">${badges(t,`<span class="bdu num" style="margin-left:auto">${esc(t.completedAt||'')}</span>`)}<div class="b7 f14">${esc(t.action)}</div><div class="mn num">完成 ${t.checkins.length} 次</div>${bId('bs js-nxt','开启下一阶段',t.id)}</div>`).join('')}</div>`:''}`;
 
@@ -822,8 +826,9 @@ ${!done.length?'<div class="empty-state" style="margin-top:14px">还没有已攻
 on('.js-nxt',b=>gp('create','开启下一阶段任务',()=>{const t=byId(b.dataset.id);if(t)oFm({chainFrom:t})}),main);
 }
 
-function rAl(){rHd();rSn();rTb();if(tab==='today')rTd();else if(tab==='board')rBd();else rMd();rPr()}
-setInterval(()=>{if(unT&&Date.now()>=unT){unT=0;rHd()}},15000);
+let lTd=tdStr();
+function rAl(){lTd=tdStr();rHd();rSn();rTb();if(tab==='today')rTd();else if(tab==='board')rBd();else rMd();rPr()}
+setInterval(()=>{let u=0;if(unT&&Date.now()>=unT){unT=0;u=1}if(tdStr()!==lTd)rAl();else if(u)rHd()},15000);
 window.addEventListener('online',()=>{if(syK)sySync()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syK)sySync()});
 syInitKey();apLd();tSc();loadInit().then(l=>{st=l;svLoc();rAl();rsFoc();if(syK)sySync()});
