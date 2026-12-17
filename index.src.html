@@ -24,7 +24,7 @@ button:active{transform:scale(.97)}button:disabled{opacity:.35;cursor:default;tr
 input,textarea{padding:8px 12px;border-radius:var(--rs);border:1px solid var(--bd);background:var(--bg);width:100%;outline:none}
 input{min-height:44px}textarea{min-height:78px;resize:vertical}
 input:focus,textarea:focus{background:#fff;border-color:var(--p);box-shadow:0 0 0 3px rgba(0,113,227,.14)}
-#vp-rot.is-land{position:fixed;top:0;overflow:hidden;background:var(--bg);z-index:1;transform-origin:0 0}
+#vp-rot.is-land{position:fixed;top:0;overflow:hidden;background:var(--bg);z-index:1;transform-origin:0 0;touch-action:none}
 #vp-rot.land-cw{left:var(--lh);width:var(--lw);height:var(--lh);transform:rotate(90deg)}
 #vp-rot.land-ccw{left:0;top:var(--lw);width:var(--lw);height:var(--lh);transform:rotate(-90deg)}
 #vp-rot.is-land #vp-scroll{width:100%;height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
@@ -106,11 +106,11 @@ input:focus,textarea:focus{background:#fff;border-color:var(--p);box-shadow:0 0 
 .pf0{margin-top:8px;border:1px solid #444;padding:6px 8px;font-size:11px}.pbl{border-bottom:1px dashed #666;height:18px}#print-weekly-sheet{display:none}
 .bt1{border-top:1px solid var(--bd);padding-top:10px}.mt8{margin-top:8px}.mb6{margin-bottom:6px}.mono{font-family:monospace;font-size:12px}.f12{font-size:12px}.f14{font-size:14px}
 #vp-rot.is-land .kanban-pipeline{grid-template-columns:repeat(3,minmax(0,1fr))}#vp-rot.is-land .cards-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
-#pg-nav{display:none}#vp-rot.is-land #pg-nav{display:flex;flex-direction:column;gap:10px;position:absolute;right:12px;bottom:72px;z-index:1300}.pgb{border-radius:999px;background:rgba(29,29,31,.6);color:#fff;padding:0}
+#pg-nav{display:none}#vp-rot.is-land #pg-nav{display:flex;flex-direction:column;gap:10px;position:absolute;right:12px;bottom:72px;z-index:1100}.pgb{border-radius:999px;background:rgba(29,29,31,.6);color:#fff;padding:0}
 #vp-rot.is-land .kc{max-height:var(--kh,520px);overflow-y:auto}#vp-rot.is-land .kanban-mini-card{padding:10px;gap:6px}.due{color:var(--dgt)}
 @media(max-width:900px){.kanban-pipeline{grid-template-columns:1fr}}
 @media(max-width:640px){.app-shell{padding:12px 12px 36px}.nav-tabs{display:flex;width:100%}.cards-grid,.fg{grid-template-columns:1fr}.timer-digits{font-size:56px}}
-@media print{@page{size:A4 landscape;margin:10mm}html,body{background:#fff!important;color:#111!important;font-size:12px!important}#vp-rot,.app-shell,.modal-backdrop,.focus-overlay,.toast{display:none!important}#print-weekly-sheet{display:block!important;width:100%;color:#111}.ptb{min-width:0}.ptb th,.pdo{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{@page{size:A4 landscape;margin:10mm}html,body{background:#fff!important;color:#111!important;font-size:12px!important;overflow:visible!important}#vp-rot,.app-shell,.modal-backdrop,.focus-overlay,.toast{display:none!important}#print-weekly-sheet{display:block!important;width:100%;color:#111}.ptb{min-width:0}.ptb th,.pdo{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -176,14 +176,16 @@ const cm=(c=1)=>{svSt();if(c)cMd();rAl()},uS=t=>t.metricMode===SR?'分':'%';
 
 function apLd(){const vr=$('vp-rot');if(!vr)return;const vw=document.documentElement.clientWidth||window.innerWidth,vh=document.documentElement.clientHeight||window.innerHeight;vr.style.setProperty('--lw',vh+'px');vr.style.setProperty('--lh',vw+'px');vr.className=ldM===1?'is-land land-cw':(ldM===-1?'is-land land-ccw':'');document.body.style.overflow=ldM?'hidden':'';try{sessionStorage.setItem('g7k_land',String(ldM))}catch(e){}}
 window.addEventListener('resize',()=>{if(ldM){apLd();if(tab==='board')rBd()}});
-function tSc(){const vr=$('vp-rot'),R0=()=>$('vp-scroll');let sc=null,lx=0,ly=0,v=0,lt=0,rf=0;
-const fS=t=>{for(let e=t;e&&e!==vr;e=e.parentElement)if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY))return e;return t.closest&&t.closest('.modal-backdrop,.focus-overlay')?null:R0()};
+function tSc(){const vr=$('vp-rot'),R0=()=>$('vp-scroll');let sc=null,sx=null,lSc=null,x0=0,y0=0,lx=0,ly=0,mv0=false,v=0,lt=0,rf=0;
+const elOf=t=>t?.nodeType===1?t:t?.parentElement;
+const fS=t=>{const e0=elOf(t);for(let e=e0;e&&e!==vr;e=e.parentElement)if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY))return e;return e0?.closest('.modal-backdrop,.focus-overlay')?null:R0()};
+const fX=t=>{for(let e=elOf(t);e&&e!==vr;e=e.parentElement)if(e.scrollWidth>e.clientWidth+1&&/auto|scroll/.test(getComputedStyle(e).overflowX))return e;return null};
 const mv=(e,d)=>{const b=e.scrollTop;e.scrollTop=b+d;if(e.scrollTop===b&&e!==R0()&&!e.closest('.modal-backdrop,.focus-overlay'))R0().scrollTop+=d};
-vr.addEventListener('touchstart',e=>{if(!ldM)return;cancelAnimationFrame(rf);const t=e.touches[0];sc=fS(e.target);lx=t.clientX;ly=t.clientY;v=0;lt=Date.now()},{passive:true});
-vr.addEventListener('touchmove',e=>{if(!ldM||!sc)return;const t=e.touches[0],dx=t.clientX-lx,n=Date.now();if(Math.abs(dx)<Math.abs(t.clientY-ly))return;e.preventDefault();const d=dx*ldM;mv(sc,d);v=d/Math.max(1,n-lt);lt=n;lx=t.clientX;ly=t.clientY},{passive:false});
-vr.addEventListener('touchend',()=>{if(!ldM||!sc)return;const e=sc;let s=Math.max(-60,Math.min(60,v*16));sc=null;const f=()=>{if(Math.abs(s)<.5)return;mv(e,s);s*=.94;rf=requestAnimationFrame(f)};if(Date.now()-lt<90)f()},{passive:true});
+vr.addEventListener('touchstart',e=>{if(!ldM)return;cancelAnimationFrame(rf);const t=e.touches[0];sc=fS(e.target);sx=fX(e.target);if(sc?.classList?.contains('kc'))lSc=sc;x0=lx=t.clientX;y0=ly=t.clientY;mv0=false;v=0;lt=Date.now()},{passive:true});
+vr.addEventListener('touchmove',e=>{if(!ldM||(!sc&&!sx))return;const t=e.touches[0];if(!mv0){if(Math.hypot(t.clientX-x0,t.clientY-y0)<5)return;mv0=true;lx=t.clientX;ly=t.clientY;lt=Date.now()}if(e.cancelable)e.preventDefault();const dx=t.clientX-lx,dy=t.clientY-ly,n=Date.now();if(sx&&Math.abs(dy)>Math.abs(dx)){sx.scrollLeft+=-dy*ldM;v=0}else if(sc){const d=dx*ldM;mv(sc,d);v=d/Math.max(1,n-lt)}lt=n;lx=t.clientX;ly=t.clientY},{passive:false});
+vr.addEventListener('touchend',()=>{if(!ldM||!sc||!mv0)return;const e=sc;let s=Math.max(-60,Math.min(60,v*16));sc=null;sx=null;mv0=false;const f=()=>{if(Math.abs(s)<.5)return;mv(e,s);s*=.94;rf=requestAnimationFrame(f)};if(Date.now()-lt<90&&Math.abs(s)>=1)f()},{passive:true});
 $('pg-nav').innerHTML=btn('pgb','pg-up',ico('up'),'aria-label="上翻"')+btn('pgb','pg-dn',ico('down'),'aria-label="下翻"');
-const pg=k=>{cancelAnimationFrame(rf);const m=$('modal-backdrop').classList.contains('hidden')?R0():$('modal-body');if(m)m.scrollBy({top:k*m.clientHeight*.8,behavior:'smooth'})};
+const pg=k=>{cancelAnimationFrame(rf);if(!$('modal-backdrop').classList.contains('hidden')){$('modal-body')?.scrollBy({top:k*$('modal-body').clientHeight*.8,behavior:'smooth'});return}const r=R0();if(r&&r.scrollHeight>r.clientHeight+2&&(k<0?r.scrollTop>0:r.scrollTop+r.clientHeight<r.scrollHeight-1))r.scrollBy({top:k*r.clientHeight*.8,behavior:'smooth'});else{(lSc?.isConnected&&lSc.scrollHeight>lSc.clientHeight+1?[lSc]:Array.from($$('.kc')).filter(x=>x.scrollHeight>x.clientHeight+1)).forEach(x=>x.scrollBy({top:k*x.clientHeight*.8,behavior:'smooth'}))}};
 $('pg-up').onclick=()=>pg(-1);$('pg-dn').onclick=()=>pg(1)}
 
 function cyrb64(s,sd=0){let a=0xdeadbeef^sd,b=0x41c6ce57^sd;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(b>>>0).toString(16).padStart(8,'0')+(a>>>0).toString(16).padStart(8,'0')}
@@ -348,7 +350,7 @@ const sDs=()=>Array.from($$('#tf-days .day-chip.selected')).map(b=>+b.dataset.do
 const adv=s=>{$('tf-adv').style.display=s?'grid':'none';$('tf-adv-btn').textContent=s?'收起更多设置 ▴':'更多设置：类型 · 用时 · 次数 · 达标线 · 标准 ▾'};
 const sync=()=>{const star=fM0===SR,u=V('tf-unit')||'题';tog('#tf-modes .js-tf-mode','mode',fM0);$('tf-tot-wrap').style.display=star?'none':'flex';$('tf-tot-lbl').textContent=`每次数量（${u}）· 单位可点选或自己写`;tog('#tf-units .sp','u',u);$('tf-th-lbl').textContent=star?'达标线（1~10 分）':'达标线（正确率 %）';if(star&&+V('tf-th')>10)V('tf-th',8);if(!star&&+V('tf-th')<=10)V('tf-th',90)};
 const chk=()=>{const w=$('tf-warn');if(fSt0!=='active'||!sDs().includes(dow)){w.style.display='none';return}const n=cTd(ex?ex.id:null)+pI(V('tf-dur'),15),q=gQt();if(n>q){w.textContent=`限额预警：加本任务今日 ${n}/${q} 分，建议先放排队池。`;w.style.display='block'}else w.style.display='none'};
-const ap=(tp,tpl)=>{fT0=tp.n;V('tf-type',tp.n);fM0=tp.m;if(tp.m!==SR){V('tf-unit',tp.u);V('tf-def-tot',tp.dt)}V('tf-dur',tp.dr);V('tf-th',tp.th);V('tf-crit',tp.cr);if(tpl){fC0=tpl.c;tog('.js-tf-cat','cat',fC0);V('tf-act',tpl.t);V('tf-prob',tpl.p);V('tf-tgt',tpl.tg);dCs(tpl.ds)}else if(!dirty){const m=SM[fS0],mx=m.ps.find(x=>m.ts[x.ti]===tp);if(mx)V('tf-act',mx.t)}};
+const ap=(tp,tpl)=>{fT0=tp.n;V('tf-type',tp.n);fM0=tp.m;if(tp.m!==SR){V('tf-unit',tp.u);V('tf-def-tot',tp.dt)}V('tf-dur',tp.dr);V('tf-th',tp.th);V('tf-crit',tp.cr);if(tpl){fC0=tpl.c;tog('.js-tf-cat','cat',fC0);V('tf-act',tpl.t);V('tf-prob',tpl.p);V('tf-tgt',tpl.tg);dCs(tpl.ds)}else if(!dirty){const m=SM[fS0],mx=m.ps.find(x=>m.ts[x.ti]===tp);V('tf-act',mx?mx.t:(tp.m===SR?tp.n:`${tp.n} ${tp.dt}${tp.u}`))}};
 const apL=l=>{fT0=S(l.n);V('tf-type',fT0);if(MODES.includes(l.m))fM0=l.m;V('tf-unit',S(l.u,'题'));['dur:dr','def-tot:dt','th:th','tgt:tg','crit:cr'].forEach(s=>{const[a,b]=s.split(':');if(l[b]!=null)V('tf-'+a,l[b])});if(CATS.includes(l.c)){fC0=l.c;tog('.js-tf-cat','cat',fC0)}if(Array.isArray(l.ds)&&l.ds.length)dCs(l.ds)};
 const pnt=def=>{const m=SM[fS0],L=SS().lastF?.[fS0],ts=[...m.ts,...myT(fS0).filter(x=>!m.ts.some(y=>y.n===x.n))];if(def){dirty=false;V('tf-act','');if(L)apL(L);else ap(m.ts[m.ps[0].ti],m.ps[0])}
 $('tf-tpl-lbl').textContent=`${fS0}推荐短标题（点选即填）`;
@@ -369,12 +371,12 @@ on('#tf-days .day-chip',b=>{b.classList.toggle('selected');chk()});$('tf-all-day
 pnt(!ex&&!ch);
 if(ex)$('tf-del').onclick=()=>gp('delete','删除攻坚任务',()=>{st.tasks=st.tasks.filter(t=>t.id!==ex.id);SS().weeklySkips=SS().weeklySkips.filter(s=>s.taskId!==ex.id);SS().customOrder=(SS().customOrder||[]).filter(x=>x!==ex.id);cm();tt('已删除任务')});
 $('tf-save').onclick=()=>{
-const err=$('tf-err');SE(err,'');const act=V('tf-act'),ds=sDs(),dr=V('tf-dur'),tr=V('tf-tgt'),totr=V('tf-def-tot'),thr=V('tf-th'),star=fM0===SR,un=V('tf-unit')||'题',tn=V('tf-type'),E=m=>{adv(1);SE(err,m)};
-if(!act)return SE(err,'请填标题');if(!ds.length)return SE(err,'请选排期');if(!star&&!isI(totr,1))return SE(err,'数量需为正整数');if(!isI(dr,1)||!isI(tr,1))return E('用时和次数需为正整数');if(!isI(thr,1,star?10:100))return E('达标线无效');
-const p={subject:fS0,category:fC0,taskType:tn,unit:star?'分':un,problem:V('tf-prob'),action:act,duration:+dr,days:ds,targetCount:+tr,metricMode:fM0,defaultTotal:star?10:+totr,passThreshold:+thr,criteria:V('tf-crit')||'阶段测达标即关闭',due:V('tf-due')},y={n:tn,u:un,m:fM0,dt:p.defaultTotal,dr:+dr,th:+thr,cr:p.criteria};
+const err=$('tf-err');SE(err,'');const act=V('tf-act'),ds=sDs(),dr=V('tf-dur'),tr=V('tf-tgt'),totr=V('tf-def-tot'),thr=V('tf-th'),du=V('tf-due'),star=fM0===SR,un=V('tf-unit')||'题',tn=V('tf-type'),E=m=>{adv(1);SE(err,m)};
+if(!act)return SE(err,'请填标题');if(!ds.length)return SE(err,'请选排期');if(du&&!/^\d{4}-\d\d-\d\d$/.test(du))return SE(err,'截止日期格式需为 YYYY-MM-DD');if(!star&&!isI(totr,1))return SE(err,'数量需为正整数');if(!isI(dr,1)||!isI(tr,1))return E('用时和次数需为正整数');if(!isI(thr,1,star?10:100))return E('达标线无效');
+const p={subject:fS0,category:fC0,taskType:tn,unit:star?'分':un,problem:V('tf-prob'),action:act,duration:+dr,days:ds,targetCount:+tr,metricMode:fM0,defaultTotal:star?10:+totr,passThreshold:+thr,criteria:V('tf-crit')||'阶段测达标即关闭',due:du},y={n:tn,u:un,m:fM0,dt:p.defaultTotal,dr:+dr,th:+thr,cr:p.criteria};
 SS().lastF={...SS().lastF,[fS0]:{...y,tg:+tr,ds,c:fC0}};
 if(sv&&tn)SS().myTypes={...SS().myTypes,[fS0]:[y,...myT(fS0).filter(x=>x.n!==tn)].slice(0,8)};
-if(ex){Object.assign(ex,p);if(ex.status!=='completed'&&ex.status!=='review')ex.status=fSt0;if(ex.checkins.length>=ex.targetCount&&ex.status==='active')ex.status='review'}
+if(ex){Object.assign(ex,p);if(ex.status!=='completed')ex.status=fSt0==='queued'?'queued':(ex.checkins.length>=ex.targetCount?'review':'active')}
 else st.tasks.unshift(Object.assign({id:`task_${Date.now()}_${Math.floor(Math.random()*1000)}`,status:fSt0,phaseOf:d.phaseOf,phaseNo:d.phaseNo,createdAt:td,completedAt:null,skippedDates:[],checkins:[],reviews:[]},p));
 cm();tt(ex?'任务已更新':(sv&&tn?'已建立 · 类型已存为常用':'新任务已建立'));
 };
@@ -391,12 +393,12 @@ t:'阶段汇总验收判定',w:true,
 b:`${badges(t)}<div class="ta">${esc(t.action)}</div><div class="im num">完成 <strong>${tot}</strong> 次，均耗时 <strong>${avg}</strong> 分</div>
 <div class="mcw"><div class="mc"><span>打卡走势</span><span>验收线：${t.passThreshold}${u}</span></div>${svgTr(t,{w:640,h:124})}</div>
 ${wl?`<div class="tma"><strong>孩子记录的卡点：</strong>${wl}</div>`:''}<div class="tma"><strong>标准：</strong>${esc(t.criteria)}</div>${hist}
-<div class="fg">${fld(isS?'评分（1~10）':'正确率（0~100%）','rv-sc',nInp('rv-sc','','min="0" max="'+(isS?10:100)+'" placeholder="输入结果"'))}<div class="ff" style="justify-content:flex-end"><div id="rv-judge" class="mn" style="padding:10px 12px;border-radius:10px;background:var(--rec)">输入结果对比阈值</div></div>${fld('家长评语（收入勋章墙）','rv-note',inp('rv-note','text','','placeholder="如：计算稳了很多"'),1)}</div><div id="rv-err" class="em hide"></div>`,
+<div class="fg">${fld(isS?'评分（1~10）':'正确率（0~100%）','rv-sc',nInp('rv-sc','','min="'+(isS?1:0)+'" max="'+(isS?10:100)+'" placeholder="输入结果"'))}<div class="ff" style="justify-content:flex-end"><div id="rv-judge" class="mn" style="padding:10px 12px;border-radius:10px;background:var(--rec)">输入结果对比阈值</div></div>${fld('家长评语（收入勋章墙）','rv-note',inp('rv-note','text','','placeholder="如：计算稳了很多"'),1)}</div><div id="rv-err" class="em hide"></div>`,
 f:`${btn('bs','rv-add3','追加 3 次')}${btn('bs','rv-add7','追加 7 次')}${btn('bk','rv-cls','达标关闭 · 入勋章墙')}${btn('bp','rv-nxt','达标 · 下一阶段')}`,
 om:()=>{
 const sEl=$('rv-sc'),jEl=$('rv-judge'),err=$('rv-err');
 sEl.oninput=()=>{const r=V('rv-sc');if(!/^\d+$/.test(r)){jEl.textContent='输入结果对比阈值';jEl.style.cssText='padding:10px 12px;border-radius:10px;background:var(--rec);color:var(--m)';return}const ok=+r>=t.passThreshold;jEl.textContent=ok?`已达标（≥ ${t.passThreshold}${u}）`:`未达阈值（< ${t.passThreshold}${u}）`;jEl.style.cssText=`padding:10px 14px;border-radius:10px;font-weight:600;background:${ok?'var(--oks)':'var(--rec)'};color:${ok?'var(--ok)':'var(--t)'}`};
-const gSc=()=>{const r=V('rv-sc');if(!r)return null;if(!isI(r,0,isS?10:100)){SE(err,isS?'评分 1~10':'正确率 0~100');return undefined}return+r};
+const gSc=()=>{const r=V('rv-sc');if(!r)return null;if(!isI(r,isS?1:0,isS?10:100)){SE(err,isS?'评分 1~10':'正确率 0~100');return undefined}return+r};
 const addM=c=>{SE(err,'');const sc=gSc();if(sc===undefined)return;t.reviews.push({date:tdStr(),passed:false,score:sc,addedCount:c,note:V('rv-note')||`追加${c}次`});t.targetCount+=c;t.status='active';cm();tt(`已追加 ${c} 次`)};
 const clsIt=n=>{SE(err,'');const sc=gSc();if(sc===undefined)return;const d=tdStr();t.reviews.push({date:d,passed:true,score:sc,addedCount:0,note:V('rv-note')||'阶段达标'});t.status='completed';t.completedAt=d;cm();if(n)oFm({chainFrom:t});else tt('已收入勋章墙')};
 $('rv-add3').onclick=()=>addM(3);$('rv-add7').onclick=()=>addM(7);$('rv-cls').onclick=()=>clsIt(false);$('rv-nxt').onclick=()=>clsIt(true);
@@ -440,9 +442,9 @@ om:()=>{
 $('bk-close').onclick=cMd;const mk=()=>{SS().lastBackupDate=t0;cm(0)};
 $('bk-dl').onclick=()=>{try{const u=URL.createObjectURL(new Blob([JSON.stringify(st,null,2)],{type:'application/json;charset=utf-8'})),a=Object.assign(document.createElement('a'),{href:u,download:`grade7_kanban_backup_${t0}.json`});document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(u),1000);mk();tt('已触发下载')}catch(e){tt('请用复制文本')}};
 $('bk-cp').onclick=()=>{const ta=$('bk-out');ta.focus();ta.select();try{ta.setSelectionRange(0,ta.value.length)}catch(e){}let ok=false;try{ok=document.execCommand('copy')}catch(e){}mk();tt(ok?'已复制':'请长按复制')};
-const imp=txt=>{const err=$('bk-err');SE(err,'');let mig;try{mig=migrate(JSON.parse(txt))}catch(e){return SE(err,e.message||'JSON 解析失败')}const had=!!SS()?.parentPinHash;const app=()=>{const lv=SS()?.parentPinHash||'';if(had&&lv){mig.settings.parentPinHash=lv;st=mig;cm();tt('已恢复')}else{mig.settings.parentPinHash='';st=mig;cm();oPin({m:true,t:'已导入 · 请设家长 PIN',d:`已导入 ${mig.tasks.length} 条任务！请设 PIN。`})}};if(had)auth('覆盖恢复看板数据',app);else app()};
+const imp=txt=>{const err=$('bk-err');SE(err,'');let mig;try{mig=migrate(JSON.parse(txt))}catch(e){return SE(err,e.message||'JSON 解析失败')}const had=!!SS()?.parentPinHash;const app=()=>{const lv=SS()?.parentPinHash||'';if(had&&lv){mig.settings.parentPinHash=lv;st=mig;cm();tt('已恢复')}else if(mig.settings.parentPinHash){st=mig;cm();tt('已恢复备份（含原家长 PIN）')}else{oPin({m:true,t:'已导入 · 请设家长 PIN',d:`即将导入 ${mig.tasks.length} 条任务，请先设家长 PIN。`,ok:()=>{mig.settings.parentPinHash=SS().parentPinHash;st=mig;cm();tt('已导入并启用家长 PIN')}})}};if(had)auth('覆盖恢复看板数据',app);else app()};
 $('bk-res').onclick=()=>{const t=V('bk-in');if(!t)return SE($('bk-err'),'请先粘贴文本');imp(t)};
-$('bk-file').onchange=e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>imp(S(r.result));r.readAsText(f,'utf-8')};
+$('bk-file').onchange=e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>imp(S(r.result));r.readAsText(f,'utf-8')};
 }
 });
 }
@@ -464,15 +466,16 @@ return`<div class="ph0"><div><h1 class="pt0">七年级学科攻坚周计划打�
 const rPr=()=>{$('print-weekly-sheet').innerHTML=wkTbl()};
 
 function prImg(){
-const W=1754,H=1240,cv=document.createElement('canvas');cv.width=W;cv.height=H;
-const x=cv.getContext('2d'),b=wkBnd(),list=st.tasks.filter(t=>t.status==='active'||t.status==='review').slice(0,9);
+const b=wkBnd(),list=st.tasks.filter(t=>t.status==='active'||t.status==='review');
+const W=1754,y0=214,rh=Math.max(82,Math.min(112,Math.floor((1040-y0)/Math.max(1,list.length)))),H=Math.max(1240,y0+(list.length?list.length*rh:90)+174),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+const x=cv.getContext('2d');
 const F=(s,c,w='')=>{x.font=`${w?w+' ':''}${s}px sans-serif`;x.fillStyle=c},T=(s,a,b0,al='left')=>{x.textAlign=al;x.fillText(s,a,b0)},R=(a,b0,w,h,f)=>{if(f){x.fillStyle=f;x.fillRect(a,b0,w,h)}else x.strokeRect(a,b0,w,h)},L=(a,b0,c,d)=>{x.beginPath();x.moveTo(a,b0);x.lineTo(c,d);x.stroke()};
 const wrap=(s,px,py,mw,lh,ml)=>{let ln='',ls=[];for(const c of S(s)){if(x.measureText(ln+c).width>mw&&ln){ls.push(ln);ln=c;if(ls.length>=ml)break}else ln+=c}if(ln&&ls.length<ml)ls.push(ln);ls.forEach((v,i)=>T(v,px,py+i*lh))};
-R(0,0,W,H,'#fff');const M=56,TW=W-M*2,cs=[130,370,136,136,136,136,136,136,136,130];
+R(0,0,W,H,'#fff');const M=56,TW=W-M*2,cs=[140,396,138,138,138,138,138,138,138,140];
 F(34,'#1D1D1F','bold');T('七年级学科攻坚周计划打勾表',M,74);F(20,'#444');T(`周期：${b.mondayStr} 至 ${b.sundayStr}  ｜  小目标：${SS().weeklyGoal||'________________'}`,M,112);T(`上学日：${SS().weekdayQuotaMinutes}分 ｜ 周末：${SS().weekendQuotaMinutes}分`,W-M,112,'right');
 x.strokeStyle='#1D1D1F';x.lineWidth=3;L(M,130,W-M,130);let y=150,hh=64,cx=M;R(M,y,TW,hh,'#F2F2F7');x.strokeStyle='#333';x.lineWidth=1.5;R(M,y,TW,hh);
 ['学科','每日任务',...b.dates.map(d=>`${d.label}\n${d.md}`),'进度'].forEach((h,i)=>{if(i>0)L(cx,y,cx,y+hh);const ps=h.split('\n');F(18,'#1D1D1F','bold');if(ps.length>1){T(ps[0],cx+cs[i]/2,y+26,'center');F(16,'#6E6E73');T(ps[1],cx+cs[i]/2,y+50,'center')}else T(ps[0],cx+cs[i]/2,y+39,'center');cx+=cs[i]});
-y+=hh;const rh=Math.max(82,Math.min(112,Math.floor((1040-y)/Math.max(1,list.length))));
+y+=hh;
 if(!list.length){R(M,y,TW,90);F(20,'#6E6E73');T('暂无进行中任务',M+TW/2,y+52,'center');y+=90}
 else list.forEach(t=>{x.strokeStyle='#444';x.lineWidth=1.2;R(M,y,TW,rh);let px=M;cs.forEach((cw,i)=>{if(i>0)L(px,y,px,y+rh);if(i===0){F(19,'#1D1D1F','bold');T(t.subject,px+14,y+34);F(16,'#6E6E73');T(t.category,px+14,y+60)}else if(i===1){F(18,'#1D1D1F','bold');wrap(t.action,px+12,y+28,cw-24,24,2);F(15,'#6E6E73');wrap(`${t.duration}分 · ${t.criteria}`,px+12,y+rh-18,cw-24,18,1)}else if(i>=2&&i<=8){const c=cSt(t,b.dates[i-2]);if(c.off){R(px+1,y+1,cw-2,rh-2,'#EFEFF4');x.strokeStyle='#D1D1D6';x.lineWidth=1;for(let k=-rh;k<cw;k+=16)L(px+Math.max(0,k),y+Math.max(0,-k),px+Math.min(cw,k+rh),y+Math.min(rh,cw-k));x.strokeStyle='#444';x.lineWidth=1.2}else if(c.txt){F(18,c.mut?'#6E6E73':'#1D1D1F',c.mut?'':'bold');T(c.txt,px+cw/2,y+rh/2+6,'center')}else{x.strokeStyle='#222';x.lineWidth=1.5;R(px+14,y+18,14,14);F(15,'#1D1D1F');T('完成',px+34,y+30);F(15,'#6E6E73');T(c.hint,px+14,y+62)}}else{F(18,'#1D1D1F','bold');T(`${t.checkins.length}/${t.targetCount}`,px+cw/2,y+38,'center');F(15,'#6E6E73');T(`${t.duration}分`,px+cw/2,y+62,'center')}px+=cw});y+=rh});
 const fy=Math.max(y+16,H-170);x.strokeStyle='#444';x.lineWidth=1.2;R(M,fy,TW,118);F(18,'#1D1D1F','bold');T('本周新发现薄弱点随手记：',M+14,fy+30);x.strokeStyle='#999';x.setLineDash([6,6]);L(M+14,fy+66,W-M-14,fy+66);L(M+14,fy+100,W-M-14,fy+100);x.setLineDash([]);
@@ -522,7 +525,7 @@ const oP=co.length?(()=>{const ord=new Map(co.map((id,i)=>[id,i]));return[...pRa
 const isC=oP.map(t=>t.id).join(',')!==rP.map(t=>t.id).join(','),rest=st.tasks.filter(t=>t.status==='active'&&!t.days.includes(dow));
 const skT=!cp.skip?'顺延需家长 PIN':(lm>=99?'顺延免密：不限':`本周顺延余：<strong>${fSk}/${lm}</strong> 次`);
 
-let html=rvs.length?`<section class="review-zone"><div class="sh"><h2 class="st">待汇总验收（${rvs.length} 项）</h2></div><div class="cards-grid">${rvs.map(t=>{const hasT=t.checkins.some(c=>c.date===t0);return`<article class="task-card" data-task-id="${esc(t.id)}"><div class="ctr">${badges(t,'<span class="b bph">待验收</span>')}<span class="bdu num">${t.checkins.length}/${t.targetCount}次</span></div><p class="ta">${esc(t.action)}</p><p class="tp">标准：${esc(t.criteria)}</p><div class="cas">${bId('bp am js-rev','家长汇总验收',t.id)}${hasT?bId('bs js-undo','撤销重填',t.id):''}</div></article>`}).join('')}</div></section>`:'';
+let html=rvs.length?`<section class="review-zone"><div class="sh"><h2 class="st">待汇总验收（${rvs.length} 项）</h2></div><div class="cards-grid">${rvs.map(t=>{const hasT=t.checkins.some(c=>c.date===t0);return`<article class="task-card" data-task-id="${esc(t.id)}"><div class="ctr">${badges(t,'<span class="b bph">待验收</span>')}<span class="bdu num">${t.checkins.length}/${t.targetCount}次</span></div><p class="ta">${esc(t.action)}</p><p class="tp">标准：${esc(t.criteria)}</p><div class="cas">${bId('bp am js-rev','家长汇总验收',t.id)}${hasT?bId('bs js-undo','撤销重填',t.id):''}${bId('bs js-edt','编辑',t.id)}</div></article>`}).join('')}</div></section>`:'';
 html+=`<section class="section-block"><div class="sh"><div class="rw"><h2 class="st">今日作战清单</h2>${isC?btn('bs f12','btn-reset-sort',ico('reset')+' 恢复推荐顺序'):''}</div><span class="skip-hint num">${skT}</span></div>`;
 if(!due.length)html+='<div class="empty-state">今天没有排期任务，可新建或去学科战役全景调入。</div>';
 else html+=`<div class="cards-grid">${[...oP,...set].map((t,idx)=>{
@@ -536,8 +539,9 @@ return`<article class="task-card${ci?' is-done-today':(sk?' is-skipped-today':''
 if(rest.length)html+=`<div class="mn mt8">休息排期（${rest.length}）：${rest.map(t=>esc(`${t.subject}·${t.action}(${fmtD(t.days)})`)).join('、')}</div>`;
 main.innerHTML=html+'</section>';
 if($('btn-reset-sort'))$('btn-reset-sort').onclick=()=>{SS().customOrder=[];cm(0);tt('已恢复推荐顺序')};
-on('.js-up',b=>{const i=+b.dataset.idx,ids=oP.map(t=>t.id);if(i>0){[ids[i-1],ids[i]]=[ids[i],ids[i-1]];SS().customOrder=ids;cm(0)}},main);
-on('.js-dn',b=>{const i=+b.dataset.idx,ids=oP.map(t=>t.id);if(i<ids.length-1){[ids[i+1],ids[i]]=[ids[i],ids[i+1]];SS().customOrder=ids;cm(0)}},main);
+const svO=ids=>{const S0=new Set(ids);let q=0;const out=(SS().customOrder||[]).filter(byId).map(x=>S0.has(x)?ids[q++]:x);while(q<ids.length)out.push(ids[q++]);SS().customOrder=out;cm(0)};
+on('.js-up',b=>{const i=+b.dataset.idx,ids=oP.map(t=>t.id);if(i>0){[ids[i-1],ids[i]]=[ids[i],ids[i-1]];svO(ids)}},main);
+on('.js-dn',b=>{const i=+b.dataset.idx,ids=oP.map(t=>t.id);if(i<ids.length-1){[ids[i+1],ids[i]]=[ids[i],ids[i+1]];svO(ids)}},main);
 on('.js-more',b=>{$(`tray-${b.dataset.id}`)?.classList.toggle('hide')},main);
 on('.js-focus',b=>oFc(b.dataset.id),main);on('.js-ci',b=>oCi(b.dataset.id),main);
 on('.js-skip',b=>skpTd(b.dataset.id),main);on('.js-undo',b=>undTd(b.dataset.id),main);
@@ -553,7 +557,7 @@ const all=st.tasks.filter(t=>(fS==='全部'||t.subject===fS)&&(fC==='全部'||t.
 const cols=[['queued','01','排队待办池'],['active','02','正在攻坚中'],['review','03','待汇总验收']],done=all.filter(t=>t.status==='completed').sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||''));
 
 main.innerHTML=`<div class="filter-bar"><div class="fgp"><span class="fl">学科点亮：</span>${['全部'].concat(SUBJECTS).map(s=>mkP('js-fs',s,sC[s],fS===s)).join('')}</div><div class="fgp"><span class="fl">维度点亮：</span>${['全部'].concat(CATS).map(c=>mkP('js-fc',c,cC[c],fC===c)).join('')}</div></div>
-<div class="kanban-pipeline">${cols.map(([s,n,tit])=>{const items=all.filter(t=>t.status===s);return`<div class="kc"><div class="kch"><span class="cs"><span class="ci num">${n}</span><span>${tit}</span></span><span class="num">${items.length}</span></div>${!items.length?'<div class="mn" style="padding:12px 4px;text-align:center">暂无任务</div>':items.map(t=>{const btns=s==='queued'?`${bId('bp f1 js-act','投入攻坚',t.id)}${bId('bs js-edt','编辑',t.id)}`:(s==='active'?`${bId('bs js-que','移回排队',t.id)}${bId('bs f1 js-edt','编辑',t.id)}`:bId('bp f1 js-brev','汇总验收',t.id));return`<div class="kanban-mini-card">${badges(t)}<div class="b7 f14">${esc(t.action)}</div><div class="mn num">${t.checkins.length}/${t.targetCount}次 · ${t.duration}分 · ${fmtD(t.days)} ${dB(t)}</div><div class="rw">${btns}</div></div>`}).join('')}</div>`}).join('')}</div>
+<div class="kanban-pipeline">${cols.map(([s,n,tit])=>{const items=all.filter(t=>t.status===s);return`<div class="kc"><div class="kch"><span class="cs"><span class="ci num">${n}</span><span>${tit}</span></span><span class="num">${items.length}</span></div>${!items.length?'<div class="mn" style="padding:12px 4px;text-align:center">暂无任务</div>':items.map(t=>{const btns=s==='queued'?`${bId('bp f1 js-act','投入攻坚',t.id)}${bId('bs js-edt','编辑',t.id)}`:(s==='active'?`${bId('bs js-que','移回排队',t.id)}${bId('bs f1 js-edt','编辑',t.id)}`:`${bId('bp f1 js-brev','汇总验收',t.id)}${bId('bs js-edt','编辑',t.id)}`);return`<div class="kanban-mini-card">${badges(t)}<div class="b7 f14">${esc(t.action)}</div><div class="mn num">${t.checkins.length}/${t.targetCount}次 · ${t.duration}分 · ${fmtD(t.days)} ${dB(t)}</div><div class="rw">${btns}</div></div>`}).join('')}</div>`}).join('')}</div>
 ${btn('ab','toggle-done-bar',`<span>最近已攻克归档 · <strong class="num">${done.length}</strong> 项</span><span>${sBD?'收起 ▲':'展开查看 ▼'}</span>`)}
 ${sBD?`<div class="board-done-wrap">${!done.length?'<div class="mn">暂无已攻克任务</div>':done.map(t=>`<div class="kanban-mini-card">${badges(t,`<span class="bdu num" style="margin-left:auto">${esc(t.completedAt||'')}</span>`)}<div class="b7 f14">${esc(t.action)}</div><div class="mn num">完成 ${t.checkins.length} 次</div>${bId('bs js-nxt','开启下一阶段',t.id)}</div>`).join('')}</div>`:''}`;
 
@@ -578,8 +582,9 @@ ${!done.length?'<div class="empty-state" style="margin-top:14px">还没有已攻
 on('.js-nxt',b=>gp('create','开启下一阶段任务',()=>{const t=byId(b.dataset.id);if(t)oFm({chainFrom:t})}),main);
 }
 
-function rAl(){rHd();rSn();rTb();if(tab==='today')rTd();else if(tab==='board')rBd();else rMd();rPr()}
-setInterval(()=>{if(unT&&Date.now()>=unT){unT=0;rHd()}},15000);
+let lTd=tdStr();
+function rAl(){lTd=tdStr();rHd();rSn();rTb();if(tab==='today')rTd();else if(tab==='board')rBd();else rMd();rPr()}
+setInterval(()=>{let u=0;if(unT&&Date.now()>=unT){unT=0;u=1}if(tdStr()!==lTd)rAl();else if(u)rHd()},15000);
 apLd();tSc();loadInit().then(l=>{st=l;svSt();rAl()});
 })();
 </script>
