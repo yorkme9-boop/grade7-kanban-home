@@ -9,7 +9,7 @@
 ## 关键路径
 - `index.src.html` 前端唯一可编辑源码 → `node scripts/build.js` 生成 `index.html`
 - `functions/api/sync.js` 云同步后端函数（KV 绑定：`KANBAN_SYNC`）
-- `scripts/build-apk.js` 离线打包华为 MatePad APK（`grade7-study-kanban-v2.6.0.apk`，`.apk` 与签名密钥不入库）
+- `scripts/build-apk.js` 离线打包华为 MatePad APK（`grade7-study-kanban-v2.6.0.apk`，不入库；`deploy-cf.js` 自动发布直链 `/grade7-study-kanban-v2.6.0.apk` 与 `/grade7-study-kanban.apk`）
 - `scripts/check-sync.js` 开工/发版一致性预检；`scripts/deploy-cf.js` CF 生产部署（需先合入 `origin/main`）
 - `GEMINI.md` / `.antigravityignore` / `.gitignore` 跨端防分叉规则与忽略配置
 ## 待解问题
