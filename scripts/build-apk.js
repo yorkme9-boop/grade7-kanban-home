@@ -875,6 +875,7 @@ function main() {
 
   console.log('[7/7] Verifying signature...');
   run(APKSIGNER, ['verify', outApk]);
+  fs.rmSync(`${outApk}.idsig`, { force: true });
   fs.rmSync(WORK_DIR, { recursive: true, force: true });
 
   const size = fs.statSync(outApk).size;
