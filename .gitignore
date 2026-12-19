@@ -4,6 +4,7 @@ Thumbs.db
 
 # Build artifacts & signing keys
 *.apk
+*.idsig
 *.aab
 *.keystore
 *.jks
