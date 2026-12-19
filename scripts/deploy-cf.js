@@ -80,37 +80,83 @@ async function cfJson(url, opts = {}) {
   });
   const jwt = tokRes.result.jwt;
 
+  const srcHtml = fs.readFileSync(path.join(root, 'index.src.html'), 'utf8');
+  const vm = srcHtml.match(/<title>[^<]*?V(\d+)\.(\d+)(?:\.(\d+))?[^<]*<\/title>/i);
+  const ver = vm ? `${vm[1]}.${vm[2]}.${vm[3] ?? 0}` : '2.6.0';
+  const apkName = `grade7-study-kanban-v${ver}.apk`;
+  const apkPath = path.join(root, apkName);
+  if (!fs.existsSync(apkPath) && fs.existsSync('/opt/android-sdk/build-tools/35.0.0/aapt2')) {
+    console.log(`[APK] Building ${apkName} via scripts/build-apk.js...`);
+    execFileSync(process.execPath, [path.join(__dirname, 'build-apk.js')], { cwd: root, stdio: 'inherit' });
+  }
+
   const htmlBuf = fs.readFileSync(path.join(root, 'index.html'));
   const hash = crypto.createHash('sha256').update(htmlBuf).digest('hex').slice(0, 32);
   const manifest = { '/index.html': hash };
+  const assets = [{
+    hash,
+    buf: htmlBuf,
+    contentType: 'text/html; charset=utf-8',
+  }];
 
+  const hasApk = fs.existsSync(apkPath);
+  if (hasApk) {
+    const apkBuf = fs.readFileSync(apkPath);
+    const apkHash = crypto.createHash('sha256').update(apkBuf).digest('hex').slice(0, 32);
+    manifest[`/${apkName}`] = apkHash;
+    manifest['/grade7-study-kanban.apk'] = apkHash;
+    assets.push({
+      hash: apkHash,
+      buf: apkBuf,
+      contentType: 'application/vnd.android.package-archive',
+    });
+    console.log(`[APK] Including /${apkName} & /grade7-study-kanban.apk (${apkBuf.length} bytes)`);
+  }
+
+  const allHashes = [...new Set(assets.map(a => a.hash))];
   const chk = await cfJson(`${BASE}/pages/assets/check-missing`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ hashes: [hash] }),
+    body: JSON.stringify({ hashes: allHashes }),
   });
 
-  if (Array.isArray(chk.result) && chk.result.includes(hash)) {
+  const missingSet = new Set(Array.isArray(chk.result) ? chk.result : []);
+  const toUpload = assets
+    .filter((a, i, arr) => missingSet.has(a.hash) && arr.findIndex(x => x.hash === a.hash) === i)
+    .map(a => ({
+      key: a.hash,
+      value: a.buf.toString('base64'),
+      metadata: { contentType: a.contentType },
+      base64: true,
+    }));
+
+  if (toUpload.length > 0) {
     await cfJson(`${BASE}/pages/assets/upload`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify([{
-        key: hash,
-        value: htmlBuf.toString('base64'),
-        metadata: { contentType: 'text/html; charset=utf-8' },
-        base64: true,
-      }]),
+      body: JSON.stringify(toUpload),
     });
   }
 
   await cfJson(`${BASE}/pages/assets/upsert-hashes`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ hashes: [hash] }),
+    body: JSON.stringify({ hashes: allHashes }),
   });
 
   const syncSrc = fs.readFileSync(path.join(root, 'functions/api/sync.js'), 'utf8');
-  const workerSrc = `${syncSrc}\nexport default {\n  async fetch(request, env) {\n    const url = new URL(request.url);\n    if (url.pathname === '/api/sync') {\n      if (request.method === 'OPTIONS') return onRequestOptions({ request, env });\n      if (request.method === 'GET') return onRequestGet({ request, env });\n      if (request.method === 'PUT') return onRequestPut({ request, env });\n      return jsonRes({ ok: false, error: 'method_not_allowed' }, 405);\n    }\n    return env.ASSETS.fetch(request);\n  }\n};\n`;
+  const apkWorkerBlock =
+    `    if (url.pathname.endsWith('.apk')) {\n` +
+    `      const res = await env.ASSETS.fetch(request);\n` +
+    `      if (!res.ok) return res;\n` +
+    `      const fname = url.pathname === '/grade7-study-kanban.apk' ? '${apkName}' : (url.pathname.split('/').pop() || '${apkName}');\n` +
+    `      const h = new Headers(res.headers);\n` +
+    `      h.set('Content-Type', 'application/vnd.android.package-archive');\n` +
+    `      h.set('Content-Disposition', 'attachment; filename="' + fname + '"');\n` +
+    `      h.set('Cache-Control', 'no-store');\n` +
+    `      return new Response(res.body, { status: res.status, headers: h });\n` +
+    `    }\n`;
+  const workerSrc = `${syncSrc}\nexport default {\n  async fetch(request, env) {\n    const url = new URL(request.url);\n    if (url.pathname === '/api/sync') {\n      if (request.method === 'OPTIONS') return onRequestOptions({ request, env });\n      if (request.method === 'GET') return onRequestGet({ request, env });\n      if (request.method === 'PUT') return onRequestPut({ request, env });\n      return jsonRes({ ok: false, error: 'method_not_allowed' }, 405);\n    }\n${apkWorkerBlock}    return env.ASSETS.fetch(request);\n  }\n};\n`;
 
   const form = new FormData();
   form.append('manifest', JSON.stringify(manifest));
@@ -123,6 +169,9 @@ async function cfJson(url, opts = {}) {
     body: form,
   });
   console.log(`Deployed (${targetBranch}):`, dep.result?.id, dep.result?.url);
+  if (hasApk) {
+    console.log(`APK direct link: https://grade7-kanban-home.pages.dev/${apkName}`);
+  }
 })().catch(e => {
   console.error(e);
   process.exit(1);
