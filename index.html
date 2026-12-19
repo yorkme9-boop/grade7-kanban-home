@@ -134,7 +134,7 @@ if(sySt==='err')return{cls:'err',txt:'同步重试'};
 return{cls:'',txt:'云同步'};
 }
 function rSyPill(){const el=$('hdr-sync'),p=syPillInfo();if(!el||!p)return;el.className=`sy-pill${p.cls?' '+p.cls:''}`;el.innerHTML=`<span class="sy-dot"></span><span>${p.txt}</span>`}
-function mergeSt(remRaw,locRaw,locDirty=true){
+function mergeSt(remRaw,locRaw){
 const sdKeys=r=>new Set((r?.tasks||[]).filter(t=>t&&'startDate' in t&&t.startDate!==undefined).map(t=>S(t.id)));
 const remK=sdKeys(remRaw),locK=sdKeys(locRaw);
 const rem=migrate(remRaw),loc=migrate(locRaw),cut=Date.now()-60*86400000;
@@ -151,31 +151,27 @@ if(!b){tasks.push(a);return}
 const useLoc=(b.updatedAt||0)>=(a.updatedAt||0),base=useLoc?{...b}:{...a};
 if(useLoc&&!locK.has(id)&&remK.has(id))base.startDate=a.startDate;
 if(!useLoc&&!remK.has(id)&&locK.has(id))base.startDate=b.startDate;
-if(locDirty||useLoc){
 const cmMap=new Map();
 a.checkins.forEach(c=>cmMap.set(c.date,c));
 b.checkins.forEach(c=>{const ex=cmMap.get(c.date);if(!ex||useLoc)cmMap.set(c.date,c)});
 base.checkins=[...cmMap.values()].sort((x,y)=>x.date.localeCompare(y.date));
-}else base.checkins=[...a.checkins].sort((x,y)=>x.date.localeCompare(y.date));
 const rvKey=r=>`${r.date}|${r.passed?1:0}|${r.addedCount||0}|${r.score??''}|${r.note||''}`,rvMap=new Map();
 [...a.reviews,...b.reviews].forEach(r=>{const k=rvKey(r),ex=rvMap.get(k);if(!ex)rvMap.set(k,{...r});else if(ex.scoreRaw==null&&r.scoreRaw!=null)ex.scoreRaw=r.scoreRaw});
 base.reviews=[...rvMap.values()];
 const ciDates=new Set(base.checkins.map(c=>c.date));
-base.skippedDates=(locDirty||useLoc?[...new Set([...a.skippedDates,...b.skippedDates])]:[...a.skippedDates]).filter(d=>!ciDates.has(d));
+base.skippedDates=[...new Set([...a.skippedDates,...b.skippedDates])].filter(d=>!ciDates.has(d));
 if(base.status==='active'&&base.checkins.length>=base.targetCount)base.status='review';
 base.updatedAt=latestTs;
 tasks.push(base);
 });
 const sA=rem.settings,sB=loc.settings,useLocS=(sB.settingsUpdatedAt||0)>=(sA.settingsUpdatedAt||0),baseS=useLocS?{...sB}:{...sA};
 baseS.parentPinHash=sB.parentPinHash||sA.parentPinHash||'';
-if(locDirty||useLocS){
 const skSeen=new Set(),ws=[];
 [...(sA.weeklySkips||[]),...(sB.weeklySkips||[])].forEach(x=>{const k=`${x.date}|${x.taskId}`;if(!skSeen.has(k)){skSeen.add(k);ws.push(x)}});
 baseS.weeklySkips=ws;
-}else baseS.weeklySkips=[...(sA.weeklySkips||[])];
 baseS.whyTags=[...new Set([...(sB.whyTags||[]),...(sA.whyTags||[])])].slice(0,6);
 baseS.deletedIds=del;
-baseS.settingsUpdatedAt=locDirty?Math.max(sA.settingsUpdatedAt||0,sB.settingsUpdatedAt||0,Date.now()):Math.max(sA.settingsUpdatedAt||0,sB.settingsUpdatedAt||0);
+baseS.settingsUpdatedAt=Math.max(sA.settingsUpdatedAt||0,sB.settingsUpdatedAt||0,Date.now());
 return migrate({schemaVersion:3,settings:baseS,tasks});
 }
 async function syFetch(path,opt={}){
@@ -215,7 +211,14 @@ if(r.data.exists&&r.data.state){
 const cRev=r.data.rev||1,cUp=r.data.updatedAt||'';
 if(locFresh||isPureDemo(st)||(!syM.dirty&&cRev!==syM.rev)){
 const wasFresh=locFresh||isPureDemo(st);
-st=wasFresh?migrate(r.data.state):mergeSt(r.data.state,st,false);locFresh=false;
+if(wasFresh)st=migrate(r.data.state);
+else{
+const keep=new Map(st.tasks.map(t=>[t.id,t.startDate]));
+const remK=new Set((r.data.state.tasks||[]).filter(t=>t&&'startDate' in t&&t.startDate!==undefined).map(t=>S(t.id)));
+st=migrate(r.data.state);
+st.tasks.forEach(t=>{if(!remK.has(t.id)&&keep.has(t.id)){const sd=keep.get(t.id);if(!(sd&&t.due&&sd>t.due))t.startDate=sd}});
+}
+locFresh=false;
 syM.rev=cRev;syM.updatedAt=cUp;syM.dirty=false;svLoc();svSyM();
 sySt='ok';rAl();
 if(wasFresh)tt('已从云端恢复最新进度');else if(manual)tt('已拉取云端最新数据');
@@ -275,7 +278,7 @@ let ws=Array.isArray(rs.weeklySkips)?rs.weeklySkips.filter(s=>s?.date&&s?.taskId
 if(!ws.length&&isV1)tasks.forEach(t=>t.skippedDates.forEach(d=>{if(d>=mondayStr&&d<=sundayStr)ws.push({date:d,taskId:t.id})}));
 const cp={create:rc.create!==undefined?!!rc.create:true,edit:!!rc.edit,delete:!!rc.delete,status:rc.status!==undefined?!!rc.status:true,skip:rc.skip!==undefined?!!rc.skip:true,freeSkips:[1,2,3,99].includes(+rc.freeSkips)?+rc.freeSkips:2};
 const normTp=x=>{
-const xm=MODES.includes(x.m)?x.m:SR,th0=xm===SR?nTh(x.th):cI(Math.floor(pI(x.th,90)/10),1,10);
+const xm=MODES.includes(x.m)?x.m:SR,th0=xm===SR?(o3?cI(pI(x.th,4)*2,1,10):nTh(x.th)):cI(Math.floor(pI(x.th,90)/10),1,10);
 let cr0=S(x.cr).replace(/(\d+)\s*星/g,(m,n)=>o3?n*2+'分':m);
 if(xm!==SR)cr0=cr0.replace(/(?:≥|>=)\s*(\d+)\s*%/g,(_,n)=>'≥'+cI(Math.floor(+n/10),1,10)+'分');
 const ds0=Array.isArray(x.ds)?[...new Set(x.ds.map(Number).filter(d=>Number.isInteger(d)&&d>=0&&d<=6))]:null;
