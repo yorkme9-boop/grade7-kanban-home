@@ -13,7 +13,7 @@
 - 修改 `index.src.html` 后，必须通过 `node scripts/build.js`（或等价入口 `python3 scripts/build.py`）生成 `index.html`，禁止手改压缩产物；每次发版同步递增 `<title>` 中的版本号以便双端一致性核验。
 
 ## 2. 编辑与沟通规范
-- `index.src.html` 为单文件 HTML/CSS/JS（约 830 行），优先按行号局部查看与局部替换，**不要整文件重写**。
+- `index.src.html` 为单文件 HTML/CSS/JS（约 1360 行），优先按行号局部查看与局部替换，**不要整文件重写**。
 - 保持离线优先、零外部第三方运行时依赖（断网本地可用，联网多入口自动同步至 Cloudflare KV）。
 - 回答简洁直接，给出结论与验证结果，不复述无关代码。
 

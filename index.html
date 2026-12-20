@@ -58,7 +58,7 @@ const SM=Object.fromEntries(Object.entries(RM).map(([k,[ts,ps]])=>[k,{ts:ts.map(
 const DP={create:true,edit:false,delete:false,status:true,skip:true,freeSkips:2,switchAcc:true};
 const CF_HOME='https://grade7-kanban-home.pages.dev',IS_HTTP=/^https?:$/.test(location.protocol);
 const SY_K_LS='g7k_sync_key_v1',SY_M_LS='g7k_sync_meta_v1',SY_API=(IS_HTTP&&/\.pages\.dev$/i.test(location.hostname))?'/api/sync':`${CF_HOME}/api/sync`,SY_OK=/^[A-Za-z0-9_-]{12,128}$/,SY_NET=/^(https?|file):$/.test(location.protocol);
-let st=null,tab='today',fS='全部',fC='全部',unT=0,foc=null,clMd=null,tmT=null,ldM=0,sBD=false,locFresh=false,wkOff=0;
+let st=null,tab='today',fS='全部',fC='全部',unT=0,foc=null,clMd=null,tmT=null,ldM=0,sBD=false,locFresh=false,wkMon='';
 let syK='',syM={rev:0,updatedAt:'',dirty:false,clientId:''},sySt='off',syT=null,syBusy=false,syGen=0,swBusy=false,glT=0,glCp=false;
 let acBook={activeId:'acc_default',clientId:'',list:[]};
 try{ldM=Number(sessionStorage.getItem('g7k_land'))||0}catch(e){}
@@ -131,8 +131,12 @@ syncAcMeta(st);
 }
 function svSyM(){
 const a=curAcc();
-if(a){a.syncKey=syK;a.rev=syM.rev||0;a.updatedAt=syM.updatedAt||'';a.dirty=!!syM.dirty;svAcBook()}
+if(a){
+a.syncKey=syK;a.rev=syM.rev||0;a.updatedAt=syM.updatedAt||'';a.dirty=!!syM.dirty;svAcBook();
+if(a.id==='acc_default'){
 try{localStorage.setItem(SY_M_LS,JSON.stringify(syM));if(syK)localStorage.setItem(SY_K_LS,syK);else localStorage.removeItem(SY_K_LS)}catch(e){}
+}
+}
 }
 function genSyK(){const a=new Uint8Array(18);if(window.crypto?.getRandomValues)crypto.getRandomValues(a);else for(let i=0;i<a.length;i++)a[i]=Math.floor(Math.random()*256);const cs='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';return Array.from(a,b=>cs[b%cs.length]).join('')}
 function syInitKey(){
@@ -199,6 +203,10 @@ function rSyPill(){const el=$('hdr-sync'),p=syPillInfo();if(!el||!p)return;el.cl
 function mergeSt(remRaw,locRaw){
 const sdKeys=r=>new Set((r?.tasks||[]).filter(t=>t&&'startDate' in t&&t.startDate!==undefined).map(t=>S(t.id)));
 const remK=sdKeys(remRaw),locK=sdKeys(locRaw);
+const rS0=remRaw?.settings||{},lS0=locRaw?.settings||{};
+const rHasP=!!rS0.profile,lHasP=!!lS0.profile;
+const rHasWg=!!(rS0.weeklyGoals&&typeof rS0.weeklyGoals==='object'),lHasWg=!!(lS0.weeklyGoals&&typeof lS0.weeklyGoals==='object');
+const rHasSw=!!(rS0.childPerms&&'switchAcc' in rS0.childPerms),lHasSw=!!(lS0.childPerms&&'switchAcc' in lS0.childPerms);
 const rem=migrate(remRaw),loc=migrate(locRaw),cut=Date.now()-60*86400000;
 const del={};
 [rem.settings.deletedIds||{},loc.settings.deletedIds||{}].forEach(m=>Object.entries(m).forEach(([id,ts])=>{const n=+ts||0;if(n>cut)del[id]=Math.max(del[id]||0,n)}));
@@ -228,8 +236,24 @@ tasks.push(base);
 });
 const sA=rem.settings,sB=loc.settings,useLocS=(sB.settingsUpdatedAt||0)>=(sA.settingsUpdatedAt||0),baseS=useLocS?{...sB}:{...sA};
 baseS.parentPinHash=sB.parentPinHash||sA.parentPinHash||'';
-if(isDefProf(baseS.profile)){const alt=useLocS?sA.profile:sB.profile;if(alt&&!isDefProf(alt))baseS.profile={...alt}}
+baseS.childPerms={...(baseS.childPerms||DP)};
+if(!useLocS&&!rHasSw&&lHasSw)baseS.childPerms.switchAcc=sB.childPerms.switchAcc;
+if(useLocS&&!lHasSw&&rHasSw)baseS.childPerms.switchAcc=sA.childPerms.switchAcc;
+if(!useLocS&&!rHasP&&lHasP)baseS.profile={...sB.profile};
+else if(useLocS&&!lHasP&&rHasP)baseS.profile={...sA.profile};
+else if(isDefProf(baseS.profile)){const alt=useLocS?sA.profile:sB.profile;if(alt&&!isDefProf(alt))baseS.profile={...alt}}
+const curM=wkBnd().mondayStr,prevM=addD(curM,-7);
+if(!rHasWg&&lHasWg){
+const rw=S(rS0.weeklyGoal).trim(),stale=rw&&rw===S((sB.weeklyGoals||{})[prevM]).trim()&&!(curM in(sB.weeklyGoals||{}));
+baseS.weeklyGoals={...(sB.weeklyGoals||{}),...(!useLocS&&rw&&!stale?{[curM]:rw}:{})};
+}else if(!lHasWg&&rHasWg){
+const lw=S(lS0.weeklyGoal).trim(),stale=lw&&lw===S((sA.weeklyGoals||{})[prevM]).trim()&&!(curM in(sA.weeklyGoals||{}));
+baseS.weeklyGoals={...(sA.weeklyGoals||{}),...(useLocS&&lw&&!stale?{[curM]:lw}:{})};
+}else{
 baseS.weeklyGoals=useLocS?{...(sA.weeklyGoals||{}),...(sB.weeklyGoals||{})}:{...(sB.weeklyGoals||{}),...(sA.weeklyGoals||{})};
+}
+baseS.weeklyGoal=curM in baseS.weeklyGoals?baseS.weeklyGoals[curM]:'';
+baseS.weeklyGoalMon=curM;
 const skSeen=new Set(),ws=[];
 [...(sA.weeklySkips||[]),...(sB.weeklySkips||[])].forEach(x=>{const k=`${x.date}|${x.taskId}`;if(!skSeen.has(k)){skSeen.add(k);ws.push(x)}});
 baseS.weeklySkips=ws;
@@ -278,7 +302,9 @@ if(!r.ok||!r.data?.ok){sySt='err';rSyPill();if(manual)tt('同步失败，请稍�
 if(r.data.exists&&r.data.state){
 const cRev=r.data.rev||1,cUp=r.data.updatedAt||'';
 if(locFresh||isPureDemo(st)||(!syM.dirty&&cRev!==syM.rev)){
-const wasFresh=locFresh||isPureDemo(st),remHasProf=!!r.data.state?.settings?.profile,locProf=acProf();
+const wasFresh=locFresh||isPureDemo(st),rS0=r.data.state?.settings||{};
+const remHasProf=!!rS0.profile,remHasWg=!!(rS0.weeklyGoals&&typeof rS0.weeklyGoals==='object'),remHasSw=!!(rS0.childPerms&&'switchAcc' in rS0.childPerms);
+const locProf=acProf(),locWg=!wasFresh?{...(SS()?.weeklyGoals||{})}:null,locSw=!wasFresh?SS()?.childPerms?.switchAcc:undefined;
 if(wasFresh)st=migrate(r.data.state);
 else{
 const keep=new Map(st.tasks.map(t=>[t.id,t.startDate]));
@@ -287,6 +313,14 @@ st=migrate(r.data.state);
 st.tasks.forEach(t=>{if(!remK.has(t.id)&&keep.has(t.id)){const sd=keep.get(t.id);if(!(sd&&t.due&&sd>t.due))t.startDate=sd}});
 }
 if(!remHasProf&&!isDefProf(locProf))st.settings.profile={...locProf};
+if(!wasFresh&&!remHasWg&&locWg&&Object.keys(locWg).length){
+const curM=wkBnd().mondayStr,prevM=addD(curM,-7),rw=S(rS0.weeklyGoal).trim();
+const stale=rw&&rw===S(locWg[prevM]).trim()&&!(curM in locWg);
+st.settings.weeklyGoals={...locWg,...(rw&&!stale&&!(curM in locWg)?{[curM]:rw}:{})};
+st.settings.weeklyGoal=curM in st.settings.weeklyGoals?st.settings.weeklyGoals[curM]:'';
+st.settings.weeklyGoalMon=curM;
+}
+if(!wasFresh&&!remHasSw&&locSw!==undefined)st.settings.childPerms.switchAcc=!!locSw;
 locFresh=false;
 syM.rev=cRev;syM.updatedAt=cUp;syM.dirty=false;svLoc();svSyM();
 sySt='ok';rAl();
@@ -310,11 +344,11 @@ sySt='ok';rSyPill();if(manual)tt('云端已就绪，首次改动后自动备份'
 finally{if(gen===syGen)syBusy=false}
 }
 function mkBlank(p={}){
-return{schemaVersion:3,settings:{weekdayQuotaMinutes:45,weekendQuotaMinutes:75,isGlobalPaused:false,pauseReason:'期中考试周冲刺中',parentPinHash:S(p.parentPinHash),lastBackupDate:'',dismissedSundayBackupFor:'',weeklySkips:[],weeklyGoal:'',weeklyGoals:{},profile:normProf(p),customOrder:[],childPerms:{...DP},myTypes:{},lastF:{},whyTags:[],deletedIds:{},settingsUpdatedAt:Date.now()},tasks:[]};
+return{schemaVersion:3,settings:{weekdayQuotaMinutes:45,weekendQuotaMinutes:75,isGlobalPaused:false,pauseReason:'期中考试周冲刺中',parentPinHash:S(p.parentPinHash),lastBackupDate:'',dismissedSundayBackupFor:'',weeklySkips:[],weeklyGoal:'',weeklyGoalMon:wkBnd().mondayStr,weeklyGoals:{},profile:normProf(p),customOrder:[],childPerms:{...DP},myTypes:{},lastF:{},whyTags:[],deletedIds:{},settingsUpdatedAt:Date.now()},tasks:[]};
 }
 function mkDemo(p={}){
 const t0=tdStr(),d1=addD(t0,-3),d2=addD(t0,-2),d3=addD(t0,-1),mkC=(d,m,s)=>({date:d,actualMinutes:m,total:null,value:null,accuracy:null,stars:s,why:[]});
-return{schemaVersion:3,settings:{weekdayQuotaMinutes:45,weekendQuotaMinutes:75,isGlobalPaused:false,pauseReason:'期中考试周冲刺中',parentPinHash:S(p.parentPinHash),lastBackupDate:'',dismissedSundayBackupFor:'',weeklySkips:[],weeklyGoal:'',weeklyGoals:{},profile:normProf(p),customOrder:[],childPerms:{...DP},myTypes:{},lastF:{},whyTags:[],deletedIds:{},settingsUpdatedAt:0},tasks:[
+return{schemaVersion:3,settings:{weekdayQuotaMinutes:45,weekendQuotaMinutes:75,isGlobalPaused:false,pauseReason:'期中考试周冲刺中',parentPinHash:S(p.parentPinHash),lastBackupDate:'',dismissedSundayBackupFor:'',weeklySkips:[],weeklyGoal:'',weeklyGoalMon:wkBnd().mondayStr,weeklyGoals:{},profile:normProf(p),customOrder:[],childPerms:{...DP},myTypes:{},lastF:{},whyTags:[],deletedIds:{},settingsUpdatedAt:0},tasks:[
 {id:'task_demo_math_active',subject:'数学',category:'补缺漏',taskType:'计算运算',unit:'分',problem:'符号与移项偶发粗心',action:'有理数计算 15道',duration:20,days:[1,2,3,4,5,6,0],targetCount:14,metricMode:SR,defaultTotal:10,passThreshold:8,criteria:'限时测稳定≥8分',startDate:d1,due:'',status:'active',phaseOf:null,phaseNo:1,createdAt:d1,completedAt:null,updatedAt:0,skippedDates:[],checkins:[mkC(d1,21,6),mkC(d2,19,7),mkC(d3,18,8)],reviews:[]},
 {id:'task_demo_eng_active',subject:'英语',category:'补缺漏',taskType:'单词听写',unit:'分',problem:'核心词拼写反应慢',action:'核心词听写 30词',duration:15,days:[1,2,3,4,5,6,0],targetCount:10,metricMode:SR,defaultTotal:10,passThreshold:8,criteria:'听写抽测≥8分',startDate:d2,due:'',status:'active',phaseOf:null,phaseNo:1,createdAt:d2,completedAt:null,updatedAt:0,skippedDates:[],checkins:[mkC(d2,16,7),mkC(d3,14,8)],reviews:[]},
 {id:'task_demo_chi_queued',subject:'语文',category:'预习',taskType:'阅读朗读',unit:'分',problem:'文言断句课前预习',action:'文言文朗读 2遍',duration:10,days:[1,3,5,0],targetCount:8,metricMode:SR,defaultTotal:10,passThreshold:8,criteria:'抽查≥8分',startDate:d1,due:'',status:'queued',phaseOf:null,phaseNo:1,createdAt:d1,completedAt:null,updatedAt:0,skippedDates:[],checkins:[],reviews:[]}
@@ -361,10 +395,13 @@ return o;
 const mt={};if(rs.myTypes&&typeof rs.myTypes==='object')Object.entries(rs.myTypes).forEach(([q,a])=>{if(Array.isArray(a))mt[q]=a.filter(x=>x&&S(x.n).trim()).map(normTp).slice(0,8)});
 const lf={};if(rs.lastF&&typeof rs.lastF==='object')Object.entries(rs.lastF).forEach(([q,x])=>{if(x&&typeof x==='object')lf[q]=normTp(x)});
 const dl={};if(rs.deletedIds&&typeof rs.deletedIds==='object')Object.entries(rs.deletedIds).forEach(([id,ts])=>{if(Number.isFinite(+ts)&&+ts>0)dl[id]=+ts});
-const wg={};if(rs.weeklyGoals&&typeof rs.weeklyGoals==='object')Object.entries(rs.weeklyGoals).forEach(([k,v])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&S(v).trim())wg[k]=S(v)});
-if(!wg[mondayStr]&&S(rs.weeklyGoal).trim())wg[mondayStr]=S(rs.weeklyGoal);
+const hasWg=!!(rs.weeklyGoals&&typeof rs.weeklyGoals==='object'),wg={},wgLo=addD(mondayStr,-90),wgHi=addD(mondayStr,90);
+if(hasWg)Object.entries(rs.weeklyGoals).forEach(([k,v])=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;const sv=S(v);if(sv.trim()||(k>=wgLo&&k<=wgHi))wg[k]=sv});
+const wgMon=/^\d{4}-\d{2}-\d{2}$/.test(S(rs.weeklyGoalMon))?S(rs.weeklyGoalMon):'';
+if(!(mondayStr in wg)&&S(rs.weeklyGoal).trim()&&(!hasWg||wgMon===mondayStr))wg[mondayStr]=S(rs.weeklyGoal);
+const curWg=mondayStr in wg?wg[mondayStr]:'';
 const prof=normProf(rs.profile);
-return{schemaVersion:3,settings:{weekdayQuotaMinutes:wd,weekendQuotaMinutes:we,isGlobalPaused:!!rs.isGlobalPaused,pauseReason:S(rs.pauseReason,'期中考试周冲刺中'),parentPinHash:S(rs.parentPinHash),lastBackupDate:S(rs.lastBackupDate),dismissedSundayBackupFor:S(rs.dismissedSundayBackupFor),weeklyGoal:S(rs.weeklyGoal),weeklyGoals:wg,profile:prof,customOrder:Array.isArray(rs.customOrder)?rs.customOrder.map(S):[],childPerms:cp,weeklySkips:ws,myTypes:mt,lastF:lf,whyTags:Array.isArray(rs.whyTags)?rs.whyTags.map(S).slice(0,6):[],deletedIds:dl,settingsUpdatedAt:Number.isFinite(+rs.settingsUpdatedAt)?+rs.settingsUpdatedAt:0},tasks};
+return{schemaVersion:3,settings:{weekdayQuotaMinutes:wd,weekendQuotaMinutes:we,isGlobalPaused:!!rs.isGlobalPaused,pauseReason:S(rs.pauseReason,'期中考试周冲刺中'),parentPinHash:S(rs.parentPinHash),lastBackupDate:S(rs.lastBackupDate),dismissedSundayBackupFor:S(rs.dismissedSundayBackupFor),weeklyGoal:curWg,weeklyGoalMon:mondayStr,weeklyGoals:wg,profile:prof,customOrder:Array.isArray(rs.customOrder)?rs.customOrder.map(S):[],childPerms:cp,weeklySkips:ws,myTypes:mt,lastF:lf,whyTags:Array.isArray(rs.whyTags)?rs.whyTags.map(S).slice(0,6):[],deletedIds:dl,settingsUpdatedAt:Number.isFinite(+rs.settingsUpdatedAt)?+rs.settingsUpdatedAt:0},tasks};
 }
 async function readStoredAcc(acc){
 let d=null;
@@ -440,7 +477,7 @@ sySt=syK&&SY_NET?'idle':'off';
 if(opt.initState){locFresh=!!opt.fresh;st=opt.initState}
 else st=await loadAccState(a);
 if(!(prevPin&&prevPin===SS()?.parentPinHash))unT=0;
-fS='全部';fC='全部';wkOff=0;sBD=false;
+fS='全部';fC='全部';wkMon='';sBD=false;
 if(IS_HTTP){try{history.replaceState(null,'',syK?`${location.pathname}?k=${encodeURIComponent(syK)}`:location.pathname)}catch(e){}}
 if(!locFresh){svLoc();await idbOp('readwrite',s=>s.put(st,IDB_PFX+a.id)).catch(()=>{})}
 else svSyM();
@@ -475,6 +512,23 @@ $('pin-ok').onclick=ver;$('pin-v-in').addEventListener('keydown',e=>{if(e.key===
 $('btn-forgot-pin').onclick=()=>{$('pin-v-sec').style.display='none';$('rec-sec').style.display='block';$('pin-ok').style.display='none';setTimeout(()=>$('rec-in')?.focus(),40)};
 $('btn-back-pin').onclick=()=>{$('rec-sec').style.display='none';$('pin-v-sec').style.display='block';$('pin-ok').style.display='inline-flex';setTimeout(()=>$('pin-v-in')?.focus(),40)};
 $('btn-ver-rec').onclick=()=>{const c=V('rec-in');if(!c||hRec(c)!==MASTER_RECOVERY_HASH)return SE($('rec-err'),'超级恢复码不正确');cMd();oPin({t:'验证通过 · 重设 PIN',d:'请设新的 4 位家长 PIN。',ok:fn})};
+setTimeout(()=>$('pin-v-in')?.focus(),40);
+}
+});
+}
+function authPin(pinHash,lbl,fn){
+if(!pinHash||(isU()&&SS()?.parentPinHash===pinHash))return fn();
+oMd({
+t:'验证目标账号家长 PIN',
+b:`<p class="tp">操作：<strong>${esc(lbl)}</strong></p><div id="pin-v-sec">${fld('该账号的 4 位家长 PIN 码','pin-v-in',inp('pin-v-in','password','','inputmode="numeric" maxlength="4" placeholder="4 位数字"'))}<div id="pin-v-err" class="em hide mt8"></div><div class="mt8">${btn('bg0','btn-forgot-pin','忘记密码？使用超级恢复码')}</div></div><div id="rec-sec" class="hide"><div class="wm mb6">输入超级恢复码验证通过后继续操作。</div>${fld('超级恢复码','rec-in',inp('rec-in','password','','placeholder="输入恢复码"'))}<div id="rec-err" class="em hide mt8"></div><div class="rw mt8">${btn('bp','btn-ver-rec','验证恢复码')}${btn('bs','btn-back-pin','返回输 PIN')}</div></div>`,
+f:`${btn('bs','pin-cancel','取消')}${btn('bp','pin-ok','验证并继续')}`,
+om:()=>{
+$('pin-cancel').onclick=()=>{cMd();oAcc()};
+const ver=()=>{const v=V('pin-v-in');if(!/^\d{4}$/.test(v))return SE($('pin-v-err'),'请输入 4 位数字');if(hPin(v)!==pinHash)return SE($('pin-v-err'),'PIN 码错误，请重试');if(SS()?.parentPinHash===pinHash){unT=Date.now()+300000;rHd()}cMd();fn()};
+$('pin-ok').onclick=ver;$('pin-v-in').addEventListener('keydown',e=>{if(e.key==='Enter')ver()});
+$('btn-forgot-pin').onclick=()=>{$('pin-v-sec').style.display='none';$('rec-sec').style.display='block';$('pin-ok').style.display='none';setTimeout(()=>$('rec-in')?.focus(),40)};
+$('btn-back-pin').onclick=()=>{$('rec-sec').style.display='none';$('pin-v-sec').style.display='block';$('pin-ok').style.display='inline-flex';setTimeout(()=>$('pin-v-in')?.focus(),40)};
+$('btn-ver-rec').onclick=()=>{const c=V('rec-in');if(!c||hRec(c)!==MASTER_RECOVERY_HASH)return SE($('rec-err'),'超级恢复码不正确');cMd();fn()};
 setTimeout(()=>$('pin-v-in')?.focus(),40);
 }
 });
@@ -755,29 +809,53 @@ om:()=>{
 $('ac-close').onclick=cMd;
 $('ac-new').onclick=()=>gp('switchAcc','新建孩子账号',()=>oAccEd('new'));
 if($('ac-bind'))$('ac-bind').onclick=()=>gp('switchAcc','绑定已有孩子账号',()=>oAccEd('bind'));
+const guardTarget=async(x,lbl,fn,forceCurPin=false)=>{
+const td=x.id===acBook.activeId?st:await readStoredAcc(x);
+const tPin=S(td?.settings?.parentPinHash),cPin=S(SS()?.parentPinHash);
+const runT=()=>tPin?authPin(tPin,lbl,()=>fn(td)):fn(td);
+if(forceCurPin){
+if(cPin&&!isU()&&cPin!==tPin)auth(lbl,runT);
+else runT();
+}else{
+gp('switchAcc',lbl,()=>x.id!==acBook.activeId&&tPin?authPin(tPin,lbl,()=>fn(td)):fn(td));
+}
+};
 on('.js-ac-sw',b=>gp('switchAcc','切换孩子账号',()=>switchAcc(b.dataset.id)));
-on('.js-ac-ed',b=>gp('switchAcc','编辑孩子账号',()=>oAccEd('edit',b.dataset.id)));
-on('.js-ac-cp',b=>{const x=acBook.list.find(a=>a.id===b.dataset.id);if(x?.syncKey)tt(cpStr(syUrl(x.syncKey))?`已复制「${acLabel(x)}」专属链接`:'复制失败，请点编辑手动复制')});
+on('.js-ac-ed',b=>{const x=acBook.list.find(a=>a.id===b.dataset.id);if(x)guardTarget(x,`编辑「${acLabel(x)}」账号`,()=>oAccEd('edit',x.id))});
+on('.js-ac-cp',b=>{const x=acBook.list.find(a=>a.id===b.dataset.id);if(x?.syncKey)guardTarget(x,`复制「${acLabel(x)}」专属链接`,()=>tt(cpStr(syUrl(x.syncKey))?`已复制「${acLabel(x)}」专属链接`:'复制失败，请点编辑手动复制'))});
 on('.js-ac-del',b=>{
 const id=b.dataset.id,x=acBook.list.find(a=>a.id===id);if(!x||acBook.list.length<=1)return;
-const ask=()=>{oMd({
-t:'确认从本机移除账号',
-b:`<div class="wm">即将从本机列表移除 <strong>${esc(acLabel(x))}</strong>。<br>提示：仅清除本机缓存，<strong>云端数据不会被删除</strong>，随时可通过专属同步链接重新绑定找回。</div>`,
-f:`${btn('bs','acd-no','取消')}${btn('bdn','acd-yes','确认移除')}`,
+guardTarget(x,`从本机移除「${acLabel(x)}」`,td=>{
+const noCloud=!x.syncKey,isDirty=!!(id===acBook.activeId?syM.dirty:x.dirty),atRisk=noCloud||isDirty;
+const tCnt=Array.isArray(td?.tasks)?td.tasks.length:0;
+const warnHtml=noCloud
+?`<div class="em"><strong>高风险提醒：</strong>账号 <strong>${esc(acLabel(x))}</strong> 当前为「仅本机存储」（共 ${tCnt} 项任务），尚未开启云同步！移除后本机数据将<strong>永久清空且无法从云端找回</strong>，请务必先导出 JSON 备份。</div>`
+:(isDirty
+?`<div class="em"><strong>高风险提醒：</strong>账号 <strong>${esc(acLabel(x))}</strong> 尚有<strong>未同步至云端</strong>的本地改动（共 ${tCnt} 项任务）！直接移除将丢失这部分未同步进度，建议先导出备份或切入同步后再移除。</div>`
+:`<div class="wm">即将从本机列表移除 <strong>${esc(acLabel(x))}</strong>。<br>提示：仅清除本机缓存，<strong>云端数据不会被删除</strong>，随时可通过专属同步链接重新绑定找回。</div>`);
+oMd({
+t:atRisk?'高风险：确认移除本机账号':'确认从本机移除账号',
+b:`${warnHtml}${atRisk&&td?`<div class="mt8">${btn('bs','acd-exp',ico('save')+' 先导出该账号 JSON 备份')}</div>`:''}`,
+f:`${btn('bs','acd-no','取消')}${btn('bdn','acd-yes',atRisk?'仍要永久移除本机数据':'确认移除')}`,
 om:()=>{
 $('acd-no').onclick=()=>{cMd();oAcc()};
+if($('acd-exp')&&td)$('acd-exp').onclick=()=>{try{const slug=id==='acc_default'?'grade7':S(id,'kanban').replace(/[^\w-]/g,''),u=URL.createObjectURL(new Blob([JSON.stringify(td,null,2)],{type:'application/json;charset=utf-8'})),a=Object.assign(document.createElement('a'),{href:u,download:`${slug}_kanban_backup_${tdStr()}.json`});document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(u),1000);tt('已触发导出 JSON 备份')}catch(e){tt('导出失败，请切入该账号手动复制')}};
 $('acd-yes').onclick=async()=>{
 const wasCur=id===acBook.activeId;
 acBook.list=acBook.list.filter(a=>a.id!==id);
-try{localStorage.removeItem(ST_PFX+id);localStorage.removeItem(FOC_LS+'_'+id)}catch(e){}
+try{
+localStorage.removeItem(ST_PFX+id);localStorage.removeItem(FOC_LS+'_'+id);
+if(id==='acc_default'){localStorage.removeItem(LS_K);localStorage.removeItem(SY_K_LS);localStorage.removeItem(SY_M_LS);localStorage.removeItem(FOC_LS)}
+}catch(e){}
 await idbOp('readwrite',s=>s.delete(IDB_PFX+id)).catch(()=>{});
+if(id==='acc_default')await idbOp('readwrite',s=>s.delete(DB_K)).catch(()=>{});
 svAcBook();
 if(wasCur)await switchAcc(acBook.list[0].id,{skipFlush:true,force:true,silent:true});
 cMd();tt('已从本机移除该账号');
 };
 }
-})};
-if(hP&&!isU())auth('从本机移除孩子账号',ask);else ask();
+});
+},true);
 });
 }
 });
@@ -860,10 +938,11 @@ if(off<0){if(t.completedAt&&ds>t.completedAt)return false;if(!t.startDate&&t.cre
 if(off>0){const t0=tdStr();if(t.due&&t.due>=t0&&ds>t.due)return false;return true}
 return true;
 };
-const wkMeta=(off=wkOff)=>off===0?{k:'cur',b:'本周',t:'本周计划表',gl:'本周小目标'}:(off<0?{k:'past',b:off===-1?'上周':`${-off}周前`,t:'历史周计划表',gl:'该周小目标'}:{k:'fut',b:off===1?'下周':`${off}周后`,t:'未来周计划表',gl:'该周小目标'});
-const getWkGoal=mon=>{const wg=SS().weeklyGoals||{};if(mon in wg)return wg[mon];return mon===wkBnd().mondayStr?(SS().weeklyGoal||''):''};
-const setWkGoal=(mon,v)=>{if(!SS().weeklyGoals||typeof SS().weeklyGoals!=='object')SS().weeklyGoals={};if(v)SS().weeklyGoals[mon]=v;else delete SS().weeklyGoals[mon];if(mon===wkBnd().mondayStr)SS().weeklyGoal=v};
-const wkTasks=(off=wkOff)=>{
+const curWkOff=()=>wkMon?Math.round((pYmd(wkMon)-pYmd(wkBnd().mondayStr))/(7*86400000)):0;
+const wkMeta=(off=curWkOff())=>off===0?{k:'cur',b:'本周',t:'本周计划表',gl:'本周小目标'}:(off<0?{k:'past',b:off===-1?'上周':`${-off}周前`,t:'历史周计划表',gl:'该周小目标'}:{k:'fut',b:off===1?'下周':`${off}周后`,t:'未来周计划表',gl:'该周小目标'});
+const getWkGoal=mon=>S((SS().weeklyGoals||{})[mon],'');
+const setWkGoal=(mon,v)=>{if(!SS().weeklyGoals||typeof SS().weeklyGoals!=='object')SS().weeklyGoals={};SS().weeklyGoals[mon]=S(v);const cm0=wkBnd().mondayStr;if(mon===cm0){SS().weeklyGoal=S(v);SS().weeklyGoalMon=cm0}};
+const wkTasks=(off=curWkOff())=>{
 const{mondayStr,sundayStr,dates}=wkBnd(wkRef(off));
 const hasRec=t=>t.checkins.some(c=>c.date>=mondayStr&&c.date<=sundayStr)||t.skippedDates.some(d=>d>=mondayStr&&d<=sundayStr);
 if(off===0)return st.tasks.filter(t=>(t.status==='active'||t.status==='review')&&(!t.startDate||t.startDate<=sundayStr||t.checkins.some(c=>c.date>=mondayStr&&c.date<=sundayStr))).sort(wkCmp);
@@ -890,7 +969,7 @@ if(off<0)return{txt:'未打',miss:1};
 if(off>0)return{hint:'分:___',fut:1};
 return{hint:'分:___'};
 }
-function wkTbl(forPrint=false,off=wkOff){
+function wkTbl(forPrint=false,off=curWkOff()){
 const b=wkBnd(wkRef(off)),wm=wkMeta(off),t0=tdStr(),list=wkTasks(off),goal=getWkGoal(b.mondayStr);
 const dayMins=b.dates.map(d=>{
 if(off<0){
@@ -918,8 +997,8 @@ return`<tr><td><strong>${esc(t.subject)}</strong><div style="font-size:10px;colo
 ${list.length?`<tfoot><tr><td colspan="2" style="text-align:left;padding-left:8px">${ftLbl}</td>${dayMins.map((x,i)=>{const td=!forPrint&&b.dates[i].dateStr===t0;return`<td class="num${x.over?' over':(td?' wt-td':'')}">${x.mins}分</td>`}).join('')}<td class="num">${totDone}/${totPlan}</td></tr></tfoot>`:''}</table>
 ${forPrint?`<div class="pf0"><strong>${off<0?'该周复盘与薄弱点记录：':'本周薄弱点随手记：'}</strong><div class="pbl"></div><div class="pbl"></div></div>`:''}`;
 }
-const rPr=()=>{$('print-weekly-sheet').innerHTML=wkTbl(true,wkOff)};
-function prImgs(off=wkOff){
+const rPr=()=>{$('print-weekly-sheet').innerHTML=wkTbl(true,curWkOff())};
+function prImgs(off=curWkOff()){
 const all=wkTasks(off),PS=9,wm=wkMeta(off),b=wkBnd(wkRef(off)),goal=getWkGoal(b.mondayStr);
 const pages=[];for(let i=0;i<all.length;i+=PS)pages.push(all.slice(i,i+PS));
 if(!pages.length)pages.push([]);
@@ -947,10 +1026,10 @@ return cv.toDataURL('image/png');
 });
 }
 function rWk(){
-const main=$('main-content'),b=wkBnd(wkRef(wkOff)),wm=wkMeta(wkOff),goal=getWkGoal(b.mondayStr),cnt=wkTasks(wkOff).length;
+const main=$('main-content'),off=curWkOff(),b=wkBnd(wkRef(off)),wm=wkMeta(off),goal=getWkGoal(b.mondayStr),cnt=wkTasks(off).length;
 if(document.activeElement?.id==='pr-goal'&&$('pr-preview')&&$('pr-goal').dataset.mon===b.mondayStr){
 if(glT)setWkGoal(b.mondayStr,$('pr-goal').value);
-$('pr-preview').innerHTML=wkTbl(false,wkOff);
+$('pr-preview').innerHTML=wkTbl(false,off);
 if($('pr-img'))$('pr-img').innerHTML=ico('save')+(cnt>9?` 导出高清图（${Math.ceil(cnt/9)}页）`:' 导出高清图');
 return;
 }
@@ -962,31 +1041,31 @@ ${btn('bs','wk-prev','‹ 上一周')}
 ${btn('bs','wk-next','下一周 ›')}
 </div>
 <div class="rw">
-${wkOff!==0?btn('bp f12','wk-today','回到本周'):''}
+${off!==0?btn('bp f12','wk-today','回到本周'):''}
 <input id="wk-date" type="date" value="${b.mondayStr}" aria-label="按日期跳转到对应周" style="width:auto;min-height:34px;padding:3px 8px;font-size:12px">
 </div>
 </div>
 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="fl">${wm.gl}</span>${inp('pr-goal','text',goal,`data-mon="${b.mondayStr}" placeholder="如：计算全对、早睡前完成" style="flex:1;min-width:180px"`)}${btn('bp','pr-img',ico('save')+(cnt>9?` 导出高清图（${Math.ceil(cnt/9)}页）`:' 导出高清图'))}${btn('bs','pr-sys',ico('print')+' 系统打印')}</div>
 <div id="pr-img-wrap" class="hide"><div id="pr-img-tip" class="im mb6"></div><div id="pr-imgs-box" class="pl0"></div></div>
-<div class="ppw" id="pr-preview">${wkTbl(false,wkOff)}</div>
+<div class="ppw" id="pr-preview">${wkTbl(false,off)}</div>
 </div>`;
 const gEl=$('pr-goal'),flGoal=()=>{if(glT){clearTimeout(glT);glT=0;svSt()}},upGoal=deb=>{
 if(!gEl)return;const v=gEl.value,cur=getWkGoal(b.mondayStr),chg=cur!==v;
-setWkGoal(b.mondayStr,v);rPr();$('pr-preview').innerHTML=wkTbl(false,wkOff);
+setWkGoal(b.mondayStr,v);rPr();$('pr-preview').innerHTML=wkTbl(false,off);
 if(deb){if(chg||glT){clearTimeout(glT);glT=setTimeout(()=>{glT=0;svSt()},300)}}
 else if(chg||glT){clearTimeout(glT);glT=0;svSt()}
 };
-const goWk=nOff=>{flGoal();wkOff=nOff;rWk();rPr()};
-$('wk-prev').onclick=()=>goWk(wkOff-1);
-$('wk-next').onclick=()=>goWk(wkOff+1);
-if($('wk-today'))$('wk-today').onclick=()=>goWk(0);
-$('wk-date').onchange=()=>{const v=$('wk-date').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return;const d0=pYmd(wkBnd().mondayStr),d1=pYmd(wkBnd(pYmd(v)).mondayStr);goWk(Math.round((d1-d0)/(7*86400000)))};
+const goMon=m=>{flGoal();wkMon=(m&&m!==wkBnd().mondayStr)?m:'';rWk();rPr()};
+$('wk-prev').onclick=()=>goMon(addD(b.mondayStr,-7));
+$('wk-next').onclick=()=>goMon(addD(b.mondayStr,7));
+if($('wk-today'))$('wk-today').onclick=()=>goMon('');
+$('wk-date').onchange=()=>{const v=$('wk-date').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return;goMon(wkBnd(pYmd(v)).mondayStr)};
 gEl.addEventListener('compositionstart',()=>{glCp=true});
 gEl.addEventListener('compositionend',()=>{glCp=false;upGoal(1)});
 gEl.oninput=()=>{if(!glCp)upGoal(1)};
 gEl.onchange=()=>upGoal(0);
 gEl.onblur=()=>{glCp=false;flGoal()};
-$('pr-img').onclick=()=>{flGoal();const imgs=prImgs(wkOff),curCnt=wkTasks(wkOff).length;$('pr-img-tip').innerHTML=imgs.length>1?`共 ${curCnt} 项任务，已自动分为 <strong>${imgs.length} 页 A4</strong>。微信内依次<strong>长按每张图片 → 发送给朋友 / 保存</strong>打印。`:'微信内<strong>长按图片 → 发送给朋友 / 保存</strong>即可打印。';$('pr-imgs-box').innerHTML=imgs.map((src,i)=>`${imgs.length>1?`<div class="fl">第 ${i+1} / ${imgs.length} 页</div>`:''}<img src="${src}" alt="${wm.t}第${i+1}页" class="primg">`).join('');$('pr-img-wrap').classList.remove('hide');tt(imgs.length>1?`已生成 ${imgs.length} 页${wm.t}`:`${wm.t}高清图已生成`)};
+$('pr-img').onclick=()=>{flGoal();const imgs=prImgs(off),curCnt=wkTasks(off).length;$('pr-img-tip').innerHTML=imgs.length>1?`共 ${curCnt} 项任务，已自动分为 <strong>${imgs.length} 页 A4</strong>。微信内依次<strong>长按每张图片 → 发送给朋友 / 保存</strong>打印。`:'微信内<strong>长按图片 → 发送给朋友 / 保存</strong>即可打印。';$('pr-imgs-box').innerHTML=imgs.map((src,i)=>`${imgs.length>1?`<div class="fl">第 ${i+1} / ${imgs.length} 页</div>`:''}<img src="${src}" alt="${wm.t}第${i+1}页" class="primg">`).join('');$('pr-img-wrap').classList.remove('hide');tt(imgs.length>1?`已生成 ${imgs.length} 页${wm.t}`:`${wm.t}高清图已生成`)};
 $('pr-sys').onclick=()=>{flGoal();rPr();window.print()};
 }
 function oTools(){
