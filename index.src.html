@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>学科攻坚看台 · V2.7.0</title>
+<title>学科攻坚看台 · V2.7.1</title>
 <link rel="icon" href="data:,">
 <style>
 :root{--bg:#F5F5F7;--rec:rgba(118,118,128,.09);--recs:#EFEFF4;--c:#fff;--bd:rgba(60,60,67,.10);--bds:rgba(60,60,67,.18);--t:#1D1D1F;--s:#6E6E73;--m:#86868B;--p:#0071E3;--ph:#0077ED;--ps:rgba(0,113,227,.09);--ok:#248A3D;--oks:#EBF7EE;--dg:#FFF2F1;--dgt:#C92A2A;--dgb:rgba(255,59,48,.22);--r:18px;--rs:12px;--sh:0 2px 12px rgba(0,0,0,.04)}
@@ -153,7 +153,7 @@ input:focus,textarea:focus{background:#fff;border-color:var(--p);box-shadow:0 0 
 (()=>{
 'use strict';
 const MASTER_RECOVERY_HASH='16ef4f802452bb3c',DB_N='Grade7StudyKanbanDB',ST_N='app_store',DB_K='main_state',LS_K='grade7_study_kanban_v2_snapshot',SR='star_rating';
-const AC_LS='g7k_accounts_v1',ST_PFX='g7k_st_',IDB_PFX='acc_state_',APP_VER='V2.7.0';
+const AC_LS='g7k_accounts_v1',ST_PFX='g7k_st_',IDB_PFX='acc_state_',APP_VER='V2.7.1';
 const GRADES=['一年级','二年级','三年级','四年级','五年级','六年级','七年级','八年级','九年级','高一','高二','高三'];
 const ACOLS=[{c:'#0071E3',l:'海蓝'},{c:'#248A3D',l:'森绿'},{c:'#D97706',l:'暖橙'},{c:'#7C3AED',l:'星紫'},{c:'#DB2777',l:'莓粉'},{c:'#374151',l:'石墨'}];
 const SUBJECTS=['语文','数学','英语','道法','历史','地理','生物','综合'],CATS=['补缺漏','复习','预习','提高'],MODES=['wrong_count','right_count',SR];
@@ -236,7 +236,31 @@ const fmtD=ds=>(!Array.isArray(ds)||ds.length===7)?'每天':WDAYS.filter(w=>ds.i
 const badges=(t,ex='')=>`<div class="row"><span class="b bsj">${esc(t.subject)}</span><span class="b bct${t.category==='补缺漏'?' gap':''}">${t.category==='补缺漏'?'<span class="ld"></span>':''}${esc(t.category)}</span>${t.phaseNo>1?`<span class="b bph">第${t.phaseNo}阶段</span>`:''}${ex}</div>`;
 const gp=(k,l,fn)=>{if(isU()||SS().childPerms?.[k])return fn();auth(l,fn)};
 
-function idbOp(m,fn){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('No IDB'));const req=indexedDB.open(DB_N,1);req.onupgradeneeded=e=>{if(!e.target.result.objectStoreNames.contains(ST_N))e.target.result.createObjectStore(ST_N)};req.onerror=()=>rej(req.error);req.onsuccess=e=>{const r=fn(e.target.result.transaction(ST_N,m).objectStore(ST_N));r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}})}
+function idbOp(m,fn){
+  return new Promise((res,rej)=>{
+    if(!window.indexedDB)return rej(new Error('No IDB'));
+    let done=false,db=null,val;
+    const fin=(ok,x)=>{if(done)return;done=true;clearTimeout(tm);if(db)try{db.close()}catch(e){}ok?res(x):rej(x)};
+    const tm=setTimeout(()=>fin(false,new Error('IDB timeout')),4000);
+    let req;try{req=indexedDB.open(DB_N,1)}catch(e){return fin(false,e)}
+    req.onupgradeneeded=e=>{try{if(!e.target.result.objectStoreNames.contains(ST_N))e.target.result.createObjectStore(ST_N)}catch(err){}};
+    req.onblocked=()=>fin(false,new Error('IDB blocked'));
+    req.onerror=()=>fin(false,req.error);
+    req.onsuccess=e=>{
+      db=e.target.result;
+      try{
+        const tx=db.transaction(ST_N,m),r=fn(tx.objectStore(ST_N));
+        r.onsuccess=()=>{val=r.result};
+        r.onerror=()=>fin(false,r.error);
+        tx.oncomplete=()=>fin(true,val);
+        tx.onabort=()=>fin(false,tx.error||new Error('IDB abort'));
+        tx.onerror=()=>fin(false,tx.error);
+      }catch(err){fin(false,err)}
+    };
+  });
+}
+const stFreshTs=d=>{if(!d||typeof d!=='object')return -1;let mx=Number(d.settings?.settingsUpdatedAt)||0;if(Array.isArray(d.tasks))for(const t of d.tasks){const u=Number(t?.updatedAt)||0;if(u>mx)mx=u}return mx};
+function parseSyK(raw){const s=S(raw).trim();if(!s)return'';const m=/[?&]k=([A-Za-z0-9_-]{12,128})(?![A-Za-z0-9_-])/.exec(s);if(m)return m[1];try{if(s.includes('k=')){const u=(new URL(s,CF_HOME).searchParams.get('k')||'').trim();if(SY_OK.test(u))return u}}catch(e){}return SY_OK.test(s)?s:''}
 const curAcc=()=>acBook.list.find(a=>a.id===acBook.activeId)||acBook.list[0];
 const normProf=p=>({name:S(p?.name).trim().slice(0,12),grade:(p&&p.grade!==undefined?S(p.grade).trim().slice(0,10):'七年级'),color:ACOLS.some(x=>x.c===p?.color)?p.color:ACOLS[0].c});
 const isDefProf=p=>!p?.name&&(p?.grade==='七年级'||!p?.grade)&&(!p?.color||p.color===ACOLS[0].c);
@@ -249,21 +273,28 @@ function syncAcMeta(s=st){
   const a=curAcc();if(!a)return;
   if(s?.settings?.profile){const p=normProf(s.settings.profile);a.name=p.name;a.grade=p.grade;a.color=p.color}
   a.syncKey=syK;a.rev=syM.rev||0;a.updatedAt=syM.updatedAt||'';a.dirty=!!syM.dirty;
-  if(s)a.hasLocal=a.hasLocal||(!locFresh&&!isPureDemo(s));
+  if(s){a.hasLocal=a.hasLocal||(!locFresh&&!isPureDemo(s));a.localTs=stFreshTs(s)}
   svAcBook();
 }
-function svLoc(){
+function svLoc(skipIdb=false){
   if(!st)return;
   const a=curAcc();
   if(a){
     try{localStorage.setItem(ST_PFX+a.id,JSON.stringify(st))}catch(e){}
-    idbOp('readwrite',s=>s.put(st,IDB_PFX+a.id)).catch(()=>{});
+    if(!skipIdb)idbOp('readwrite',s=>s.put(st,IDB_PFX+a.id)).catch(()=>{});
     if(a.id==='acc_default'){
       try{localStorage.setItem(LS_K,JSON.stringify(st))}catch(e){}
-      idbOp('readwrite',s=>s.put(st,DB_K)).catch(()=>{});
+      if(!skipIdb)idbOp('readwrite',s=>s.put(st,DB_K)).catch(()=>{});
     }
   }
   syncAcMeta(st);
+}
+async function svLocWait(){
+  if(!st)return;
+  svLoc(true);
+  const a=curAcc();if(!a)return;
+  await idbOp('readwrite',s=>s.put(st,IDB_PFX+a.id)).catch(()=>{});
+  if(a.id==='acc_default')await idbOp('readwrite',s=>s.put(st,DB_K)).catch(()=>{});
 }
 function svSyM(){
   const a=curAcc();
@@ -282,8 +313,8 @@ function syInitKey(){
   let rb=null;try{rb=JSON.parse(localStorage.getItem(AC_LS)||'null')}catch(e){}
   const cid=S(rb?.clientId||om?.clientId)||('d_'+genSyK().slice(0,10));
   if(rb&&Array.isArray(rb.list)&&rb.list.length){
-    acBook={activeId:S(rb.activeId,rb.list[0].id),clientId:cid,list:rb.list.filter(x=>x&&x.id).map(x=>({id:S(x.id),name:S(x.name).slice(0,12),grade:x.grade!==undefined?S(x.grade).slice(0,10):'七年级',color:ACOLS.some(c=>c.c===x.color)?x.color:ACOLS[0].c,syncKey:SY_OK.test(S(x.syncKey))?S(x.syncKey):'',rev:+x.rev||0,updatedAt:S(x.updatedAt),dirty:!!x.dirty,hasLocal:!!x.hasLocal,legacyNeedCopy:!!x.legacyNeedCopy}))};
-    if(!acBook.list.length)acBook.list=[{id:'acc_default',name:'',grade:'七年级',color:ACOLS[0].c,syncKey:'',rev:0,updatedAt:'',dirty:false,hasLocal:false}];
+    acBook={activeId:S(rb.activeId,rb.list[0].id),clientId:cid,list:rb.list.filter(x=>x&&x.id).map(x=>({id:S(x.id),name:S(x.name).slice(0,12),grade:x.grade!==undefined?S(x.grade).slice(0,10):'七年级',color:ACOLS.some(c=>c.c===x.color)?x.color:ACOLS[0].c,syncKey:SY_OK.test(S(x.syncKey))?S(x.syncKey):'',rev:+x.rev||0,updatedAt:S(x.updatedAt),dirty:!!x.dirty,hasLocal:!!x.hasLocal,legacyNeedCopy:!!x.legacyNeedCopy,profDirty:[0,1,2].includes(+x.profDirty)?+x.profDirty:0,localTs:+x.localTs||0}))};
+    if(!acBook.list.length)acBook.list=[{id:'acc_default',name:'',grade:'七年级',color:ACOLS[0].c,syncKey:'',rev:0,updatedAt:'',dirty:false,hasLocal:false,profDirty:0,localTs:0}];
     if(!acBook.list.some(a=>a.id===acBook.activeId))acBook.activeId=acBook.list[0].id;
     if(SY_OK.test(uk)){
       const hit=acBook.list.find(a=>a.syncKey===uk);
@@ -291,17 +322,17 @@ function syInitKey(){
       else if(acBook.list.length===1&&!acBook.list[0].syncKey&&!acBook.list[0].hasLocal){
         acBook.list[0].syncKey=uk;acBook.list[0].rev=0;acBook.list[0].updatedAt='';acBook.list[0].dirty=false;
       }else{
-        const na={id:'acc_'+genSyK().slice(0,8),name:'',grade:'七年级',color:nextCol(),syncKey:uk,rev:0,updatedAt:'',dirty:false,hasLocal:false};
+        const na={id:'acc_'+genSyK().slice(0,8),name:'',grade:'七年级',color:nextCol(),syncKey:uk,rev:0,updatedAt:'',dirty:false,hasLocal:false,profDirty:0,localTs:0};
         acBook.list.push(na);acBook.activeId=na.id;
       }
     }
   }else if(SY_OK.test(uk)&&SY_OK.test(lk)&&uk!==lk){
-    const d0={id:'acc_default',name:'',grade:'七年级',color:ACOLS[0].c,syncKey:lk,rev:om?.k===lk?+om.rev||0:0,updatedAt:om?.k===lk?S(om.updatedAt):'',dirty:!!(om?.k===lk&&om.dirty),hasLocal:true,legacyNeedCopy:true};
-    const d1={id:'acc_'+genSyK().slice(0,8),name:'',grade:'七年级',color:ACOLS[1].c,syncKey:uk,rev:0,updatedAt:'',dirty:false,hasLocal:false};
+    const d0={id:'acc_default',name:'',grade:'七年级',color:ACOLS[0].c,syncKey:lk,rev:om?.k===lk?+om.rev||0:0,updatedAt:om?.k===lk?S(om.updatedAt):'',dirty:!!(om?.k===lk&&om.dirty),hasLocal:true,legacyNeedCopy:true,profDirty:0,localTs:0};
+    const d1={id:'acc_'+genSyK().slice(0,8),name:'',grade:'七年级',color:ACOLS[1].c,syncKey:uk,rev:0,updatedAt:'',dirty:false,hasLocal:false,profDirty:0,localTs:0};
     acBook={activeId:d1.id,clientId:cid,list:[d0,d1]};
   }else{
     const k0=SY_OK.test(uk)?uk:(SY_OK.test(lk)?lk:'');
-    acBook={activeId:'acc_default',clientId:cid,list:[{id:'acc_default',name:'',grade:'七年级',color:ACOLS[0].c,syncKey:k0,rev:om?.k===k0?+om.rev||0:0,updatedAt:om?.k===k0?S(om.updatedAt):'',dirty:!!(om?.k===k0&&om.dirty),hasLocal:false}]};
+    acBook={activeId:'acc_default',clientId:cid,list:[{id:'acc_default',name:'',grade:'七年级',color:ACOLS[0].c,syncKey:k0,rev:om?.k===k0?+om.rev||0:0,updatedAt:om?.k===k0?S(om.updatedAt):'',dirty:!!(om?.k===k0&&om.dirty),hasLocal:false,profDirty:0,localTs:0}]};
   }
   const a=curAcc();
   syK=a.syncKey||'';
@@ -310,9 +341,12 @@ function syInitKey(){
   sySt=syK&&SY_NET?'idle':'off';
 }
 function syUrl(k=syK){return k?`${IS_HTTP?location.origin+location.pathname:CF_HOME+'/'}?k=${encodeURIComponent(k)}`:''}
-function setSyK(k,keepUrl=true){
+function setSyK(k,keepUrl=true,opt={}){
+  syGen++;clearTimeout(syT);syT=null;syBusy=false;
   syK=SY_OK.test(k)?k:'';
-  syM={rev:0,updatedAt:'',dirty:false,clientId:acBook.clientId||syM.clientId||('d_'+genSyK().slice(0,10)),k:syK};svSyM();
+  syM={rev:0,updatedAt:'',dirty:false,clientId:acBook.clientId||syM.clientId||('d_'+genSyK().slice(0,10)),k:syK};
+  if(opt.fresh)locFresh=true;
+  svSyM();
   if(keepUrl&&IS_HTTP){try{history.replaceState(null,'',syK?`${location.pathname}?k=${encodeURIComponent(syK)}`:location.pathname)}catch(e){}}
   sySt=syK&&SY_NET?'idle':'off';rSyPill();
 }
@@ -402,9 +436,13 @@ function mergeSt(remRaw,locRaw){
 
 async function syFetch(path,opt={}){
   const h=Object.assign({'X-Sync-Key':syK},opt.headers||{});
-  const res=await fetch(SY_API+path,Object.assign({},opt,{headers:h}));
-  let data=null;try{data=await res.json()}catch(e){}
-  return{status:res.status,ok:res.ok,data};
+  let ac=null,tm=0;
+  if(typeof AbortController==='function'&&!opt.signal){ac=new AbortController();tm=setTimeout(()=>ac.abort(),12000)}
+  try{
+    const res=await fetch(SY_API+path,Object.assign({cache:'no-store'},ac?{signal:ac.signal}:{},opt,{headers:h}));
+    let data=null;try{data=await res.json()}catch(e){}
+    return{status:res.status,ok:res.ok,data};
+  }finally{if(tm)clearTimeout(tm)}
 }
 
 async function syPush(force=false,retry=true){
@@ -421,7 +459,7 @@ async function syPush(force=false,retry=true){
       sySt='ok';rSyPill();rSn();return true;
     }
     if(r.status===409&&r.data?.conflict&&r.data.state){
-      st=mergeSt(r.data.state,st);syM.rev=r.data.rev;svLoc();svSyM();rAl();
+      st=mergeSt(r.data.state,st);syM.rev=r.data.rev;await svLocWait();if(gen!==syGen)return false;svSyM();rAl();
       if(retry)return await syPush(false,false);
     }
     if(r.status===503&&r.data?.error==='kv_not_bound'){sySt='nobind';rSyPill();return false}
@@ -429,21 +467,24 @@ async function syPush(force=false,retry=true){
   }catch(e){if(gen!==syGen)return false;sySt=navigator.onLine===false?'offline':'err';rSyPill();return false}
 }
 
-async function sySync(manual=false){
-  if(!syK||!SY_NET||!st||syBusy)return;
-  if(navigator.onLine===false){sySt='offline';rSyPill();if(manual)tt('当前离线，联网后自动同步');return}
-  const gen=syGen;
+async function sySync(manual=false,opt={}){
+  if(!syK||!SY_NET||!st)return{ok:false,action:'skip'};
+  if(syBusy&&!opt.forceTakeover)return{ok:false,action:'busy'};
+  if(navigator.onLine===false){sySt='offline';rSyPill();if(manual&&!opt.quietToast)tt('当前离线，已显示本地缓存，联网后自动同步');return{ok:false,action:'offline'}}
+  const gen=syGen,a=curAcc();
   syBusy=true;sySt='busy';rSyPill();
   try{
     const r=await syFetch('');
-    if(gen!==syGen)return;
-    if(r.status===503&&r.data?.error==='kv_not_bound'){sySt='nobind';rSyPill();if(manual)tt('云端 KV 尚未绑定');return}
-    if(!r.ok||!r.data?.ok){sySt='err';rSyPill();if(manual)tt('同步失败，请稍后重试');return}
+    if(gen!==syGen)return{ok:false,action:'aborted'};
+    if(r.status===503&&r.data?.error==='kv_not_bound'){sySt='nobind';rSyPill();if(manual&&!opt.quietToast)tt('云端 KV 尚未绑定');return{ok:false,action:'nobind'}}
+    if(!r.ok||!r.data?.ok){sySt='err';rSyPill();if(manual&&!opt.quietToast)tt(opt.fromSwitch?`已切换至 ${acLabel()}，但云端拉取失败（点顶栏重试）`:'同步失败，请稍后重试');return{ok:false,action:'err'}}
     if(r.data.exists&&r.data.state){
       const cRev=r.data.rev||1,cUp=r.data.updatedAt||'';
-      if(locFresh||isPureDemo(st)||(!syM.dirty&&cRev!==syM.rev)){
-        const wasFresh=locFresh||isPureDemo(st),rS0=r.data.state?.settings||{};
-        const remHasProf=!!rS0.profile,remHasWg=!!(rS0.weeklyGoals&&typeof rS0.weeklyGoals==='object'),remHasSw=!!(rS0.childPerms&&'switchAcc' in rS0.childPerms);
+      const cleanPull=!!opt.cleanPull||locFresh||isPureDemo(st)||(!syM.dirty&&(cRev!==syM.rev||!!opt.fromSwitch||manual));
+      if(cleanPull){
+        const wasFresh=!!opt.cleanPull||locFresh||isPureDemo(st),rS0=r.data.state?.settings||{};
+        const remHasProf=!!rS0.profile,remRealProf=remHasProf&&!isDefProf(rS0.profile);
+        const remHasWg=!!(rS0.weeklyGoals&&typeof rS0.weeklyGoals==='object'),remHasSw=!!(rS0.childPerms&&'switchAcc' in rS0.childPerms);
         const locProf=acProf(),locWg=!wasFresh?{...(SS()?.weeklyGoals||{})}:null,locSw=!wasFresh?SS()?.childPerms?.switchAcc:undefined;
         if(wasFresh)st=migrate(r.data.state);
         else{
@@ -452,7 +493,16 @@ async function sySync(manual=false){
           st=migrate(r.data.state);
           st.tasks.forEach(t=>{if(!remK.has(t.id)&&keep.has(t.id)){const sd=keep.get(t.id);if(!(sd&&t.due&&sd>t.due))t.startDate=sd}});
         }
-        if(!remHasProf&&!isDefProf(locProf))st.settings.profile={...locProf};
+        let pushProf=false;
+        const pMode=a?.profDirty||0;
+        if(pMode===2){
+          st.settings.profile=normProf(a);st.settings.settingsUpdatedAt=Date.now();pushProf=true;
+        }else if(!opt.dropProf&&!remRealProf&&!isDefProf(locProf)){
+          st.settings.profile={...locProf};
+          if(pMode===1){st.settings.settingsUpdatedAt=Date.now();pushProf=true}
+        }else if(pMode===1&&remRealProf&&a){
+          a.profDirty=0;
+        }
         if(!wasFresh&&!remHasWg&&locWg&&Object.keys(locWg).length){
           const curM=wkBnd().mondayStr,prevM=addD(curM,-7),rw=S(rS0.weeklyGoal).trim();
           const stale=rw&&rw===S(locWg[prevM]).trim()&&!(curM in locWg);
@@ -462,25 +512,68 @@ async function sySync(manual=false){
         }
         if(!wasFresh&&!remHasSw&&locSw!==undefined)st.settings.childPerms.switchAcc=!!locSw;
         locFresh=false;
-        syM.rev=cRev;syM.updatedAt=cUp;syM.dirty=false;svLoc();svSyM();
-        sySt='ok';rAl();
-        if(wasFresh)tt('已从云端恢复最新进度');else if(manual)tt('已拉取云端最新数据');
+        syM.rev=cRev;syM.updatedAt=cUp;syM.dirty=pushProf;
+        await svLocWait();if(gen!==syGen)return{ok:false,action:'aborted'};
+        svSyM();
+        if(pushProf){
+          const ok=await syPush();if(gen!==syGen)return{ok:false,action:'aborted'};
+          if(ok&&a){a.profDirty=0;svAcBook()}
+        }
+        sySt=syM.dirty?'pending':'ok';rAl();
+        if(!opt.quietToast){
+          if(opt.fromSwitch)tt(`已切换并同步 ${acLabel()}（${st.tasks.length}项任务）`);
+          else if(wasFresh)tt(`已从云端拉取 ${acLabel()}（${st.tasks.length}项任务）`);
+          else if(manual)tt('已拉取云端最新数据');
+        }
+        return{ok:true,action:'pulled',exists:true};
       }else if(syM.dirty){
-        if(cRev>syM.rev){st=mergeSt(r.data.state,st);syM.rev=cRev;svLoc();svSyM();rAl()}
-        const ok=await syPush();if(gen!==syGen)return;if(manual)tt(ok?'已双向同步完成':'同步重试中');
+        if(a?.profDirty===2){st.settings.profile=normProf(a);st.settings.settingsUpdatedAt=Date.now()}
+        if(cRev>syM.rev){st=mergeSt(r.data.state,st);syM.rev=cRev;await svLocWait();if(gen!==syGen)return{ok:false,action:'aborted'};svSyM();rAl()}
+        const ok=await syPush();if(gen!==syGen)return{ok:false,action:'aborted'};
+        if(ok&&a?.profDirty){a.profDirty=0;svAcBook()}
+        if(!opt.quietToast){
+          if(opt.fromSwitch)tt(ok?`已切换并同步 ${acLabel()}`:`已切换至 ${acLabel()}（同步重试中）`);
+          else if(manual)tt(ok?'已双向同步完成':'同步重试中');
+        }
+        return{ok,action:'merged',exists:true};
       }else{
+        if(a?.profDirty===2){
+          st.settings.profile=normProf(a);st.settings.settingsUpdatedAt=Date.now();syM.dirty=true;
+          await svLocWait();if(gen!==syGen)return{ok:false,action:'aborted'};svSyM();rAl();
+          const ok=await syPush();if(gen!==syGen)return{ok:false,action:'aborted'};
+          if(ok){a.profDirty=0;svAcBook()}
+          if(!opt.quietToast&&opt.fromSwitch)tt(`已切换并同步 ${acLabel()}`);
+          else if(!opt.quietToast&&manual)tt(ok?'账号信息已同步至云端':'同步重试中');
+          return{ok,action:'pushed_prof',exists:true};
+        }
         syM.updatedAt=cUp||syM.updatedAt;svSyM();sySt='ok';rSyPill();rSn();
-        if(manual)tt('云端已是最新');
+        if(!opt.quietToast&&manual)tt('云端已是最新');
+        return{ok:true,action:'uptodate',exists:true};
       }
     }else{
+      if(opt.fromBind){
+        sySt='ok';rSyPill();
+        if(!opt.quietToast)tt('该口令云端暂无数据，请确认链接是否正确或先在原设备完成同步');
+        return{ok:true,action:'empty_remote',exists:false};
+      }
       if(!locFresh&&!isPureDemo(st)){
-        syM.rev=0;const ok=await syPush(true);if(gen!==syGen)return;
-        if(ok)tt('已将本机数据备份至云端');
+        syM.rev=0;const ok=await syPush(true);if(gen!==syGen)return{ok:false,action:'aborted'};
+        if(ok&&a?.profDirty){a.profDirty=0;svAcBook()}
+        if(ok&&!opt.quietToast)tt('已将本机数据备份至云端');
+        return{ok,action:'pushed_init',exists:false};
       }else{
-        sySt='ok';rSyPill();if(manual)tt('云端已就绪，首次改动后自动备份');
+        sySt='ok';rSyPill();
+        if(!opt.quietToast&&opt.fromSwitch)tt(`已切换至 ${acLabel()}（云端暂无数据）`);
+        else if(!opt.quietToast&&manual)tt('云端已就绪，首次改动后自动备份');
+        return{ok:true,action:'ready',exists:false};
       }
     }
-  }catch(e){if(gen!==syGen)return;sySt=navigator.onLine===false?'offline':'err';rSyPill();if(manual)tt('网络异常，已保留本地数据')}
+  }catch(e){
+    if(gen!==syGen)return{ok:false,action:'aborted'};
+    sySt=navigator.onLine===false?'offline':'err';rSyPill();
+    if(manual&&!opt.quietToast)tt(opt.fromSwitch?`已切换至 ${acLabel()}，但云端同步失败（点顶栏重试）`:'网络异常，已保留本地数据');
+    return{ok:false,action:'err',error:e};
+  }
   finally{if(gen===syGen)syBusy=false}
 }
 
@@ -547,14 +640,16 @@ return{schemaVersion:3,settings:{weekdayQuotaMinutes:wd,weekendQuotaMinutes:we,i
 }
 
 async function readStoredAcc(acc){
-  let d=null;
-  try{d=await idbOp('readonly',s=>s.get(IDB_PFX+acc.id))}catch(e){}
-  if(!d||typeof d!=='object'){try{const ls=localStorage.getItem(ST_PFX+acc.id);if(ls)d=JSON.parse(ls)}catch(e){}}
-  if((!d||typeof d!=='object')&&acc.id==='acc_default'){
-    try{d=await idbOp('readonly',s=>s.get(DB_K))}catch(e){}
-    if(!d||typeof d!=='object'){try{const ls=localStorage.getItem(LS_K);if(ls)d=JSON.parse(ls)}catch(e){}}
+  let idbD=null,lsD=null;
+  try{idbD=await idbOp('readonly',s=>s.get(IDB_PFX+acc.id))}catch(e){}
+  try{const ls=localStorage.getItem(ST_PFX+acc.id);if(ls)lsD=JSON.parse(ls)}catch(e){}
+  if((!idbD||typeof idbD!=='object')&&(!lsD||typeof lsD!=='object')&&acc.id==='acc_default'){
+    try{idbD=await idbOp('readonly',s=>s.get(DB_K))}catch(e){}
+    try{const ls=localStorage.getItem(LS_K);if(ls)lsD=JSON.parse(ls)}catch(e){}
   }
-  return d&&typeof d==='object'?d:null;
+  const okI=idbD&&typeof idbD==='object',okL=lsD&&typeof lsD==='object';
+  if(okI&&okL)return stFreshTs(lsD)>stFreshTs(idbD)?lsD:idbD;
+  return okI?idbD:(okL?lsD:null);
 }
 async function loadAccState(acc){
   const leg=acBook.list.find(x=>x.legacyNeedCopy);
@@ -570,7 +665,7 @@ async function loadAccState(acc){
   const d=await readStoredAcc(acc);
   if(d){
     locFresh=false;const m=migrate(d);
-    if(!d?.settings?.profile&&!isDefProf(acc))m.settings.profile=normProf(acc);
+    if(acc.profDirty===2||((!d?.settings?.profile||isDefProf(d.settings.profile))&&!isDefProf(acc)))m.settings.profile=normProf(acc);
     return m;
   }
   locFresh=true;
@@ -580,38 +675,42 @@ async function loadAccState(acc){
 function loadInit(){navigator.storage?.persist?.().catch(()=>{});return loadAccState(curAcc())}
 function pushDetached(accId,k,baseRev,cid,snap){
   if(!k||!SY_NET||navigator.onLine===false)return;
-  fetch(SY_API,{method:'PUT',headers:{'Content-Type':'application/json','X-Sync-Key':k},body:JSON.stringify({baseRev:baseRev||0,clientId:cid,state:snap,force:false,date:tdStr()})})
+  const snapTs=stFreshTs(snap);
+  fetch(SY_API,{method:'PUT',cache:'no-store',headers:{'Content-Type':'application/json','X-Sync-Key':k},body:JSON.stringify({baseRev:baseRev||0,clientId:cid,state:snap,force:false,date:tdStr()})})
     .then(r=>r.ok?r.json():null).then(d=>{
       if(!d?.ok)return;
       const x=acBook.list.find(a=>a.id===accId);
-      if(x){x.rev=d.rev;x.updatedAt=d.updatedAt||'';x.dirty=false;svAcBook()}
-      if(acBook.activeId===accId&&syK===k){syM.rev=d.rev;syM.updatedAt=d.updatedAt||'';syM.dirty=false;svSyM();sySt='ok';rSyPill()}
+      if(x){x.rev=Math.max(+x.rev||0,d.rev);x.updatedAt=d.updatedAt||x.updatedAt;if((x.localTs||0)<=snapTs)x.dirty=false;svAcBook()}
+      if(acBook.activeId===accId&&syK===k){
+        syM.rev=Math.max(syM.rev||0,d.rev);syM.updatedAt=d.updatedAt||syM.updatedAt;
+        if(stFreshTs(st)<=snapTs){syM.dirty=false;sySt='ok'}
+        svSyM();rSyPill();
+      }
     }).catch(()=>{});
 }
 async function flushCurAcc(){
   if(glT){clearTimeout(glT);glT=0;svSt()}
   clearTimeout(syT);syT=null;
   const a=curAcc();
-  if(st&&!locFresh&&a){
-    svLoc();
-    await idbOp('readwrite',s=>s.put(st,IDB_PFX+a.id)).catch(()=>{});
-    if(a.id==='acc_default')await idbOp('readwrite',s=>s.put(st,DB_K)).catch(()=>{});
-  }
+  if(st&&!locFresh&&a)await svLocWait();
   svSyM();
   if(a&&syK&&SY_NET&&syM.dirty&&st&&!locFresh&&navigator.onLine!==false){
     try{pushDetached(a.id,syK,syM.rev,syM.clientId,JSON.parse(JSON.stringify(st)))}catch(e){}
   }
 }
 async function switchAcc(targetId,opt={}){
-  if(swBusy||!acBook.list.some(a=>a.id===targetId))return;
-  if(targetId===acBook.activeId&&!opt.force)return;
+  if(swBusy||!acBook.list.some(a=>a.id===targetId))return null;
+  if(targetId===acBook.activeId&&!opt.force){
+    if(opt.manual&&syK&&SY_NET)return await sySync(true);
+    return null;
+  }
   swBusy=true;
   try{
     cMd();
     if(foc?.tm){clearInterval(foc.tm);foc=null;const fe=$('focus-overlay');if(fe){fe.classList.add('hidden');fe.innerHTML=''}}
     const prevPin=SS()?.parentPinHash||'';
     if(!opt.skipFlush)await flushCurAcc();
-    syGen++;clearTimeout(syT);syT=null;syBusy=false;
+    syGen++;clearTimeout(syT);syT=null;syBusy=false;glCp=false;
     acBook.activeId=targetId;svAcBook();
     const a=curAcc();
     syK=a.syncKey||'';
@@ -622,11 +721,25 @@ async function switchAcc(targetId,opt={}){
     if(!(prevPin&&prevPin===SS()?.parentPinHash))unT=0;
     fS='全部';fC='全部';wkMon='';sBD=false;
     if(IS_HTTP){try{history.replaceState(null,'',syK?`${location.pathname}?k=${encodeURIComponent(syK)}`:location.pathname)}catch(e){}}
-    if(!locFresh){svLoc();await idbOp('readwrite',s=>s.put(st,IDB_PFX+a.id)).catch(()=>{})}
+    if(!locFresh)await svLocWait();
     else svSyM();
-    rAl();rsFoc();
-    if(syK&&SY_NET){if(opt.pushNow)syPush(true);else sySync(!!opt.manual)}
-    if(!opt.silent)tt('已切换至 '+acLabel());
+    rAl();
+    if(!locFresh)rsFoc();
+    let res=null;
+    if(syK&&SY_NET){
+      if(opt.pushNow){
+        if(!opt.silent&&!opt.silentSyncToast)tt(`正在创建并同步 ${acLabel()}…`);
+        res=await syPush(true);
+      }else{
+        if(!opt.silentSyncToast)tt(`正在同步 ${acLabel()} 云端数据…`);
+        res=await sySync(true,{fromSwitch:true,fromBind:!!opt.fromBind,quietToast:!!opt.silentSyncToast});
+      }
+      if(unT&&!(prevPin&&prevPin===SS()?.parentPinHash)){unT=0;rHd()}
+      if(!foc)rsFoc();
+    }else if(!opt.silent){
+      tt('已切换至 '+acLabel());
+    }
+    return res;
   }finally{swBusy=false}
 }
 function tt(m){const el=$('toast');el.textContent=m;el.classList.remove('hidden');clearTimeout(tmT);tmT=setTimeout(()=>el.classList.add('hidden'),2600)}
@@ -851,7 +964,7 @@ function oAccEd(mode,accId){
   const a=mode==='edit'?acBook.list.find(x=>x.id===accId):null;
   if(mode==='edit'&&!a)return oAcc();
   const isCur=a&&a.id===acBook.activeId;
-  let gr=mode==='edit'?a.grade:(mode==='new'?'五年级':''),col=mode==='edit'?a.color:nextCol();
+  let gr=mode==='edit'?a.grade:(mode==='new'?'五年级':''),col=mode==='edit'?a.color:nextCol(),colPicked=false;
   let optCloud=SY_NET,optPin=!!SS()?.parentPinHash,optDemo=false;
   const tit=mode==='edit'?'编辑孩子账号':(mode==='new'?'新建孩子账号':'绑定已有孩子链接');
   const uLink=mode==='edit'&&a.syncKey?syUrl(a.syncKey):'';
@@ -876,7 +989,7 @@ function oAccEd(mode,accId){
       $('ae-back').onclick=()=>{cMd();oAcc()};
       on('.js-ae-gr',b=>{gr=b.dataset.g;V('ae-grade',gr);tog('.js-ae-gr','g',gr)});
       $('ae-grade').oninput=()=>{gr=V('ae-grade');tog('.js-ae-gr','g',gr)};
-      on('.js-ae-col',b=>{col=b.dataset.c;tog('.js-ae-col','c',col);$('ae-col-lbl').textContent=ACOLS.find(x=>x.c===col)?.l||''});
+      on('.js-ae-col',b=>{col=b.dataset.c;colPicked=true;tog('.js-ae-col','c',col);$('ae-col-lbl').textContent=ACOLS.find(x=>x.c===col)?.l||''});
       if($('ae-cp-link'))$('ae-cp-link').onclick=()=>{tt(cpStr(uLink)?'专属链接已复制':'请长按输入框复制')};
       if($('ae-go-bk'))$('ae-go-bk').onclick=()=>{cMd();oBk()};
       if($('ae-opt-cloud'))$('ae-opt-cloud').onclick=()=>{optCloud=!optCloud;$('ae-opt-cloud').classList.toggle('on',optCloud);$('ae-opt-cloud').querySelector('.pp').textContent=optCloud?'已开启':'仅本机'};
@@ -892,16 +1005,20 @@ function oAccEd(mode,accId){
         try{
           if(mode==='edit'){
             if(isCur){
-              SS().profile=prof;svSt();cMd();rAl();oAcc();tt('账号信息已更新');
+              SS().profile=prof;const a0=curAcc();if(a0)a0.profDirty=0;svSt();cMd();rAl();oAcc();tt('账号信息已更新');
             }else{
               a.name=prof.name;a.grade=prof.grade;a.color=prof.color;
+              if(a.syncKey)a.profDirty=2;
               const d=await readStoredAcc(a);
               if(d){
                 if(!d.settings||typeof d.settings!=='object')d.settings={};
                 d.settings.profile=prof;d.settings.settingsUpdatedAt=Date.now();
                 try{localStorage.setItem(ST_PFX+a.id,JSON.stringify(d))}catch(e){}
                 await idbOp('readwrite',s=>s.put(d,IDB_PFX+a.id)).catch(()=>{});
-                if(a.syncKey)a.dirty=true;
+                if(a.id==='acc_default'){
+                  try{localStorage.setItem(LS_K,JSON.stringify(d))}catch(e){}
+                  await idbOp('readwrite',s=>s.put(d,DB_K)).catch(()=>{});
+                }
               }
               svAcBook();cMd();oAcc();tt(a.syncKey?'已更新，切入该账号时自动同步':'账号信息已更新');
             }
@@ -909,23 +1026,26 @@ function oAccEd(mode,accId){
           }
           if(mode==='new'){
             await flushCurAcc();
-            const nk=optCloud&&SY_NET?genSyK():'',na={id:'acc_'+genSyK().slice(0,8),name:prof.name,grade:prof.grade,color:prof.color,syncKey:nk,rev:0,updatedAt:'',dirty:!!nk,hasLocal:true};
+            const nk=optCloud&&SY_NET?genSyK():'',na={id:'acc_'+genSyK().slice(0,8),name:prof.name,grade:prof.grade,color:prof.color,syncKey:nk,rev:0,updatedAt:'',dirty:!!nk,hasLocal:true,profDirty:0,localTs:Date.now()};
             const pinH=optPin?(SS()?.parentPinHash||''):'',initS=optDemo?mkDemo({...prof,parentPinHash:pinH}):mkBlank({...prof,parentPinHash:pinH});
             acBook.list.push(na);svAcBook();
-            await switchAcc(na.id,{skipFlush:true,initState:initS,fresh:false,pushNow:!!nk,silent:true});
+            await switchAcc(na.id,{skipFlush:true,initState:initS,fresh:false,pushNow:!!nk,silent:true,silentSyncToast:true});
             tt('已新建并切换至 '+acLabel());
             return;
           }
           if(mode==='bind'){
-            const raw=V('ae-key');let k=raw;
-            try{if(raw.includes('k='))k=new URL(raw,CF_HOME).searchParams.get('k')||raw}catch(e){}
-            k=k.trim();if(!SY_OK.test(k))return SE(err,'口令格式无效（需 12~128 位字母或数字）');
+            const k=parseSyK(V('ae-key'));
+            if(!k)return SE(err,'口令格式无效（需粘贴含 ?k= 的专属链接或 12~128 位字母/数字口令）');
             const hit=acBook.list.find(x=>x.syncKey===k);
-            if(hit){await switchAcc(hit.id,{manual:true,silent:true});tt('该链接已在账号列表中，已自动切换');return}
+            if(hit){
+              if(hit.id===acBook.activeId){cMd();tt('该链接就是当前账号，正在刷新云端数据…');await sySync(true);return}
+              await switchAcc(hit.id,{manual:true});
+              return;
+            }
             const bProf=normProf({name:nm,grade:gVal||'七年级',color:col});
-            const na={id:'acc_'+genSyK().slice(0,8),name:bProf.name,grade:bProf.grade,color:bProf.color,syncKey:k,rev:0,updatedAt:'',dirty:false,hasLocal:false};
+            const na={id:'acc_'+genSyK().slice(0,8),name:bProf.name,grade:bProf.grade,color:bProf.color,syncKey:k,rev:0,updatedAt:'',dirty:false,hasLocal:false,profDirty:(nm||gVal||colPicked)?1:0,localTs:0};
             acBook.list.push(na);svAcBook();
-            await switchAcc(na.id,{initState:mkBlank(bProf),fresh:true,manual:true,silent:true});
+            await switchAcc(na.id,{initState:mkBlank(bProf),fresh:true,manual:true,fromBind:true});
           }
         }finally{if(sb&&sb.isConnected)sb.disabled=false}
       };
@@ -977,7 +1097,7 @@ function oAcc(){
           gp('switchAcc',lbl,()=>x.id!==acBook.activeId&&tPin?authPin(tPin,lbl,()=>fn(td)):fn(td));
         }
       };
-      on('.js-ac-sw',b=>gp('switchAcc','切换孩子账号',()=>switchAcc(b.dataset.id)));
+      on('.js-ac-sw',b=>gp('switchAcc','切换孩子账号',()=>switchAcc(b.dataset.id,{manual:true})));
       on('.js-ac-ed',b=>{const x=acBook.list.find(a=>a.id===b.dataset.id);if(x)guardTarget(x,`编辑「${acLabel(x)}」账号`,()=>oAccEd('edit',x.id))});
       on('.js-ac-cp',b=>{const x=acBook.list.find(a=>a.id===b.dataset.id);if(x?.syncKey)guardTarget(x,`复制「${acLabel(x)}」专属链接`,()=>tt(cpStr(syUrl(x.syncKey))?`已复制「${acLabel(x)}」专属链接`:'复制失败，请点编辑手动复制'))});
       on('.js-ac-del',b=>{
@@ -1007,7 +1127,7 @@ function oAcc(){
                 await idbOp('readwrite',s=>s.delete(IDB_PFX+id)).catch(()=>{});
                 if(id==='acc_default')await idbOp('readwrite',s=>s.delete(DB_K)).catch(()=>{});
                 svAcBook();
-                if(wasCur)await switchAcc(acBook.list[0].id,{skipFlush:true,force:true,silent:true});
+                if(wasCur)await switchAcc(acBook.list[0].id,{skipFlush:true,force:true,manual:true,silent:true,silentSyncToast:true});
                 cMd();tt('已从本机移除该账号');
               };
             }
@@ -1056,26 +1176,43 @@ const loadSnaps=async()=>{
         const lv=SS()?.parentPinHash||'',lp=acProf(),hasP=!!sr.data.snapshot.state?.settings?.profile,mig=migrate(sr.data.snapshot.state);
         if(lv)mig.settings.parentPinHash=lv;
         if(!hasP&&!isDefProf(lp))mig.settings.profile={...lp};
-        st=mig;locFresh=false;svLoc();rAl();await syPush(true);cMd();tt(`已恢复至 ${d} 快照`);
+        st=mig;locFresh=false;await svLocWait();rAl();await syPush(true);cMd();tt(`已恢复至 ${d} 快照`);
       };
       if(hP)auth(`恢复 ${d} 云端快照`,run);else run();
     },box);
   }catch(e){box.innerHTML='<div class="mn f12">加载快照失败（离线或网络异常）</div>'}
 };
 if($('sy-cp-link'))$('sy-cp-link').onclick=()=>{const ok=cpTxt($('sy-link'));tt(ok?'专属链接已复制，发微信收藏即可':'请长按输入框复制链接')};
-if($('sy-now'))$('sy-now').onclick=async()=>{await sySync(true);loadSnaps()};
+if($('sy-now'))$('sy-now').onclick=async()=>{await sySync(true);if($('bk-out'))$('bk-out').value=JSON.stringify(st,null,2);loadSnaps()};
 if($('sy-sn-ref'))$('sy-sn-ref').onclick=loadSnaps;
-if($('sy-gen'))$('sy-gen').onclick=()=>{setSyK(genSyK());cMd();oBk();sySync(true)};
+if($('sy-gen'))$('sy-gen').onclick=async()=>{const sb=$('sy-gen');if(sb)sb.disabled=true;try{setSyK(genSyK());const res=await sySync(true);if(res.action!=='aborted'&&sb?.isConnected){cMd();oBk()}}finally{if(sb&&sb.isConnected)sb.disabled=false}};
 if($('sy-bind'))$('sy-bind').onclick=()=>{$('sy-bind-box').classList.toggle('hide');$('sy-in')?.focus()};
 if($('sy-chg'))$('sy-chg').onclick=()=>{$('sy-bind-box').classList.toggle('hide');$('sy-in')?.focus()};
 if($('sy-go-acc'))$('sy-go-acc').onclick=()=>{cMd();oAcc()};
 if($('sy-in-ok'))$('sy-in-ok').onclick=()=>{
-  const raw=V('sy-in'),err=$('sy-err');SE(err,'');
-  let k=raw;try{if(raw.includes('k='))k=new URL(raw,CF_HOME).searchParams.get('k')||raw}catch(e){}
-  k=k.trim();if(!SY_OK.test(k))return SE(err,'口令格式无效（需 12~128 位字母或数字）');
+  const k=parseSyK(V('sy-in')),err=$('sy-err');SE(err,'');
+  if(!k)return SE(err,'口令格式无效（需粘贴含 ?k= 的专属链接或 12~128 位字母/数字口令）');
   const dup=acBook.list.find(x=>x.syncKey===k&&x.id!==acBook.activeId);
   if(dup){gp('switchAcc','切换孩子账号',()=>switchAcc(dup.id,{manual:true}));return}
-  const go=()=>{setSyK(k);cMd();oBk();sySync(true)};
+  const go=async()=>{
+    const oldK=syK,oldM={...syM},sb=$('sy-in-ok');
+    if(sb)sb.disabled=true;
+    try{
+      if(oldK&&oldK!==k)await flushCurAcc();
+      setSyK(k);
+      tt('正在绑定并拉取云端数据…');
+      const res=await sySync(true,{cleanPull:true,dropProf:!!(oldK&&oldK!==k)});
+      if(res.action==='aborted')return;
+      if(!res.ok&&oldK&&oldK!==k){
+        syK=oldK;syM={...oldM};svSyM();
+        if(IS_HTTP){try{history.replaceState(null,'',`${location.pathname}?k=${encodeURIComponent(syK)}`)}catch(e){}}
+        sySt='err';rSyPill();
+        return;
+      }
+      cMd();
+      if(res.ok)oBk();
+    }finally{if(sb&&sb.isConnected)sb.disabled=false}
+  };
   if(hP&&syK)auth('更换云同步空间',go);else go();
 };
 if(syK&&SY_NET)loadSnaps();
@@ -1189,8 +1326,8 @@ return cv.toDataURL('image/png');
 }
 
 function rWk(){
-const main=$('main-content'),off=curWkOff(),b=wkBnd(wkRef(off)),wm=wkMeta(off),goal=getWkGoal(b.mondayStr),cnt=wkTasks(off).length;
-if(document.activeElement?.id==='pr-goal'&&$('pr-preview')&&$('pr-goal').dataset.mon===b.mondayStr){
+const main=$('main-content'),off=curWkOff(),b=wkBnd(wkRef(off)),wm=wkMeta(off),goal=getWkGoal(b.mondayStr),cnt=wkTasks(off).length,accId=curAcc()?.id||'';
+if(document.activeElement?.id==='pr-goal'&&$('pr-preview')&&$('pr-goal').dataset.mon===b.mondayStr&&$('pr-goal').dataset.acc===accId){
   if(glT)setWkGoal(b.mondayStr,$('pr-goal').value);
   $('pr-preview').innerHTML=wkTbl(false,off);
   if($('pr-img'))$('pr-img').innerHTML=ico('save')+(cnt>9?` 导出高清图（${Math.ceil(cnt/9)}页）`:' 导出高清图');
@@ -1208,7 +1345,7 @@ main.innerHTML=`<div class="sdc" style="display:flex;flex-direction:column;gap:1
     <input id="wk-date" type="date" value="${b.mondayStr}" aria-label="按日期跳转到对应周" style="width:auto;min-height:34px;padding:3px 8px;font-size:12px">
   </div>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="fl">${wm.gl}</span>${inp('pr-goal','text',goal,`data-mon="${b.mondayStr}" placeholder="如：计算全对、早睡前完成" style="flex:1;min-width:180px"`)}${btn('bp','pr-img',ico('save')+(cnt>9?` 导出高清图（${Math.ceil(cnt/9)}页）`:' 导出高清图'))}${btn('bs','pr-sys',ico('print')+' 系统打印')}</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="fl">${wm.gl}</span>${inp('pr-goal','text',goal,`data-mon="${b.mondayStr}" data-acc="${esc(accId)}" placeholder="如：计算全对、早睡前完成" style="flex:1;min-width:180px"`)}${btn('bp','pr-img',ico('save')+(cnt>9?` 导出高清图（${Math.ceil(cnt/9)}页）`:' 导出高清图'))}${btn('bs','pr-sys',ico('print')+' 系统打印')}</div>
 <div id="pr-img-wrap" class="hide"><div id="pr-img-tip" class="im mb6"></div><div id="pr-imgs-box" class="pl0"></div></div>
 <div class="ppw" id="pr-preview">${wkTbl(false,off)}</div>
 </div>`;
@@ -1264,7 +1401,7 @@ document.title=`${acTitle(prof)}${prof.name?' · 学科攻坚看台':'看台'} �
 $('top-header').innerHTML=`<div class="row">${btn('acc-pill','hdr-acc',`<span class="acc-dot"></span><strong>${esc(prof.grade||'未设年级')}</strong>${prof.name?`<span class="acc-nm">${esc(prof.name)}</span>`:''}<span class="acc-arr">▾</span>`,`style="--ac:${esc(prof.color)}" aria-label="切换或编辑孩子账号"`)}<h1 class="bt">学科攻坚看台</h1><span class="dc num">${now.getMonth()+1}月${now.getDate()}日 ${WDAYS.find(w=>w.dow===dow).f} · ${wkd?'周末档':'上学日档'}</span>${sp?btn(`sy-pill${sp.cls?' '+sp.cls:''}`,'hdr-sync',`<span class="sy-dot"></span><span>${sp.txt}</span>`,'aria-label="云同步状态"'):''}</div>
 <div class="qb"><div class="qm num${over?' over':''}"><span>${SS().isGlobalPaused?'已冻结负荷':(over?'今日超限额':'今日负荷')}</span><span>${ld} / ${q} 分</span></div><div class="qt"><div class="qf${SS().isGlobalPaused?' paused':(over?' over':'')}" style="width:${pct}%"></div></div></div>
 <div class="ha">${btn(ldM?'bk':'bs','hdr-land',ico('rotate')+(ldM?' 竖屏':' 横屏'))}${ldM&&!hNR?btn('bs','hdr-flip',ico('flip')+' 翻转'):''}${btn('bp','hdr-new',ico('plus')+' 新建任务')}${btn(unl||SS().isGlobalPaused?'bk':'bs','hdr-tools',ico(unl?'unlock':'more')+(unl?' 管理态':(SS().isGlobalPaused?' 已暂停':' 更多')))}</div>`;
-$('hdr-acc').onclick=oAcc;
+$('hdr-acc').onclick=()=>{if(!swBusy)oAcc()};
 if($('hdr-sync'))$('hdr-sync').onclick=()=>{if(syK)sySync(true);else oBk()};
 $('hdr-land').onclick=()=>{if(hNR)window.AndroidBridge.toggleOrientation();else{ldM=ldM?0:1;apLd();rAl()}};
 if($('hdr-flip'))$('hdr-flip').onclick=()=>{ldM=ldM===1?-1:1;apLd();if(tab==='board')rBd()};
@@ -1358,7 +1495,7 @@ function rAl(){lTd=tdStr();rHd();rSn();rTb();if(tab==='today')rTd();else if(tab=
 setInterval(()=>{let u=0;if(unT&&Date.now()>=unT){unT=0;u=1}if(tdStr()!==lTd)rAl();else if(u)rHd()},15000);
 window.addEventListener('online',()=>{if(syK)sySync()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syK)sySync()});
-syInitKey();apLd();tSc();loadInit().then(l=>{st=l;if(!(locFresh&&syK))svLoc();else svSyM();rAl();rsFoc();if(syK)sySync()});
+syInitKey();apLd();tSc();loadInit().then(async l=>{st=l;if(!(locFresh&&syK))svLoc();else svSyM();rAl();if(!locFresh)rsFoc();if(syK){await sySync(false,{fromSwitch:true,quietToast:!locFresh});if(!foc)rsFoc()}});
 })();
 </script>
 </body>
