@@ -469,7 +469,7 @@ async function syPush(force=false,retry=true){
 
 async function sySync(manual=false,opt={}){
   if(!syK||!SY_NET||!st)return{ok:false,action:'skip'};
-  if(syBusy&&!opt.forceTakeover)return{ok:false,action:'busy'};
+  if(syBusy)return{ok:false,action:'busy'};
   if(navigator.onLine===false){sySt='offline';rSyPill();if(manual&&!opt.quietToast)tt('当前离线，已显示本地缓存，联网后自动同步');return{ok:false,action:'offline'}}
   const gen=syGen,a=curAcc();
   syBusy=true;sySt='busy';rSyPill();
@@ -680,7 +680,7 @@ function pushDetached(accId,k,baseRev,cid,snap){
     .then(r=>r.ok?r.json():null).then(d=>{
       if(!d?.ok)return;
       const x=acBook.list.find(a=>a.id===accId);
-      if(x){x.rev=Math.max(+x.rev||0,d.rev);x.updatedAt=d.updatedAt||x.updatedAt;if((x.localTs||0)<=snapTs)x.dirty=false;svAcBook()}
+      if(x&&x.syncKey===k){x.rev=Math.max(+x.rev||0,d.rev);x.updatedAt=d.updatedAt||x.updatedAt;if((x.localTs||0)<=snapTs)x.dirty=false;svAcBook()}
       if(acBook.activeId===accId&&syK===k){
         syM.rev=Math.max(syM.rev||0,d.rev);syM.updatedAt=d.updatedAt||syM.updatedAt;
         if(stFreshTs(st)<=snapTs){syM.dirty=false;sySt='ok'}
@@ -729,7 +729,8 @@ async function switchAcc(targetId,opt={}){
     if(syK&&SY_NET){
       if(opt.pushNow){
         if(!opt.silent&&!opt.silentSyncToast)tt(`正在创建并同步 ${acLabel()}…`);
-        res=await syPush(true);
+        const ok=await syPush(true);
+        res={ok,action:ok?'pushed':'err'};
       }else{
         if(!opt.silentSyncToast)tt(`正在同步 ${acLabel()} 云端数据…`);
         res=await sySync(true,{fromSwitch:true,fromBind:!!opt.fromBind,quietToast:!!opt.silentSyncToast});
@@ -1189,34 +1190,48 @@ if($('sy-gen'))$('sy-gen').onclick=async()=>{const sb=$('sy-gen');if(sb)sb.disab
 if($('sy-bind'))$('sy-bind').onclick=()=>{$('sy-bind-box').classList.toggle('hide');$('sy-in')?.focus()};
 if($('sy-chg'))$('sy-chg').onclick=()=>{$('sy-bind-box').classList.toggle('hide');$('sy-in')?.focus()};
 if($('sy-go-acc'))$('sy-go-acc').onclick=()=>{cMd();oAcc()};
+const dlJson=()=>{try{const slug=curAcc()?.id==='acc_default'?'grade7':S(curAcc()?.id,'kanban').replace(/[^\w-]/g,'');const u=URL.createObjectURL(new Blob([JSON.stringify(st,null,2)],{type:'application/json;charset=utf-8'})),a=Object.assign(document.createElement('a'),{href:u,download:`${slug}_kanban_backup_${t0}.json`});document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(u),1000);mk();tt('已触发下载')}catch(e){tt('请用复制文本')}};
 if($('sy-in-ok'))$('sy-in-ok').onclick=()=>{
   const k=parseSyK(V('sy-in')),err=$('sy-err');SE(err,'');
   if(!k)return SE(err,'口令格式无效（需粘贴含 ?k= 的专属链接或 12~128 位字母/数字口令）');
+  if(k===syK){cMd();tt('该链接就是当前账号，正在同步云端数据…');sySync(true);return}
   const dup=acBook.list.find(x=>x.syncKey===k&&x.id!==acBook.activeId);
   if(dup){gp('switchAcc','切换孩子账号',()=>switchAcc(dup.id,{manual:true}));return}
   const go=async()=>{
-    const oldK=syK,oldM={...syM},sb=$('sy-in-ok');
+    const oldK=syK,oldM={...syM},prevPin=SS()?.parentPinHash||'',sb=$('sy-in-ok');
     if(sb)sb.disabled=true;
     try{
       if(oldK&&oldK!==k)await flushCurAcc();
       setSyK(k);
       tt('正在绑定并拉取云端数据…');
-      const res=await sySync(true,{cleanPull:true,dropProf:!!(oldK&&oldK!==k)});
+      const res=await sySync(true,{cleanPull:true,dropProf:!!(oldK&&oldK!==k),fromBind:true,quietToast:true});
       if(res.action==='aborted')return;
-      if(!res.ok&&oldK&&oldK!==k){
+      if(!res.ok||res.action==='empty_remote'){
         syK=oldK;syM={...oldM};svSyM();
-        if(IS_HTTP){try{history.replaceState(null,'',`${location.pathname}?k=${encodeURIComponent(syK)}`)}catch(e){}}
-        sySt='err';rSyPill();
+        if(IS_HTTP){try{history.replaceState(null,'',syK?`${location.pathname}?k=${encodeURIComponent(syK)}`:location.pathname)}catch(e){}}
+        sySt=syK?(res.ok?'ok':(res.action==='offline'?'offline':'err')):'off';rSyPill();
+        if(res.action==='empty_remote')tt(oldK?'目标口令云端暂无数据，已恢复原云同步空间':'该口令云端暂无数据，未覆盖本机；如需上传本机请点「一键开启云同步」');
+        else if(res.action==='offline')tt(oldK?'当前离线，换绑失败，已恢复原云同步空间':'当前离线，绑定失败，已保留本机数据');
+        else tt(oldK?'换绑失败，已恢复原云同步空间':'绑定失败，已保留本机数据');
         return;
       }
-      cMd();
-      if(res.ok)oBk();
+      if(unT&&!(prevPin&&prevPin===SS()?.parentPinHash)){unT=0;rHd()}
+      cMd();oBk();
+      tt(oldK?`已更换云同步空间 · ${acLabel()}（${st.tasks.length}项任务）`:`已绑定并拉取 ${acLabel()}（${st.tasks.length}项任务）`);
     }finally{if(sb&&sb.isConnected)sb.disabled=false}
   };
-  if(hP&&syK)auth('更换云同步空间',go);else go();
+  if(hP&&syK)auth('更换云同步空间',go);
+  else if(!syK&&!locFresh&&!isPureDemo(st)&&st.tasks.length){
+    oMd({
+      t:'确认绑定已有云端空间',
+      b:`<div class="em"><strong>覆盖提醒：</strong>本机当前有 <strong>${st.tasks.length}</strong> 项尚未开启云同步的任务。绑定已有链接后将<strong>用云端数据覆盖本机</strong>（如需保留两个独立看板，请取消并改用「多账号管理」）。</div><div class="mt8">${btn('bs','syb-exp',ico('save')+' 先导出本机 JSON 备份')}</div>`,
+      f:`${btn('bs','syb-no','取消')}${btn('bp','syb-yes','确认绑定并覆盖本机')}`,
+      om:()=>{$('syb-no').onclick=()=>{cMd();oBk()};$('syb-exp').onclick=dlJson;$('syb-yes').onclick=()=>{cMd();go()}}
+    });
+  }else go();
 };
 if(syK&&SY_NET)loadSnaps();
-$('bk-dl').onclick=()=>{try{const slug=curAcc()?.id==='acc_default'?'grade7':S(curAcc()?.id,'kanban').replace(/[^\w-]/g,'');const u=URL.createObjectURL(new Blob([JSON.stringify(st,null,2)],{type:'application/json;charset=utf-8'})),a=Object.assign(document.createElement('a'),{href:u,download:`${slug}_kanban_backup_${t0}.json`});document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(u),1000);mk();tt('已触发下载')}catch(e){tt('请用复制文本')}};
+$('bk-dl').onclick=dlJson;
 $('bk-cp').onclick=()=>{const ok=cpTxt($('bk-out'));mk();tt(ok?'已复制':'请长按复制')};
 const imp=txt=>{const err=$('bk-err');SE(err,'');let parsed,mig;try{parsed=JSON.parse(txt);mig=migrate(parsed)}catch(e){return SE(err,e.message||'JSON 解析失败')}const had=!!SS()?.parentPinHash,lp=acProf(),hasP=!!parsed?.settings?.profile;const app=()=>{const lv=SS()?.parentPinHash||'';if(!hasP&&!isDefProf(lp))mig.settings.profile={...lp};if(had&&lv){mig.settings.parentPinHash=lv;st=mig;cm();tt('已恢复')}else if(mig.settings.parentPinHash){st=mig;cm();tt('已恢复备份（含原家长 PIN）')}else{oPin({m:true,t:'已导入 · 请设家长 PIN',d:`即将导入 ${mig.tasks.length} 条任务，请先设家长 PIN。`,ok:()=>{mig.settings.parentPinHash=SS().parentPinHash;st=mig;cm();tt('已导入并启用家长 PIN')}})}};if(had)auth('覆盖恢复看板数据',app);else app()};
 $('bk-res').onclick=()=>{const t=V('bk-in');if(!t)return SE($('bk-err'),'请先粘贴文本');imp(t)};
